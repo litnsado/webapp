@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ta"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#282724">
+<title>ஜனநாயக சதுரங்கம் · ROOTS</title>
+<link rel="stylesheet" href="../../css/style.css"><link rel="stylesheet" href="./chess.css?v=1">
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="../../js/supabase.js"></script><script type="module" src="./chess.js?v=1"></script>
+</head><body class="democracy-page"><main class="chess-app">
+<header class="chess-header"><a class="back-link" href="../" aria-label="Back to Games Arena">‹</a><div class="brand"><span class="brand-pawn">♟</span><span>ROOTS<span class="brand-light">CHESS</span><small>ஜனநாயக சதுரங்கம்</small></span></div><button id="sound-toggle" class="icon-button" type="button" aria-label="Sound">♫</button></header>
+<section id="join-gate" class="gate-panel" hidden><h1>முதலில் ROOTS அரங்கில் இணையுங்கள்</h1><p>உங்கள் ROOTS உறுப்பினர் கணக்கு அல்லது விருந்தினர் QR வழியாக Games Arena-வில் இணைந்த பிறகு இங்கே திரும்பி வாருங்கள்.</p><a class="primary-button" href="../?join=guest">ROOTS Games Arena-விற்குச் செல்லுங்கள்</a></section>
+<section id="match-shell" hidden>
+<section class="player-strip player-top"><div class="player-avatar dark-avatar">♟</div><div class="player-meta"><strong>கருப்பு அணி</strong><span id="black-count">0 உறுப்பினர்கள்</span></div><div class="clock" id="black-clock">--:--</div></section>
+<div class="board-wrap"><div class="board-coordinates" id="chess-board" role="grid" aria-label="சதுரங்கப் பலகை"></div></div>
+<section class="player-strip player-bottom"><div class="player-avatar light-avatar">♙</div><div class="player-meta"><strong>வெள்ளை அணி</strong><span id="white-count">0 உறுப்பினர்கள்</span></div><div class="clock" id="white-clock">--:--</div></section>
+<section class="turn-panel"><div class="turn-topline"><span id="turn-label">ஆட்டம் தொடங்கத் தயாராகிறது</span><strong id="countdown">--</strong></div><div class="timer-track"><span id="timer-bar"></span></div><p id="turn-message" aria-live="polite">விளையாட்டு நிர்வாகி ஆட்டத்தைத் தொடங்குவார்.</p>
+<div id="team-entry" class="team-entry" hidden><p>உங்கள் அணியைத் தேர்வு செய்யுங்கள்</p><div class="team-buttons"><button type="button" data-team="w">♙ வெள்ளை அணி</button><button type="button" data-team="b">♟ கருப்பு அணி</button></div></div>
+<div id="promotion-picker" class="promotion-picker" hidden><span>எந்த காயாக மாற்ற வேண்டும்?</span><button data-promotion="q">ராணி ♕</button><button data-promotion="r">கோட்டை ♖</button><button data-promotion="b">மந்திரி ♗</button><button data-promotion="n">குதிரை ♘</button></div>
+<p id="my-vote" class="my-vote" hidden></p><p id="result-banner" class="result-banner" hidden></p></section>
+<nav class="bottom-nav" aria-label="விளையாட்டு கட்டுப்பாடுகள்"><button type="button" id="options-button"><span>☷</span>விருப்பங்கள்</button><button type="button" id="votes-button"><span>◉</span>வாக்குகள்</button><button type="button" id="history-button"><span>⌕</span>நகர்வுகள்</button><button type="button" id="back-button"><span>‹</span>பின்னோக்கு</button><button type="button" id="forward-button"><span>›</span>முன்னோக்கு</button></nav>
+<section id="history-panel" class="history-panel" hidden></section><section id="votes-panel" class="votes-panel" hidden></section></section>
+<section id="master-shell" class="master-shell" hidden><div class="master-heading"><div><p class="eyebrow">ROOTS · GAME MASTER</p><h1>விளையாட்டு நிர்வாகம்</h1></div><button id="close-master" class="quiet-button">மூடு</button></div>
+<form id="admin-login" class="admin-login"><label>நிர்வாக மின்னஞ்சல்<input name="email" type="email" required autocomplete="username"></label><label>கடவுச்சொல்<input name="password" type="password" required autocomplete="current-password"></label><button class="primary-button">நிர்வாகியாக உள்நுழை</button></form>
+<div id="admin-controls" hidden><div class="admin-card"><div class="admin-card-head"><strong>ஆட்ட நிலை</strong><span id="admin-status">ஆட்டம் இல்லை</span></div><div class="admin-actions"><button id="create-match" class="primary-button">புதிய ஆட்டம் உருவாக்கு</button><button id="start-match">ஆட்டத்தைத் தொடங்கு</button><button id="pause-match">இடைநிறுத்து / தொடரவும்</button><button id="end-match" class="danger-button">ஆட்டத்தை முடி</button></div></div>
+<div class="admin-card"><div class="admin-card-head"><strong>அணி உறுப்பினர்கள்</strong><button id="balance-teams">தானாக அணிகளைப் பிரி</button></div><div class="team-summary"><div><b>வெள்ளை</b><strong id="admin-white-count">0</strong></div><div><b>கருப்பு</b><strong id="admin-black-count">0</strong></div></div><p class="muted">பங்கேற்பாளர்கள் தங்கள் மொபைலில் அணியைத் தேர்வு செய்யலாம். தேவையெனில் நிர்வாகி அணிகளைச் சமமாகப் பிரிக்கலாம்.</p></div>
+<div class="admin-card"><strong>வாக்குப்பதிவு</strong><p class="muted">ஒவ்வொரு நகர்வுக்கும் 20 விநாடிகள். வாக்குகள் மறைக்கப்படும். சம வாக்குகள் வந்தால் அந்த நகர்வுக்கு முதலில் பதிவு செய்யப்பட்ட தற்போதைய வாக்கு வெல்லும்.</p><button id="extend-vote">வாக்குகள் இல்லை – மேலும் 10 விநாடிகள்</button></div>
+<div class="admin-card"><strong>நேரடி நிலை</strong><p id="admin-live-state" class="muted">தகவல் ஏற்றப்படுகிறது…</p><a id="participant-link" class="quiet-link" href="./">பங்கேற்பாளர் திரை</a></div></div></section>
+<div id="toast" class="toast" role="status" aria-live="polite"></div></main>
+<script>if(new URLSearchParams(location.search).has('master'))document.addEventListener('DOMContentLoaded',()=>{document.getElementById('master-shell').hidden=false;});</script>
+</body></html>
