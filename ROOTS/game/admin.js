@@ -3,7 +3,8 @@
   const ROOTS = window.ROOTS;
   const client = ROOTS && ROOTS.createGameAdminClient();
   const el = (id) => document.getElementById(id);
-  const locations = { 1: 'Library', 2: 'Cycle Stand', 3: 'Auditorium', 4: 'Badminton Court', 5: 'Computer Lab', 6: 'Water Tank', 7: 'Flag Post' };
+  const locations = { 1: 'Library', 2: 'Cycle Stand', 3: 'Ball Badminton Court', 4: 'Computer Lab', 5: 'Flag Post', 6: 'Water Tank', 7: 'Auditorium' };
+  const startStages = [1, 2, 3, 4, 7];
   const offsets = [0, 2, 4, 6, 8];
   function notice(text, error = false) { const n = el('notice'); n.textContent = text; n.className = `notice${error ? ' error' : ''}`; n.hidden = false; }
   function date(value) { return value ? new Date(value).toLocaleString() : '—'; }
@@ -16,7 +17,8 @@
   }
   function stationSelect(value = 1) {
     const select = document.createElement('select'); select.className = 'route-select'; select.setAttribute('aria-label', 'Starting station');
-    Object.entries(locations).forEach(([stage, name]) => {
+    startStages.forEach((stage) => {
+      const name = locations[stage];
       const option = document.createElement('option'); option.value = stage; option.textContent = name; option.selected = Number(stage) === Number(value); select.append(option);
     }); return select;
   }
@@ -31,8 +33,8 @@
     const teams = Array.isArray(data) ? data : []; const body = el('teams'); body.replaceChildren();
     teams.forEach((team, i) => {
       const row = document.createElement('tr');
-      const preferred = { red: 1, blue: 2, green: 3, yellow: 4, orange: 5 }[String(team.name).trim().toLowerCase()];
-      const station = Number(team.start_stage) || preferred || ((i % 5) + 1);
+      const preferred = { red: 1, blue: 2, green: 7, yellow: 3, orange: 4 }[String(team.name).trim().toLowerCase()];
+      const station = Number(team.start_stage) || preferred || startStages[i % startStages.length];
       const delay = team.start_at ? Math.max(0, Math.min(8, Math.round((new Date(team.start_at) - new Date(el('base-start-time').value)) / 60000))) : offsets[i % offsets.length];
       [String(i + 1), team.name, (team.members || []).join(', ') || '—', team.status].forEach((value, j) => {
         const cell = document.createElement('td'); cell.textContent = value; if (j === 0) cell.className = 'rank'; row.append(cell);
@@ -44,9 +46,7 @@
       const action = document.createElement('td');
       if (team.status === 'Pending' || (!team.start_stage && Number(team.stages_completed) === 0)) {
         const approve = document.createElement('button'); approve.type = 'button'; approve.className = 'approve-team'; approve.dataset.action = 'approve'; approve.dataset.teamId = team.id; approve.textContent = 'Assign & approve'; action.append(approve);
-      } else if (Number(team.stages_completed) === 7 && !team.final_released_at) {
-        const release = document.createElement('button'); release.type = 'button'; release.className = 'approve-team'; release.dataset.action = 'release'; release.dataset.teamId = team.id; release.textContent = 'Release final'; action.append(release);
-      } else action.textContent = team.final_released_at ? 'Final released' : '—';
+      } else action.textContent = Number(team.stages_completed) === 7 ? 'Sudoku unlocked' : 'Approved';
       row.append(action); body.append(row);
     }); el('dashboard').hidden = false;
   }
@@ -91,9 +91,6 @@
           p_start_delay_minutes: Number(row.querySelector('.delay-select').value), p_start_base: new Date(baseText).toISOString()
         }); if (error) throw error;
         await loadDashboard(); notice('Team assigned and approved with its starting station and time.');
-      } else {
-        const { error } = await client.rpc('admin_game_release_final', { p_team_id: button.dataset.teamId }); if (error) throw error;
-        await loadDashboard(); notice('Final challenge released after the team returned to the Game Master.');
       }
     } catch (error) { button.disabled = false; notice(error.message || 'Could not update the team.', true); }
   });

@@ -28,9 +28,11 @@ create table if not exists public.game_stages (
   letter text,
   code text,
   clue_ta text not null,
+  opening_clue_ta text,
   qr_token text not null unique default encode(gen_random_bytes(24), 'hex'),
   check (code is null or code ~ '^[0-9]{4}$')
 );
+alter table public.game_stages add column if not exists opening_clue_ta text;
 
 create table if not exists public.game_final_settings (
   singleton boolean primary key default true check (singleton),
@@ -122,7 +124,8 @@ end $$;
 revoke all on function public.game_register(text, text[]) from public, anon;
 grant execute on function public.game_register(text, text[]) to authenticated;
 
--- A team's route starts at its assigned station, then advances around the fixed 1→2→…→7→1 loop.
+-- Route indices follow the circular order: Library, Cycle Stand, Ball Badminton,
+-- Computer Lab, Flag Post, Water Tank, Auditorium, then back to Library.
 -- The QR token identifies the station; the separate four-digit code is checked only in Postgres.
 create or replace function public.game_try_stage(p_stage int, p_token text, p_code text)
 returns jsonb language plpgsql security definer
@@ -180,12 +183,12 @@ create or replace function public.game_opening()
 returns jsonb language plpgsql stable security definer
 set search_path = pg_catalog, auth
 as $$
-declare v_clue text; v_status text;
+declare v_clue text; v_status text; v_start int;
 begin
-  select status into v_status from public.game_teams where auth_user_id = auth.uid();
+  select status, start_stage into v_status, v_start from public.game_teams where auth_user_id = auth.uid();
   if not found then raise exception 'Register a team first.'; end if;
   if v_status <> 'Approved' then raise exception 'Your team is waiting for admin approval.'; end if;
-  select clue_ta into v_clue from public.game_stages where stage = 0;
+  select opening_clue_ta into v_clue from public.game_stages where stage = v_start;
   return jsonb_build_object('clue_ta', v_clue);
 end $$;
 revoke all on function public.game_opening() from public, anon;
@@ -210,7 +213,11 @@ begin
   select stage into v_last_stage from public.game_progress where team_id = v_team
     order by solved_at desc limit 1;
   if v_last_stage is null then v_last_stage := 0; end if;
-  select clue_ta into v_latest_clue from public.game_stages where stage = v_last_stage;
+  if v_count = 0 then
+    select opening_clue_ta into v_latest_clue from public.game_stages where stage = v_start;
+  else
+    select clue_ta into v_latest_clue from public.game_stages where stage = v_last_stage;
+  end if;
   select location into v_start_location from public.game_stages where stage = v_start;
   select coalesce(jsonb_agg(jsonb_build_object('stage', p.stage, 'letter', s.letter)
       order by p.solved_at), '[]'::jsonb)
@@ -220,7 +227,7 @@ begin
     'team_name', (select name from public.game_teams where id = v_team),
     'start_location', v_start_location, 'start_at', v_start_at,
     'waiting_to_start', now() < v_start_at,
-    'route_complete', v_count = 7, 'progress_count', v_count, 'final_unlocked', v_count = 7 and (select final_released_at is not null from public.game_teams where id = v_team),
+    'route_complete', v_count = 7, 'progress_count', v_count, 'final_unlocked', v_count = 7,
     'latest_clue', case when v_count < 7 and now() >= v_start_at then v_latest_clue else null end,
     'letters', v_letters, 'finished_at', v_finished);
 end $$;
@@ -237,9 +244,6 @@ begin
   if v_status <> 'Approved' then raise exception 'Your team is waiting for admin approval.'; end if;
   if (select count(*) from public.game_progress where team_id = v_team) < 7 then
     raise exception 'Complete all seven stations first.';
-  end if;
-  if not exists (select 1 from public.game_teams where id = v_team and final_released_at is not null) then
-    raise exception 'Return to the Game Master for the final challenge.';
   end if;
   select intro_ta into v_intro from public.game_final_settings where singleton = true;
   return jsonb_build_object('intro_ta', v_intro);
@@ -277,9 +281,6 @@ begin
   if v_status <> 'Approved' then raise exception 'Your team is waiting for admin approval.'; end if;
   if (select count(*) from public.game_progress where team_id = v_team) < 7 then
     raise exception 'Complete all seven stations first.';
-  end if;
-  if not exists (select 1 from public.game_teams where id = v_team and final_released_at is not null) then
-    raise exception 'Return to the Game Master for the final challenge.';
   end if;
   perform pg_advisory_xact_lock(hashtextextended(v_team::text || ':finish', 0));
   delete from public.game_finish_attempts where team_id = v_team
@@ -352,7 +353,7 @@ as $$
 declare v_name text; v_location text; v_start_at timestamptz;
 begin
   if not public.game_is_admin() then raise exception 'Admin access required.'; end if;
-  if p_start_stage not between 1 and 7 then raise exception 'Choose a starting station.'; end if;
+  if p_start_stage not in (1, 2, 3, 4, 7) then raise exception 'Choose one of the five configured starting stations.'; end if;
   if p_start_delay_minutes not in (0, 2, 4, 6, 8) then raise exception 'Choose a valid stagger delay.'; end if;
   perform pg_advisory_xact_lock(hashtextextended('game-route-assignment', 0));
   if exists (select 1 from public.game_teams t where t.status = 'Approved'
@@ -360,7 +361,8 @@ begin
       and (select count(*) from public.game_progress p where p.team_id = t.id) < 7) then
     raise exception 'That starting station is already assigned to an active team.';
   end if;
-  select location into v_location from public.game_stages where stage = p_start_stage;
+  select location into v_location from public.game_stages
+    where stage = p_start_stage and opening_clue_ta is not null;
   if v_location is null then raise exception 'The selected station is not configured.'; end if;
   if p_start_base is null or p_start_base < clock_timestamp() - interval '1 minute' or
      p_start_base > clock_timestamp() + interval '1 day' then

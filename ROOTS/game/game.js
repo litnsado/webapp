@@ -92,7 +92,7 @@
       history.replaceState(null, '', location.pathname);
       byId('scan-form').hidden = true;
       await refreshStatus();
-      if (data.route_complete) message('All seven stations are complete. Return to the Game Master for the final challenge.', 'success');
+      if (data.route_complete) message('All seven stations are complete. Your Sudoku challenge is now open.', 'success');
       else message(`Letter ${data.letter} collected. Follow your new clue to the next station.`, 'success');
     } finally { busy = false; button.disabled = false; }
   }
