@@ -34,14 +34,8 @@ update public.game_teams set legacy_members=members where cardinality(legacy_mem
 alter table public.game_teams alter column auth_user_id drop not null;
 alter table public.game_teams drop constraint if exists game_teams_auth_user_id_key;
 
--- Backfill the original anonymous team owners as individual members.
-insert into public.game_members(team_id,auth_user_id,display_name)
-select t.id,t.auth_user_id,
-       left(coalesce(nullif(btrim(t.members[1]),''),nullif(btrim(u.raw_user_meta_data->>'full_name'),''),'Team member'),60)
-from public.game_teams t
-join auth.users u on u.id=t.auth_user_id
-where t.auth_user_id is not null
-on conflict(auth_user_id) do nothing;
+-- Existing comma-separated rosters remain in legacy_members until participants
+-- individually verify their phone and join through game_join_team().
 
 -- Complete the opening-clue set so any of the seven stations can be a start.
 update public.game_stages target
