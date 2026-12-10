@@ -14,12 +14,11 @@
   const profileEl = $('#profile');
   const notFound  = $('#notFound');
 
-  if (!id) { showNotFound(); return; }
-
   (async function load() {
     try {
       await ROOTS.ready;
-      showAdminTools();
+      await showAdminTools();
+      if (!id) { showNotFound(); return; }
       const p = await ROOTS.getProfile(id);
       if (!p) { showNotFound(); return; }
       render(p);
