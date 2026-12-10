@@ -48,6 +48,7 @@
       if (team.status === 'Pending' || (Number(team.stages_completed) === 0 && !team.finished_at)) {
         const approve = document.createElement('button'); approve.type = 'button'; approve.className = 'approve-team'; approve.dataset.action = 'approve'; approve.dataset.teamId = team.id; approve.textContent = team.status === 'Pending' ? 'Assign & approve' : 'Update start'; action.append(approve);
       } else action.textContent = Number(team.stages_completed) === 7 ? 'Sudoku unlocked' : 'In progress';
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'delete-team'; remove.dataset.action = 'delete'; remove.dataset.teamId = team.id; remove.dataset.teamName = team.name; remove.textContent = 'Delete'; remove.setAttribute('aria-label', `Delete team ${team.name}`); action.append(remove);
       row.append(action); body.append(row);
     }); el('dashboard').hidden = false;
   }
@@ -116,6 +117,11 @@
           p_start_delay_minutes: Number(row.querySelector('.delay-select').value), p_start_base: new Date(baseText).toISOString()
         }); if (error) throw error;
         await loadDashboard(); notice('Team assigned and approved with its starting station and time.');
+      } else if (button.dataset.action === 'delete') {
+        const teamName = button.dataset.teamName || 'this team';
+        if (!window.confirm(`Delete “${teamName}”? This also removes its game progress, attempts, member links, notices, and submissions. User accounts are kept.`)) { button.disabled = false; return; }
+        const { error } = await client.rpc('admin_game_delete_team', { p_team_id: button.dataset.teamId }); if (error) throw error;
+        await loadDashboard(); notice(`Deleted team “${teamName}”.`);
       }
     } catch (error) { button.disabled = false; notice(error.message || 'Could not update the team.', true); }
   });
@@ -123,3 +129,4 @@
   el('print').addEventListener('click', () => window.print());
   boot().catch((error) => notice(error.message || 'Could not connect to Supabase.', true));
 })();
+

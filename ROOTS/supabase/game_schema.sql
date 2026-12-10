@@ -393,3 +393,20 @@ begin
 end $$;
 revoke all on function public.admin_game_qr_payloads() from public, anon;
 grant execute on function public.admin_game_qr_payloads() to authenticated;
+
+-- Deleting a team is available only to an authenticated ROOTS game admin.
+-- Team-linked game data is removed by the existing ON DELETE CASCADE constraints.
+create or replace function public.admin_game_delete_team(p_team_id uuid)
+returns jsonb language plpgsql security definer
+set search_path = pg_catalog, auth
+as $$
+declare v_name text;
+begin
+  if not public.game_is_admin() then raise exception 'Admin access required.'; end if;
+  delete from public.game_teams where id = p_team_id returning name into v_name;
+  if not found then raise exception 'Team not found.'; end if;
+  return jsonb_build_object('deleted', true, 'team_name', v_name);
+end $$;
+revoke all on function public.admin_game_delete_team(uuid) from public, anon;
+grant execute on function public.admin_game_delete_team(uuid) to authenticated;
+
