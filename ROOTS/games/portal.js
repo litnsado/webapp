@@ -10,7 +10,7 @@
     'blind-artist': ['🎨', 'Blind Artist', 'Draw the reunion prompt without looking at your canvas. Your team has one minute to guess.'],
     '60-second': ['⏱️', '60-Second Challenge', 'Take on a quick round, submit your result, and watch the live scoreboard.']
   };
-  let me = null; let admin = false; let activeGame = null; let channel = null; let poll = null; let timerTick = null; let drawing = false; let lastPoint = null;
+  let me = null; let admin = false; let activeGame = null; let channel = null; let poll = null; let timerTick = null; let drawing = false; let lastPoint = null; let masterState = null;
   const qs = new URLSearchParams(location.search);
   const msg = (text, error = false) => { const n = $('portal-notice'); n.textContent = text; n.className = `notice${error ? ' error' : ''}`; n.hidden = false; };
   const clearMsg = () => { $('portal-notice').hidden = true; };
@@ -55,6 +55,10 @@
     $('play-prompt').textContent = session?.prompt || 'Waiting for the Game Master to start this round.';
     const root = $('play-content'); root.replaceChildren();
     if (activeGame === 'hot-seat') {
+      if (!session) {
+        const waiting = document.createElement('p'); waiting.className = 'muted'; waiting.textContent = 'The Hot Seat round is closed. The Game Master will open it when the next person is ready.'; root.append(waiting); return;
+      }
+      const instructions = document.createElement('p'); instructions.className = 'muted'; instructions.textContent = `Send a kind, reunion-ready question for ${session.prompt || 'the person in the Hot Seat'}. The host will review it before showing it to everyone.`; root.append(instructions);
       const form = document.createElement('form'); form.className = 'question-form'; form.innerHTML = '<span class="anonymous-tag">ANONYMOUS QUESTION · MODERATED BY THE HOST</span><textarea name="question" maxlength="500" required placeholder="Ask something kind, funny, and reunion-ready…"></textarea><button class="button" type="submit">Send to the host <span>→</span></button>';
       form.onsubmit = async (event) => { event.preventDefault(); try { await rpc('portal_submit_question', { p_text: new FormData(form).get('question') }); form.reset(); msg('Your question is with the host for review.'); } catch (e) { msg(e.message, true); } }; root.append(form);
     } else if (activeGame === 'blind-artist') {
@@ -92,6 +96,7 @@
   function row(name, actions = []) { const div=document.createElement('div'); div.className='live-row'; const p=document.createElement('p'); p.textContent=name; div.append(p); for (const [label,fn] of actions) { const b=document.createElement('button'); b.type='button'; b.className='small-action'; b.textContent=label; b.onclick=fn; div.append(b); } return div; }
   function list(root, values, empty) { root.replaceChildren(); if (!values?.length) { const d=document.createElement('div'); d.className='live-empty'; d.textContent=empty; root.append(d); } }
   function renderMaster(state) {
+    masterState = state;
     const participants=state.participants||[]; $('participant-count').textContent=String(participants.length); list($('participant-list'), participants, 'Participants appear here as they join.');
     participants.forEach((p)=>$('participant-list').append(row(p.display_name)));
     const qroot=$('question-list'); list(qroot,state.questions,'No questions waiting for review.');
@@ -100,8 +105,9 @@
     const select=$('score-player'); select.replaceChildren(); participants.forEach((p)=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.display_name;select.append(o);});
     const drawings=state.drawings||[]; const droot=$('drawings-list'); list(droot,drawings,'Drawings appear when a round is live.'); drawings.forEach((d)=>{const wrap=document.createElement('div');wrap.className='live-row';const im=document.createElement('img');im.src=d.image_data;im.alt='Participant drawing';im.style.cssText='max-width:180px;border-radius:8px';wrap.append(im);droot.append(wrap);});
     const submissions=state.submissions||[]; const subroot=$('submission-list'); list(subroot,submissions,'No challenge answers yet.'); submissions.forEach((s)=>subroot.append(row(`${gameInfo[s.game_key]?.[1]||'Challenge'} · ${s.answer}`)));
-    renderCards(state);
+    renderCards(state); updateRoundControls();
   }
+  function updateRoundControls(){const key=$('master-game').value;const session=masterState?.sessions?.find((item)=>item.game_key===key);const live=session?.status==='live';$('game-status').textContent=key==='last-attendance'?'Managed in The Last Attendance':live?'Round is live':`Round ${session?.status||'idle'}`;$('game-status').classList.toggle('is-live',Boolean(live));$('start-game').disabled=Boolean(live);$('stop-game').disabled=key!=='last-attendance'&&!live;}
   async function moderate(id,status){try{await rpc('portal_moderate_question',{p_question_id:id,p_status:status});await refresh();}catch(e){msg(e.message,true);}}
   function renderDisplay(state) {
     $('display-panel').hidden=false; displayGameView(); const live=state.sessions?.find((s)=>s.status==='live');
@@ -156,7 +162,10 @@
   $('projector-button').onclick=()=>window.open('./?display=1','roots-projector','noopener');
   $('show-display').onclick=()=>window.open('./?display=1','roots-projector','noopener');
   $('launch-game').onclick=()=>{const game=$('master-game').value;window.open(game==='last-attendance'?'../game/':`./?play=${encodeURIComponent(game)}`,'roots-participants','noopener');};
-  $('start-game').onclick=async()=>{if($('master-game').value==='last-attendance'){window.open('../game/admin.html','roots-treasure-admin','noopener');return;}try{await rpc('portal_start',{p_game_key:$('master-game').value,p_prompt:$('master-prompt').value});await refresh();msg('Game is live.');}catch(e){msg(e.message,true);}};
+  function updateHotSeatSetup(){const isHotSeat=$('master-game').value==='hot-seat';$('hot-seat-host-help').hidden=!isHotSeat;$('master-prompt').placeholder=isHotSeat?"Enter the person's name":"Enter a prompt or round name";$('master-prompt-label').firstChild.textContent=isHotSeat?'Person in the Hot Seat':'Round or prompt';}
+  $('master-game').onchange=()=>{updateHotSeatSetup();updateRoundControls();};
+  updateHotSeatSetup();
+  $('start-game').onclick=async()=>{const game=$('master-game').value;if(game==='last-attendance'){window.open('../game/admin.html','roots-treasure-admin','noopener');return;}const prompt=$('master-prompt').value.trim();if(game==='hot-seat'&&!prompt){msg('Enter the name of the person in the Hot Seat before starting.',true);$('master-prompt').focus();return;}try{await rpc('portal_start',{p_game_key:game,p_prompt:prompt});await refresh();msg('Game is live.');}catch(e){msg(e.message,true);}};
   $('stop-game').onclick=async()=>{if($('master-game').value==='last-attendance'){window.open('../game/admin.html','roots-treasure-admin','noopener');return;}try{await rpc('portal_end',{p_game_key:$('master-game').value});await refresh();msg('Game ended.');}catch(e){msg(e.message,true);}};
   $('score-form').onsubmit=async(event)=>{event.preventDefault();try{await rpc('portal_add_score',{p_participant_id:$('score-player').value,p_points:Number($('score-value').value)});await refresh();}catch(e){msg(e.message,true);}};
   $('copy-guest-link').onclick=async()=>{try{await navigator.clipboard.writeText(new URL('./?join=guest',location.href).href);msg('Guest link copied.');}catch{msg('Copy was not available in this browser.',true);}};
