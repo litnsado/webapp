@@ -288,7 +288,7 @@ begin
   if not public.game_is_admin() then raise exception 'Admin access required.'; end if;
   return coalesce((select jsonb_agg(row_to_json(q) order by (q.status='Pending') desc,q.stages_completed desc,q.finished_at asc nulls last,q.created_at asc)
     from (select t.id,t.name,
-      coalesce((select array_agg(m.display_name order by m.joined_at,m.display_name) from public.game_members m where m.team_id=t.id),t.members) members,
+      t.members members,
       t.status,t.start_stage,t.start_at,t.final_released_at,t.created_at,t.finished_at,
       greatest((select count(*)::int from public.game_members m where m.team_id=t.id),coalesce(cardinality(t.legacy_members),0)) member_count,
       (select max_team_size from public.game_settings where singleton) max_team_size,
