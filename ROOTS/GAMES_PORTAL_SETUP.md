@@ -39,11 +39,13 @@ Deploy the contents of the `ROOTS/` site directory at the intended Pages site pa
 
 ## The Last Attendance — individual participant update
 
-Apply `supabase/last_attendance_participants.sql` after the existing treasure-hunt schema and seed are installed. It is additive and backfills the existing team creator accounts into `game_members`. It does not replace the Games Arena tables.
+Apply `supabase/last_attendance_participants.sql` after the existing treasure-hunt schema and seed are installed. It is additive and preserves legacy team rosters for individual re-verification; it does not auto-enrol old anonymous accounts as verified participants. It does not replace the Games Arena tables.
 
 - Each treasure-hunt participant signs in with their own verified mobile number using Supabase SMS OTP. The game has its own auth storage key and does not replace ROOTS' existing anonymous session.
 - Each person chooses an existing team or creates a new one. Team capacity defaults to 6 and is configurable by a Game Admin (2–12).
 - All verified members of a team see the same clues, route progress, and Sudoku completion. Membership changes are locked when the team has completed a station or its scheduled start time has arrived.
 - Admins can assign any of the seven stations and stagger start times in 2-minute increments from 0 to 20 minutes. Multiple teams may share a start station because their actual start times can be staggered.
 - The Supabase Auth project must have Phone sign-in and an SMS provider configured. Use the Supabase Auth dashboard to configure the provider; never put provider secrets in this repository.
-- The SQL file is a reviewed migration artifact only. Apply it to the intended Supabase environment after backup and review; no production database change is made by this GitHub commit.
+- Also apply `supabase/last_attendance_aux_stations.sql`, `supabase/last_attendance_phone_security.sql`, and `supabase/last_attendance_schedule_horizon.sql` after the participant migration. The connected event project has these migrations applied.
+- Phone OTP UI: accepts a 10-digit Indian mobile number (automatically adds +91) or an international E.164 number, preserves the pending phone through a page refresh, supports resend/change number, and stores the verified participant session separately from ROOTS and Game Master sessions.
+- Configure Phone sign-in and the SMS provider in Supabase Auth before testing. The live code cannot send OTP until that dashboard configuration is complete.
