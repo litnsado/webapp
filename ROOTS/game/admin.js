@@ -4,8 +4,8 @@
   const client = ROOTS && ROOTS.createGameAdminClient();
   const el = (id) => document.getElementById(id);
   const locations = { 1: 'Library', 2: 'Cycle Stand', 3: 'Ball Badminton Court', 4: 'Computer Lab', 5: 'Flag Post', 6: 'Water Tank', 7: 'Auditorium' };
-  const startStages = [1, 2, 3, 4, 7];
-  const offsets = [0, 2, 4, 6, 8];
+  const startStages = [1, 2, 3, 4, 5, 6, 7];
+  const offsets = Array.from({ length: 11 }, (_, i) => i * 2);
   function notice(text, error = false) { const n = el('notice'); n.textContent = text; n.className = `notice${error ? ' error' : ''}`; n.hidden = false; }
   function date(value) { return value ? new Date(value).toLocaleString() : '—'; }
   function localDateTimeValue(dateValue) {
@@ -35,7 +35,7 @@
       const row = document.createElement('tr');
       const preferred = { red: 1, blue: 2, green: 7, yellow: 3, orange: 4 }[String(team.name).trim().toLowerCase()];
       const station = Number(team.start_stage) || preferred || startStages[i % startStages.length];
-      const delay = team.start_at ? Math.max(0, Math.min(8, Math.round((new Date(team.start_at) - new Date(el('base-start-time').value)) / 60000))) : offsets[i % offsets.length];
+      const delay = team.start_at ? Math.max(0, Math.min(20, Math.round((new Date(team.start_at) - new Date(el('base-start-time').value)) / 60000))) : offsets[i % offsets.length];
       [String(i + 1), team.name, (team.members || []).join(', ') || '—', team.status].forEach((value, j) => {
         const cell = document.createElement('td'); cell.textContent = value; if (j === 0) cell.className = 'rank'; row.append(cell);
       });
