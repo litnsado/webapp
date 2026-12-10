@@ -26,6 +26,10 @@ grant select on public.game_members to authenticated;
 drop policy if exists game_members_read_self on public.game_members;
 create policy game_members_read_self on public.game_members for select to authenticated using (auth_user_id=(select auth.uid()));
 
+-- Preserve the original unverified roster while each person verifies their own phone.
+alter table public.game_teams add column if not exists legacy_members text[] not null default '{}';
+update public.game_teams set legacy_members=members where cardinality(legacy_members)=0 and cardinality(members)>0;
+
 -- Legacy teams retain their original creator ID for audit, but new teams use membership rows.
 alter table public.game_teams alter column auth_user_id drop not null;
 alter table public.game_teams drop constraint if exists game_teams_auth_user_id_key;
@@ -65,12 +69,21 @@ create policy game_progress_read_member on public.game_progress
 
 create or replace function public.game_sync_team_members(p_team_id uuid)
 returns void language sql security definer set search_path=pg_catalog,public
-as $$
+as $
   update public.game_teams t
-  set members=coalesce((select array_agg(m.display_name order by m.joined_at,m.display_name)
-                        from public.game_members m where m.team_id=t.id),'{}'::text[])
+  set members=coalesce((
+    select array_agg(d.name order by d.first_ord)
+    from (
+      select min(u.ord) first_ord,min(btrim(u.name)) name
+      from unnest(coalesce(t.legacy_members,'{}'::text[]) ||
+        coalesce((select array_agg(m.display_name order by m.joined_at) from public.game_members m where m.team_id=t.id),'{}'::text[]))
+        with ordinality as u(name,ord)
+      where btrim(u.name)<>''
+      group by lower(btrim(u.name))
+    ) d
+  ),'{}'::text[])
   where t.id=p_team_id;
-$$;
+$;
 revoke all on function public.game_sync_team_members(uuid) from public,anon,authenticated;
 
 create or replace function public.game_team_options()
@@ -84,7 +97,7 @@ begin
     'id',t.id,'name',t.name,'member_count',x.member_count,'max_team_size',v_limit
   ) order by t.created_at,t.name)
   from public.game_teams t
-  cross join lateral (select count(*)::int member_count from public.game_members m where m.team_id=t.id) x
+  cross join lateral (select greatest((select count(*)::int from public.game_members m where m.team_id=t.id),coalesce(cardinality(t.legacy_members),0))::int member_count) x
   where x.member_count<v_limit
     and not exists(select 1 from public.game_progress p where p.team_id=t.id)
     and (t.start_at is null or t.start_at>now())), '[]'::jsonb);
@@ -98,7 +111,7 @@ as $$
 declare
   v_uid uuid:=auth.uid(); v_phone text; v_confirmed timestamptz;
   v_name text:=btrim(coalesce(p_display_name,'')); v_team uuid; v_old uuid;
-  v_team_name text; v_status text; v_count int; v_limit int; v_members text[];
+  v_team_name text; v_status text; v_count int; v_limit int; v_legacy_count int;
 begin
   if v_uid is null then raise exception 'Verify your mobile number first.'; end if;
   select phone,phone_confirmed_at into v_phone,v_confirmed from auth.users where id=v_uid;
@@ -135,8 +148,11 @@ begin
   end if;
 
   perform pg_advisory_xact_lock(hashtextextended(v_team::text || ':membership',0));
-  select count(*) into v_count from public.game_members where team_id=v_team and auth_user_id<>v_uid;
-  if v_count>=v_limit then raise exception 'This team is full. Choose another team.'; end if;
+  select count(*)::int into v_count from public.game_members where team_id=v_team and auth_user_id<>v_uid;
+  select coalesce(cardinality(legacy_members),0) into v_legacy_count from public.game_teams where id=v_team;
+  if greatest(v_count + case when v_old is distinct from v_team then 1 else 0 end,v_legacy_count)>v_limit then
+    raise exception 'This team is full. Choose another team.';
+  end if;
 
   if v_old is not null and v_old<>v_team then
     delete from public.game_members where auth_user_id=v_uid;
@@ -148,7 +164,7 @@ begin
   returning team_id into v_team;
   perform public.game_sync_team_members(v_team);
   select name,status into v_team_name,v_status from public.game_teams where id=v_team;
-  select count(*) into v_count from public.game_members where team_id=v_team;
+  select greatest((select count(*)::int from public.game_members where team_id=v_team),coalesce((select cardinality(legacy_members) from public.game_teams where id=v_team),0)) into v_count;
   return jsonb_build_object('team_id',v_team,'team_name',v_team_name,'status',v_status,
     'member_count',v_count,'max_team_size',v_limit,'message','Team membership saved.');
 exception when unique_violation then
@@ -169,7 +185,7 @@ begin
   from public.game_members m join public.game_teams t on t.id=m.team_id
   where m.auth_user_id=auth.uid();
   if v_team is null then return jsonb_build_object('registered',false); end if;
-  select count(*)::int into v_member_count from public.game_members where team_id=v_team;
+  select greatest((select count(*)::int from public.game_members where team_id=v_team),coalesce((select cardinality(legacy_members) from public.game_teams where id=v_team),0)) into v_member_count;
   select count(*)::int into v_count from public.game_progress where team_id=v_team;
   v_can_switch:=v_count=0 and (v_start_at is null or v_start_at>now());
   if v_status<>'Approved' or v_start is null or v_start_at is null then
@@ -274,7 +290,7 @@ begin
     from (select t.id,t.name,
       coalesce((select array_agg(m.display_name order by m.joined_at,m.display_name) from public.game_members m where m.team_id=t.id),t.members) members,
       t.status,t.start_stage,t.start_at,t.final_released_at,t.created_at,t.finished_at,
-      (select count(*)::int from public.game_members m where m.team_id=t.id) member_count,
+      greatest((select count(*)::int from public.game_members m where m.team_id=t.id),coalesce(cardinality(t.legacy_members),0)) member_count,
       (select max_team_size from public.game_settings where singleton) max_team_size,
       count(p.stage)::int stages_completed,max(p.solved_at) last_activity
       from public.game_teams t left join public.game_progress p on p.team_id=t.id group by t.id) q),'[]'::jsonb);
@@ -308,7 +324,7 @@ as $$
 begin
   if not public.game_is_admin() then raise exception 'Admin access required.'; end if;
   if p_max_team_size not between 2 and 12 then raise exception 'Team capacity must be between 2 and 12.'; end if;
-  if exists(select 1 from public.game_teams t where (select count(*) from public.game_members m where m.team_id=t.id)>p_max_team_size) then
+  if exists(select 1 from public.game_teams t where greatest((select count(*) from public.game_members m where m.team_id=t.id),coalesce(cardinality(t.legacy_members),0))>p_max_team_size) then
     raise exception 'Some existing teams already exceed that capacity. Increase capacity or review those teams first.';
   end if;
   update public.game_settings set max_team_size=p_max_team_size,updated_at=now() where singleton;
