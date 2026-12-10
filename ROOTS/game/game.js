@@ -160,7 +160,7 @@
   });
   byId('otp-form').addEventListener('submit',async event=>{
     event.preventDefault();clearMessage();const token=String(new FormData(event.currentTarget).get('token')||'').trim();
-    try{const {data,error}=await supabase.auth.verifyOtp({phone:pendingPhone,token,type:'sms'});if(error)throw error;if(!data.session)throw new Error('Verification did not create a session.');showOnly('team-panel');await loadTeamOptions('team-options');message('Mobile number verified. Choose your team.','success');}
+    try{const {data,error}=await supabase.auth.verifyOtp({phone:pendingPhone,token,type:'sms'});if(error)throw error;if(!data.session)throw new Error('Verification did not create a session.');const status=await refreshStatus();if(!status?.registered){showOnly('team-panel');await loadTeamOptions('team-options');message('Mobile number verified. Choose your team.','success');}else{message('Mobile number verified. Your team progress is restored.','success');}}
     catch(error){message(error.message||'Could not verify code.','error');}
   });
   byId('change-phone').addEventListener('click',()=>{byId('otp-form').hidden=true;byId('phone-form').hidden=false;pendingPhone='';});
