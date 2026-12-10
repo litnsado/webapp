@@ -218,9 +218,13 @@ begin
   if v_recent>=5 then return jsonb_build_object('error','Too many attempts. Please wait 10 minutes.'); end if;
   insert into public.game_scan_attempts(team_id,stage) values(v_team,p_stage);
   select * into v_stage from public.game_stages s
-  where s.stage=p_stage and (s.qr_token=p_token or exists(
-    select 1 from public.game_aux_stations a where a.qr_token=p_token and a.active and a.mode='replacement' and a.replaces_stage=p_stage
-  ));
+  where s.stage=p_stage and (
+    (exists(select 1 from public.game_aux_stations a where a.active and a.mode='replacement' and a.replaces_stage=p_stage)
+      and exists(select 1 from public.game_aux_stations a where a.qr_token=p_token and a.active and a.mode='replacement' and a.replaces_stage=p_stage))
+    or
+    (not exists(select 1 from public.game_aux_stations a where a.active and a.mode='replacement' and a.replaces_stage=p_stage)
+      and s.qr_token=p_token)
+  );
   if not found then return jsonb_build_object('error','Station QR not accepted.'); end if;
   insert into public.game_progress(team_id,stage) values(v_team,p_stage);
   select count(*)::int into v_count from public.game_progress where team_id=v_team;
