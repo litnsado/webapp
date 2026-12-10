@@ -199,7 +199,7 @@ returns jsonb language plpgsql stable security definer
 set search_path = pg_catalog, auth
 as $$
 declare v_team uuid; v_status text; v_finished timestamptz; v_start int; v_start_at timestamptz;
-  v_count int; v_last_stage int; v_latest_clue text; v_start_location text; v_letters jsonb;
+  v_count int; v_last_stage int; v_latest_clue text; v_letters jsonb;
 begin
   select id, status, finished_at, start_stage, start_at
     into v_team, v_status, v_finished, v_start, v_start_at
@@ -218,14 +218,13 @@ begin
   else
     select clue_ta into v_latest_clue from public.game_stages where stage = v_last_stage;
   end if;
-  select location into v_start_location from public.game_stages where stage = v_start;
   select coalesce(jsonb_agg(jsonb_build_object('stage', p.stage, 'letter', s.letter)
       order by p.solved_at), '[]'::jsonb)
     into v_letters from public.game_progress p join public.game_stages s using (stage)
     where p.team_id = v_team;
   return jsonb_build_object('registered', true, 'approved', true, 'status', v_status,
     'team_name', (select name from public.game_teams where id = v_team),
-    'start_location', v_start_location, 'start_at', v_start_at,
+    'start_at', v_start_at,
     'waiting_to_start', now() < v_start_at,
     'route_complete', v_count = 7, 'progress_count', v_count, 'final_unlocked', v_count = 7,
     'latest_clue', case when v_count < 7 and now() >= v_start_at then v_latest_clue else null end,

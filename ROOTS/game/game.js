@@ -7,11 +7,68 @@
   const qs = new URLSearchParams(location.search);
   let busy = false;
   let qrConsumed = false;
+  let cameraStream = null;
+  let scannerTimer = null;
 
   function message(text, kind = 'info') {
     const node = byId('notice'); node.textContent = text; node.className = `notice ${kind}`; node.hidden = false;
   }
   function clearMessage() { byId('notice').hidden = true; }
+  function stopCameraScanner() {
+    if (scannerTimer) window.clearTimeout(scannerTimer);
+    scannerTimer = null;
+    if (cameraStream) cameraStream.getTracks().forEach((track) => track.stop());
+    cameraStream = null;
+    byId('qr-video').srcObject = null;
+    byId('qr-scanner').hidden = true;
+  }
+  async function startCameraScanner() {
+    if (!('BarcodeDetector' in window)) {
+      message('This browser cannot scan QR codes inside ROOTS. Use your phone camera app to scan the station sign.', 'info');
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      message('Camera access is unavailable here. Open ROOTS over HTTPS on your phone and try again.', 'error');
+      return;
+    }
+    try {
+      const formats = await BarcodeDetector.getSupportedFormats();
+      if (!formats.includes('qr_code')) throw new Error('QR scanning is not supported by this browser. Use your phone camera app instead.');
+      cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+      const video = byId('qr-video'); video.srcObject = cameraStream;
+      byId('qr-scanner').hidden = false;
+      await video.play();
+      const detector = new BarcodeDetector({ formats: ['qr_code'] });
+      const scanFrame = async () => {
+        if (!cameraStream) return;
+        try {
+          if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+            const [code] = await detector.detect(video);
+            if (code) {
+              const target = new URL(code.rawValue, location.href);
+              const gamePath = new URL('./', location.href).pathname;
+              if (target.origin !== location.origin || target.pathname !== gamePath ||
+                  !(Number(target.searchParams.get('s')) >= 1 && Number(target.searchParams.get('s')) <= 7) ||
+                  !/^[a-f0-9]{48}$/i.test(target.searchParams.get('t') || '')) {
+                message('That QR code is not a ROOTS station sign. Keep the camera on the station QR.', 'error');
+              } else {
+                stopCameraScanner();
+                location.assign(target.href);
+                return;
+              }
+            }
+          }
+        } catch (error) {
+          if (error.name !== 'NotFoundException') console.warn('QR scan frame failed:', error);
+        }
+        scannerTimer = window.setTimeout(scanFrame, 220);
+      };
+      scanFrame();
+    } catch (error) {
+      stopCameraScanner();
+      message(error.message || 'Could not open the camera. Check camera permission and try again.', 'error');
+    }
+  }
   async function rpc(name, args = {}) {
     if (!supabase) throw new Error('ROOTS could not connect to Supabase. Please reload and try again.');
     const { data, error } = await supabase.rpc(name, args);
@@ -62,13 +119,12 @@
     byId('team-name').textContent = status.team_name;
     byId('current-clue').textContent = status.latest_clue || '';
     byId('current-clue-label').textContent = status.progress_count === 0 ? 'YOUR FIRST CLUE' : 'YOUR CLUE';
-    byId('start-location-note').hidden = status.progress_count !== 0;
-    byId('start-location-note').textContent = `Your starting station: ${status.start_location || ''}`;
     byId('start-wait-note').hidden = !status.waiting_to_start;
     byId('start-wait-note').textContent = status.waiting_to_start
       ? `Your team starts at ${new Date(status.start_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. Wait for your start time before heading out.` : '';
     byId('route-instructions').hidden = status.waiting_to_start || status.route_complete;
     byId('scan-form').hidden = !hasQr || status.waiting_to_start || status.route_complete;
+    byId('camera-scan-button').hidden = hasQr || status.waiting_to_start || status.route_complete;
     byId('route-complete-note').hidden = !status.route_complete;
     renderPassport(status.letters || []);
     byId('final-panel').hidden = !status.final_unlocked;
@@ -122,6 +178,8 @@
     try { await submitScan(code); event.currentTarget.reset(); }
     catch (error) { message(error.message || 'Code not accepted.', 'error'); }
   });
+  byId('camera-scan-button').addEventListener('click', () => { clearMessage(); startCameraScanner(); });
+  byId('stop-camera-scan').addEventListener('click', stopCameraScanner);
   byId('finish-form').addEventListener('submit', async (event) => {
     event.preventDefault(); clearMessage();
     const cells = [...document.querySelectorAll('.sudoku-cell')].map((cell) => Number(cell.value));
@@ -137,6 +195,7 @@
     clearMessage(); try { await refreshStatus(); message('Your clue and progress are refreshed.', 'success'); }
     catch (error) { message(error.message || 'Could not refresh.', 'error'); }
   });
+  window.addEventListener('pagehide', stopCameraScanner);
   byId('check-approval').addEventListener('click', async () => {
     clearMessage();
     try {

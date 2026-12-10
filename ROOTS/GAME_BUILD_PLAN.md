@@ -4,7 +4,7 @@
 
 1. Teams register with a team name and teammate names. An admin verifies each team.
 2. The admin chooses a distinct starting station and start offset from one shared start time. The suggested five-team assignments are Red → Library (+0), Blue → Cycle Stand (+2), Green → Auditorium (+4), Yellow → Ball Badminton Court (+6), and Orange → Computer Lab (+8 minutes). Team names may differ; the admin selects the station and offset for each registration.
-3. At the scheduled time, each team sees its assigned first station and the opening clue. The team follows the clue, scans the one shared QR at the station, and enters that station's separate four-digit code.
+3. At the scheduled time, each team sees only the opening clue. The team follows it, taps **Scan station QR with camera**, scans the shared station QR, and enters that station's separate four-digit code. If in-app camera scanning is unavailable, the phone's camera app can open the QR link.
 4. Supabase accepts only the team's next station in the circular sequence: Library → Cycle Stand → Ball Badminton Court → Computer Lab → Flag Post → Water Tank → Auditorium → Library. Starting points differ, but each team completes all seven physical stations once. The station letter and that station's exact Tamil clue are shown only after a valid scan. No station list is shown to teams.
 5. On the seventh valid scan, Sudoku unlocks automatically. Teams do not need to return to the Game Master.
 6. Teams solve the 4×4 Sudoku, submit the solved grid and the four top-left-to-bottom-right diagonal digits. Supabase validates the full grid, givens, and final code.
@@ -32,7 +32,7 @@
 
 - The seven stations follow the exact fixed order above. Admin assignment is limited to the five supplied opening clue stations: Library, Cycle Stand, Ball Badminton Court, Computer Lab, and Auditorium.
 - Each physical station has its own four-digit secret code in the database. Teams learn it from a separate private code slip at that station; it is not encoded in or returned with the QR.
-- Each team receives the opening clue for its assigned station. A successful station scan reveals that station's letter and exact clue to the next location. After the seventh scan, Sudoku opens automatically.
+- The assigned start location is not displayed; teams use the opening clue. A successful station scan reveals that station's letter and exact clue to the next location. After the seventh scan, Sudoku opens automatically.
 - The seven station codes are randomly generated in Supabase and remain server-side. The supplied Tamil clues are used verbatim in the local seed file.
 - Admin privileges use protected Supabase `app_metadata.role = 'admin'`. Stage secrets, QR tokens, attempt logs, and team membership remain protected by RLS and security-definer RPCs with fixed `search_path`.
 - The route staggering reduces simultaneous starts, but the Game Master/coordinators still manage safe movement and inspect the seven tamper-evident signs during the event.
