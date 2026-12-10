@@ -7,7 +7,7 @@ const masterMode = params.has("master");
 const matchIdFromUrl = params.get("match");
 let client, adminClient, isAdmin=false, state=null, matchId=matchIdFromUrl, channel=null;
 let selected=null, selectedMoves=[], promotionMoves=null, reviewIndex=null, tick=null, finalizeBusy=false, noVotesNotified=false, soundOn=false;
-let lastAnnouncedTurn=0;
+let lastAnnouncedTurn=0, noVotesTurnKey=null, lastSeenTurn=null;
 
 function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2800);}
 function say(message){if(!soundOn||!window.speechSynthesis)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang="ta-IN";u.rate=1;window.speechSynthesis.speak(u);}
@@ -15,11 +15,13 @@ function api(){return isAdmin&&adminClient?adminClient:client;}
 async function rpc(name,args={}){const {data,error}=await api().rpc(name,args);if(error)throw error;return data;}
 async function loadState(){
  const data=await rpc("democracy_state",{p_match_id:matchId});
+ if(data.match&&lastSeenTurn!==null&&data.match.turn_number!==lastSeenTurn){reviewIndex=null;selected=null;selectedMoves=[];noVotesTurnKey=null;noVotesNotified=false;}
+ if(data.match)lastSeenTurn=data.match.turn_number;
  state=data; if(data.match)matchId=data.match.id;
  render();
  return data;
 }
-function currentFen(){if(reviewIndex!==null&&state?.moves?.length){return state.moves[reviewIndex]?.fen_after||state.moves[reviewIndex]?.fen_before||state.match.fen;}return state?.match?.fen||new Chess().fen();}
+function currentFen(){if(reviewIndex!==null&&state?.moves?.length){return state.moves[reviewIndex]?.fen_before||state.match.fen;}return state?.match?.fen||new Chess().fen();}
 function renderBoard(){
  const root=$("chess-board");root.replaceChildren();
  if(!state?.match)return;
@@ -102,14 +104,14 @@ function updateClock(){
  $("timer-bar").style.width=m.status==="live"?Math.max(0,remaining/(m.turn_seconds||20)*100)+"%":"0%";
  $("white-clock").textContent=m.current_color==="w"&&m.status==="live"?formatClock(remaining):"--:--";
  $("black-clock").textContent=m.current_color==="b"&&m.status==="live"?formatClock(remaining):"--:--";
- if(m.status==="live"&&remaining===0&&!finalizeBusy){finalizeTurn();}
+ const turnKey=m.turn_number+"|"+(m.turn_deadline_at||"");if(m.status==="live"&&remaining===0&&!finalizeBusy&&noVotesTurnKey!==turnKey){finalizeTurn();}
 }
 async function finalizeTurn(){
  if(finalizeBusy||!state?.match)return;finalizeBusy=true;
  try{
   const {data,error}=await client.functions.invoke("democracy-chess",{body:{action:"finalize",match_id:state.match.id,turn_number:state.match.turn_number}});
   if(error)throw error;
-  if(data?.no_votes){if(!noVotesNotified){toast("இந்த முறை வாக்குகள் வரவில்லை. நிர்வாகி நேரத்தை நீட்டிக்கலாம்.");noVotesNotified=true;}return;}
+  if(data?.no_votes){noVotesTurnKey=state.match.turn_number+"|"+(state.match.turn_deadline_at||"");if(!noVotesNotified){toast("இந்த முறை வாக்குகள் வரவில்லை. நிர்வாகி நேரத்தை நீட்டிக்கலாம்.");noVotesNotified=true;}return;}
   if(data?.committed){noVotesNotified=false;selected=null;selectedMoves=[];reviewIndex=null;toast("மக்கள் தீர்ப்பு: "+data.san+(data.tie_break?" · முதல் வாக்கு வெற்றி":""));say("மக்கள் தீர்ப்பு. "+data.san);await loadState();}
  }catch(e){if(!/Turn already resolved|Board changed|வாக்குப்பதிவு இன்னும் முடியவில்லை/.test(e.message||""))toast(e.message||"முடிவை பதிவு செய்ய முடியவில்லை.");await loadState().catch(()=>{});}
  finally{finalizeBusy=false;}
