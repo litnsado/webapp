@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B1020">
+  <title>Games Arena — ROOTS</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="./portal.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script defer src="../js/supabase.js"></script>
+  <script defer src="./portal.js"></script>
+</head>
+<body class="page page--game portal-page">
+  <header class="game-topbar"><a class="game-brand" href="../index.html"><img src="../assets/logo/logo.svg" alt="" width="34" height="34">ROOTS</a><span class="event-date">DECEMBER 13 · REUNION</span></header>
+  <main class="portal-shell">
+    <section class="portal-hero" id="portal-hero"><p class="eyebrow">SSLC BATCH 2006–07</p><h1>GAMES <em>ARENA</em></h1><p class="hero-copy">Same roots. One unforgettable day.</p><div class="portal-actions"><button class="button" id="join-button">Join the reunion <span>→</span></button><button class="quiet-button" id="master-button">Game Master</button><a class="quiet-button" href="../game/">Open The Last Attendance</a></div></section>
+    <div id="portal-notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <section id="master-login" class="panel" hidden><p class="eyebrow">GAME MASTER</p><h2>Sign in to the control room</h2><p class="muted">Use your ROOTS administrator account.</p><form id="master-login-form" class="stack"><label>Email<input type="email" name="email" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button class="button" type="submit">Open control room <span>→</span></button></form></section>
+    <section id="join-panel" class="panel" hidden><div class="section-head"><div><p class="eyebrow">PARTICIPANT ACCESS</p><h2>Join the games</h2></div><button class="quiet-button" id="close-join">Close</button></div><p class="muted">ROOTS members can use the name they’re known by. Reunion guests can join with a display name from the QR invitation.</p><form id="join-form" class="stack"><label>Your display name<input name="display_name" maxlength="60" required placeholder="How should we call you?"></label><label class="check-label"><input name="guest" type="checkbox"> I’m joining as a reunion guest</label><button class="button" type="submit">Join the arena <span>→</span></button></form></section>
+    <section id="participant-panel" class="panel"><div class="section-head"><div><p class="eyebrow" id="hub-eyebrow">CHOOSE YOUR EXPERIENCE</p><h2 id="welcome-name">Games for the reunion</h2></div><span class="live-pill"><i></i> ARENA</span></div><p class="muted" id="hub-copy">Pick a game to see what’s happening. Join with your ROOTS profile or as a reunion guest to take part.</p><div id="game-cards" class="game-grid"></div></section>
+    <section id="master-panel" hidden>
+      <div class="section-head"><div><p class="eyebrow">CONTROL ROOM</p><h2>Game Master</h2></div><button class="quiet-button" id="projector-button">Open projector</button></div>
+      <div class="master-grid"><article class="panel"><p class="eyebrow">ACTIVE GAME</p><label>Game<select id="master-game"><option value="hot-seat">The Hot Seat</option><option value="blind-artist">Blind Artist</option><option value="60-second">60-Second Challenge</option><option value="last-attendance">The Last Attendance</option></select></label><label>Round or prompt<input id="master-prompt" maxlength="180" placeholder="Enter a prompt or round name"></label><div class="button-row"><button id="start-game" class="button">Start game <span>→</span></button><button id="stop-game" class="quiet-button">End game</button></div><div class="button-row"><button id="launch-game" class="quiet-button">Open participant view</button><button id="show-display" class="quiet-button">Show projector view</button></div><p class="eyebrow" style="margin-top:22px">GUEST ENTRY · SCAN TO JOIN</p><div id="guest-qr" class="qr-canvas" aria-label="Guest join QR code"></div><button id="copy-guest-link" class="quiet-button" type="button">Copy guest link</button></article>
+      <article class="panel"><div class="section-head"><div><p class="eyebrow">CONNECTED</p><h3>Participants</h3></div><strong id="participant-count" class="count-pill">0</strong></div><div id="participant-list" class="live-list"></div></article>
+      <article id="moderation-card" class="panel"><p class="eyebrow">THE HOT SEAT</p><h3>Question moderation</h3><div id="question-list" class="live-list"></div></article>
+      <article class="panel"><p class="eyebrow">BLIND ARTIST</p><h3>Submitted drawings</h3><div id="drawings-list" class="live-list"></div></article>
+      <article class="panel"><p class="eyebrow">CHALLENGE RESULTS</p><h3>Participant submissions</h3><div id="submission-list" class="live-list"></div></article>
+      <article class="panel"><p class="eyebrow">LIVE SCORES</p><h3>Scoreboard</h3><div id="score-list" class="live-list"></div><form id="score-form" class="score-form"><select id="score-player" aria-label="Participant"></select><input id="score-value" type="number" min="1" max="100" value="1" aria-label="Points"><button class="quiet-button" type="submit">Add points</button></form></article></div>
+    </section>
+    <section id="play-panel" class="panel" hidden><div class="section-head"><div><p id="play-eyebrow" class="eyebrow">LIVE GAME</p><h2 id="play-title"></h2></div><a class="quiet-button" href="./">All games</a></div><p id="play-prompt" class="game-prompt"></p><div id="play-content"></div></section>
+    <section id="display-panel" class="display-panel" hidden><p class="eyebrow">ROOTS · DECEMBER 13</p><h1 id="display-title">GAMES ARENA</h1><p id="display-prompt">Welcome back, batch 2007.</p><div id="display-question" class="display-question" hidden></div><div id="display-scores" class="display-scores"></div><p class="display-footer">SAME ROOTS · FOREVER CONNECTED</p></section>
+    <footer>ROOTS · REUNION 2026 <span>Made of memories.</span></footer>
+  </main>
+</body>
+</html>

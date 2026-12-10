@@ -585,6 +585,58 @@ a { color: inherit; text-decoration: none; }
 
 .dock__item--cta span { display: none; }
 
+.profile-admin-tools {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin: 22px auto 14px;
+}
+
+.profile-admin-tools[hidden] { display: none; }
+
+.profile-admin-tools__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-full);
+  color: var(--text);
+  background: rgba(17, 24, 39, 0.62);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  list-style: none;
+}
+
+.profile-admin-tools__button::-webkit-details-marker { display: none; }
+.profile-admin-tools__button svg { width: 19px; height: 19px; }
+
+.profile-admin-tools__menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  display: grid;
+  min-width: 180px;
+  gap: 4px;
+  padding: 7px;
+  transform: translateX(-50%);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  background: #151c2c;
+  box-shadow: var(--shadow-lg);
+}
+
+.profile-admin-tools__menu a {
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.profile-admin-tools__menu a:hover,
+.profile-admin-tools__menu a:focus-visible { background: rgba(255, 255, 255, 0.08); }
+
 /* ----------------------------------------------------------------
    10. BOTTOM SHEET
    ---------------------------------------------------------------- */

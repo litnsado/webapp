@@ -1,0 +1,134 @@
+(() => {
+  'use strict';
+  const roots = window.ROOTS;
+  let client = roots?.client;
+  let adminClient = null;
+  const $ = (id) => document.getElementById(id);
+  const gameInfo = {
+    'last-attendance': ['🗝️', 'The Last Attendance', 'Follow the campus trail together. Scan each sign to reveal your next clue.', '../game/'],
+    'hot-seat': ['🔥', 'The Hot Seat', 'Send an anonymous question for the classmate in front of the room. The host reviews every question first.'],
+    'blind-artist': ['🎨', 'Blind Artist', 'Draw the reunion prompt without looking at your canvas. Your team has one minute to guess.'],
+    '60-second': ['⏱️', '60-Second Challenge', 'Take on a quick round, submit your result, and watch the live scoreboard.']
+  };
+  let me = null; let admin = false; let activeGame = null; let channel = null; let poll = null; let timerTick = null; let drawing = false; let lastPoint = null;
+  const qs = new URLSearchParams(location.search);
+  const msg = (text, error = false) => { const n = $('portal-notice'); n.textContent = text; n.className = `notice${error ? ' error' : ''}`; n.hidden = false; };
+  const clearMsg = () => { $('portal-notice').hidden = true; };
+  async function rpc(name, args = {}) { const api = admin && adminClient ? adminClient : client; if (!api) throw new Error('ROOTS could not connect to Supabase. Reload and try again.'); const { data, error } = await api.rpc(name, args); if (error) throw error; return data; }
+  function displayGameView() { $('portal-hero').hidden = true; }
+  async function refresh() {
+    const state = await rpc('portal_state');
+    if (admin) renderMaster(state);
+    if (activeGame) renderPlay(state);
+    if (qs.has('display')) renderDisplay(state);
+    return state;
+  }
+  function renderCards(state) {
+    const root = $('game-cards'); root.replaceChildren();
+    for (const [key, [icon, title, description, url]] of Object.entries(gameInfo)) {
+      const session = state.sessions?.find((s) => s.game_key === key);
+      const card = document.createElement(url ? 'a' : 'button'); card.className = 'game-card';
+      if (url) card.href = url; else { card.type = 'button'; card.dataset.game = key; }
+      const label = session?.status === 'live' ? ' · LIVE NOW' : '';
+      card.innerHTML = `<span class="game-icon">${icon}</span><h3></h3><p></p><span class="game-arrow" aria-hidden="true">↗</span>`;
+      card.querySelector('h3').textContent = title + label; card.querySelector('p').textContent = description; root.append(card);
+    }
+    root.onclick = (event) => { const card = event.target.closest('[data-game]'); if (card) openGame(card.dataset.game); };
+  }
+  function openGame(key) { activeGame = key; if (!me) { $('join-panel').hidden=false; $('join-button').hidden=true; if(qs.get('join')==='guest') document.querySelector('#join-form [name="guest"]').checked=true; msg('Join first to take part in this game.'); return; } $('play-panel').hidden = false; $('participant-panel').hidden = true; $('play-title').textContent = gameInfo[key][1]; $('play-eyebrow').textContent = gameInfo[key][0] + '  ·  PARTICIPANT VIEW'; $('play-content').replaceChildren(); refresh().catch((e) => msg(e.message, true)); }
+  function renderPlay(state) {
+    const session = state.sessions?.find((s) => s.game_key === activeGame && s.status === 'live');
+    $('play-prompt').textContent = session?.prompt || 'Waiting for the Game Master to start this round.';
+    const root = $('play-content'); root.replaceChildren();
+    if (activeGame === 'hot-seat') {
+      const form = document.createElement('form'); form.className = 'question-form'; form.innerHTML = '<span class="anonymous-tag">ANONYMOUS QUESTION · MODERATED BY THE HOST</span><textarea name="question" maxlength="500" required placeholder="Ask something kind, funny, and reunion-ready…"></textarea><button class="button" type="submit">Send to the host <span>→</span></button>';
+      form.onsubmit = async (event) => { event.preventDefault(); try { await rpc('portal_submit_question', { p_text: new FormData(form).get('question') }); form.reset(); msg('Your question is with the host for review.'); } catch (e) { msg(e.message, true); } }; root.append(form);
+    } else if (activeGame === 'blind-artist') {
+      const canvas = document.createElement('canvas'); canvas.className = 'drawing-canvas'; canvas.width = 800; canvas.height = 600; canvas.setAttribute('aria-label', 'Drawing canvas');
+      const tools = document.createElement('div'); tools.className = 'canvas-tools'; tools.innerHTML = '<button type="button" class="quiet-button" data-clear>Clear drawing</button><button type="button" class="button" data-submit>Submit drawing <span>→</span></button><span class="muted">Draw here while looking away from the screen.</span>'; root.append(canvas, tools); wireCanvas(canvas);
+      tools.querySelector('[data-clear]').onclick = () => canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+      tools.querySelector('[data-submit]').onclick = async () => { try { await rpc('portal_submit_drawing', { p_strokes: canvas.toDataURL('image/webp', .72) }); msg('Drawing sent to the Game Master.'); } catch (e) { msg(e.message, true); } };
+    } else if (activeGame === '60-second') {
+      const timer = document.createElement('div'); timer.className = 'timer'; timer.textContent = session?.started_at ? formatTime(Math.max(0, 60 - Math.floor((Date.now() - Date.parse(session.started_at)) / 1000))) : '01:00'; root.append(timer);
+      clearInterval(timerTick); if (session?.started_at) timerTick = setInterval(() => { timer.textContent = formatTime(Math.max(0, 60 - Math.floor((Date.now() - Date.parse(session.started_at)) / 1000))); }, 250);
+      const form = document.createElement('form'); form.className = 'challenge-answer'; form.innerHTML = '<input name="answer" maxlength="120" required placeholder="Your result or answer"><button class="button">Submit</button>'; form.onsubmit = async (event) => { event.preventDefault(); try { await rpc('portal_submit_challenge', { p_answer: new FormData(form).get('answer') }); form.reset(); msg('Result sent to the Game Master.'); } catch (e) { msg(e.message, true); } }; root.append(form);
+    }
+  }
+  function formatTime(seconds) { return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`; }
+  function setupRealtime() {
+    if (channel) { const prior=admin&&adminClient?adminClient:client; prior.removeChannel(channel); }
+    const source=admin&&adminClient?adminClient:client;
+    channel=source.channel('roots-games-arena')
+      .on('postgres_changes',{event:'*',schema:'public',table:'portal_sessions'},()=>refresh().catch(()=>{}))
+      .on('postgres_changes',{event:'*',schema:'public',table:'portal_scores'},()=>refresh().catch(()=>{}))
+      .on('postgres_changes',{event:'*',schema:'public',table:'portal_display'},()=>refresh().catch(()=>{}));
+    if(admin) {
+      for(const table of ['portal_questions','portal_participants','portal_drawings','portal_submissions'])
+        channel.on('postgres_changes',{event:'*',schema:'public',table},()=>refresh().catch(()=>{}));
+    }
+    channel.subscribe();
+  }
+  function wireCanvas(canvas) {
+    const ctx = canvas.getContext('2d'); ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#182036';
+    const point = (event) => { const r = canvas.getBoundingClientRect(); return { x: (event.clientX-r.left)*canvas.width/r.width, y: (event.clientY-r.top)*canvas.height/r.height }; };
+    canvas.onpointerdown = (event) => { drawing = true; lastPoint = point(event); canvas.setPointerCapture(event.pointerId); };
+    canvas.onpointermove = (event) => { if (!drawing) return; const p = point(event); ctx.beginPath(); ctx.moveTo(lastPoint.x,lastPoint.y); ctx.lineTo(p.x,p.y); ctx.stroke(); lastPoint=p; };
+    canvas.onpointerup = canvas.onpointercancel = () => { drawing = false; };
+  }
+  function row(name, actions = []) { const div=document.createElement('div'); div.className='live-row'; const p=document.createElement('p'); p.textContent=name; div.append(p); for (const [label,fn] of actions) { const b=document.createElement('button'); b.type='button'; b.className='small-action'; b.textContent=label; b.onclick=fn; div.append(b); } return div; }
+  function list(root, values, empty) { root.replaceChildren(); if (!values?.length) { const d=document.createElement('div'); d.className='live-empty'; d.textContent=empty; root.append(d); } }
+  function renderMaster(state) {
+    const participants=state.participants||[]; $('participant-count').textContent=String(participants.length); list($('participant-list'), participants, 'Participants appear here as they join.');
+    participants.forEach((p)=>$('participant-list').append(row(p.display_name)));
+    const qroot=$('question-list'); list(qroot,state.questions,'No questions waiting for review.');
+    (state.questions||[]).forEach((q)=>{ const text=`${q.display_text}${q.status==='pending'?' · Pending':''}`; const actions=[]; if(q.status==='pending') actions.push(['Approve',()=>moderate(q.id,'approved')],['Remove',()=>moderate(q.id,'rejected')]); if(q.status==='approved') actions.push(['Show',()=>rpc('portal_show_question',{p_question_id:q.id}).then(refresh).catch(e=>msg(e.message,true))]); qroot.append(row(text,actions)); });
+    const scores=state.scores||[]; const sroot=$('score-list'); list(sroot,scores,'Scores will appear after the first point is awarded.'); scores.forEach((s)=>sroot.append(row(`${s.display_name} · ${s.points} pts`)));
+    const select=$('score-player'); select.replaceChildren(); participants.forEach((p)=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.display_name;select.append(o);});
+    const drawings=state.drawings||[]; const droot=$('drawings-list'); list(droot,drawings,'Drawings appear when a round is live.'); drawings.forEach((d)=>{const wrap=document.createElement('div');wrap.className='live-row';const im=document.createElement('img');im.src=d.image_data;im.alt='Participant drawing';im.style.cssText='max-width:180px;border-radius:8px';wrap.append(im);droot.append(wrap);});
+    const submissions=state.submissions||[]; const subroot=$('submission-list'); list(subroot,submissions,'No challenge answers yet.'); submissions.forEach((s)=>subroot.append(row(`${gameInfo[s.game_key]?.[1]||'Challenge'} · ${s.answer}`)));
+    renderCards(state);
+  }
+  async function moderate(id,status){try{await rpc('portal_moderate_question',{p_question_id:id,p_status:status});await refresh();}catch(e){msg(e.message,true);}}
+  function renderDisplay(state) {
+    $('display-panel').hidden=false; displayGameView(); const live=state.sessions?.find((s)=>s.status==='live');
+    $('display-title').textContent=live?gameInfo[live.game_key]?.[1]||'GAMES ARENA':'GAMES ARENA';
+    $('display-prompt').textContent=live?.prompt||'Welcome back, batch 2007.';
+    $('display-question').hidden=!state.display_question; $('display-question').textContent=state.display_question?.text||'';
+    const root=$('display-scores');root.replaceChildren();(state.scores||[]).slice(0,5).forEach((s,i)=>{const span=document.createElement('span');span.textContent=`${i+1}. ${s.display_name} · ${s.points}`;root.append(span);});
+  }
+  async function start() {
+    if (!roots || !client) { msg('ROOTS could not connect to Supabase. Reload and try again.',true); return; }
+    try { await roots.ready; await roots.ensureAuth(); const {data,error}=await client.rpc('portal_state'); if(error) throw error; if (data) { me=data.me||null; admin=data.is_admin===true; }
+      if (admin) $('master-button').hidden=false;
+      if (qs.has('master')) {
+        adminClient=roots.createGameAdminClient();
+        const {data:{session}}=await adminClient.auth.getSession();
+        if (session) { const checked=await adminClient.rpc('portal_state'); admin=checked.data?.is_admin===true; if(!admin) await adminClient.auth.signOut(); }
+        $('participant-panel').hidden=true;
+        if(!admin) { $('master-login').hidden=false; $('join-button').hidden=true; }
+        else { $('master-panel').hidden=false; $('master-button').hidden=true; initGuestQr(); }
+      }
+      else if (qs.has('display')) { $('display-panel').hidden=false; displayGameView(); }
+      else if (qs.has('play') && me) openGame(qs.get('play'));
+      else if (me) { $('participant-panel').hidden=false; $('welcome-name').textContent=`Welcome, ${me.display_name}`; $('hub-eyebrow').textContent='YOU’RE IN'; $('hub-copy').textContent='Choose a game below. Your name appears on the live player list; Hot Seat questions stay anonymous.'; }
+      renderCards(data||{}); if (admin || me || qs.has('display')) await refresh();
+      setupRealtime();
+      poll=setInterval(()=>refresh().catch(()=>{}),6000);
+    } catch(e) { msg(e.message||'Could not open the Games Arena.',true); }
+  }
+  $('join-button').onclick=()=>{ $('join-panel').hidden=false; $('join-button').hidden=true; };
+  $('close-join').onclick=()=>{ $('join-panel').hidden=true; $('join-button').hidden=false; };
+  $('join-form').onsubmit=async(event)=>{event.preventDefault();clearMsg();const f=new FormData(event.currentTarget);try{const data=await rpc('portal_join',{p_display_name:f.get('display_name'),p_guest:f.get('guest')==='on'});me=data;$('join-panel').hidden=true;$('participant-panel').hidden=false;$('welcome-name').textContent=`Welcome, ${me.display_name}`;$('hub-eyebrow').textContent='YOU’RE IN';$('hub-copy').textContent='Choose a game below. Your name appears on the live player list; Hot Seat questions stay anonymous.';$('join-button').hidden=true;if(activeGame){$('participant-panel').hidden=true;$('play-panel').hidden=false;$('play-title').textContent=gameInfo[activeGame][1];}await refresh();}catch(e){msg(e.message,true);}};
+  $('master-button').onclick=()=>location.href='./?master=1';
+  $('master-login-form').onsubmit=async(event)=>{event.preventDefault();const f=new FormData(event.currentTarget);try{const {error}=await adminClient.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error)throw error;const checked=await adminClient.rpc('portal_state');if(checked.error)throw checked.error;if(!checked.data?.is_admin){await adminClient.auth.signOut();throw new Error('This ROOTS account does not have Game Master access.');}admin=true;$('master-login').hidden=true;$('participant-panel').hidden=true;$('master-panel').hidden=false;initGuestQr();setupRealtime();await refresh();}catch(e){msg(e.message,true);}};
+  $('projector-button').onclick=()=>window.open('./?display=1','roots-projector','noopener');
+  $('show-display').onclick=()=>window.open('./?display=1','roots-projector','noopener');
+  $('launch-game').onclick=()=>{const game=$('master-game').value;window.open(game==='last-attendance'?'../game/':`./?play=${encodeURIComponent(game)}`,'roots-participants','noopener');};
+  $('start-game').onclick=async()=>{if($('master-game').value==='last-attendance'){window.open('../game/admin.html','roots-treasure-admin','noopener');return;}try{await rpc('portal_start',{p_game_key:$('master-game').value,p_prompt:$('master-prompt').value});await refresh();msg('Game is live.');}catch(e){msg(e.message,true);}};
+  $('stop-game').onclick=async()=>{if($('master-game').value==='last-attendance'){window.open('../game/admin.html','roots-treasure-admin','noopener');return;}try{await rpc('portal_end',{p_game_key:$('master-game').value});await refresh();msg('Game ended.');}catch(e){msg(e.message,true);}};
+  $('score-form').onsubmit=async(event)=>{event.preventDefault();try{await rpc('portal_add_score',{p_participant_id:$('score-player').value,p_points:Number($('score-value').value)});await refresh();}catch(e){msg(e.message,true);}};
+  $('copy-guest-link').onclick=async()=>{try{await navigator.clipboard.writeText(new URL('./?join=guest',location.href).href);msg('Guest link copied.');}catch{msg('Copy was not available in this browser.',true);}};
+  function initGuestQr(){if(window.QRCode&&$('guest-qr')&&!$('guest-qr').childElementCount)new QRCode($('guest-qr'),{text:new URL('./?join=guest',location.href).href,width:190,height:190,correctLevel:QRCode.CorrectLevel.H});}
+  if(qs.get('join')==='guest'){ $('join-panel').hidden=false; $('join-button').hidden=true; document.querySelector('#join-form [name="guest"]').checked=true; }
+  start();
+})();

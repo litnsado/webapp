@@ -18,6 +18,8 @@
 
   (async function load() {
     try {
+      await ROOTS.ready;
+      showAdminTools();
       const p = await ROOTS.getProfile(id);
       if (!p) { showNotFound(); return; }
       render(p);
@@ -28,6 +30,13 @@
       showNotFound();
     }
   })();
+
+  async function showAdminTools() {
+    try {
+      const { data, error } = await ROOTS.client.rpc('portal_state');
+      if (!error && data?.is_admin === true) $('#profile-admin-tools').hidden = false;
+    } catch { /* Keep admin shortcuts hidden if role verification is unavailable. */ }
+  }
 
   function showNotFound() {
     notFound.hidden = false;
