@@ -65,10 +65,33 @@
       card.append(title, loc, code, caption); root.append(card);
     });
   }
+
+  async function loadAuxStations(){
+    const [{data,error},{data:submissions,error:subError}]=await Promise.all([
+      client.rpc('game_admin_aux_stations'),client.rpc('game_admin_bonus_submissions')
+    ]);
+    if(error)throw error;if(subError)throw subError;
+    const root=el('aux-stations');root.replaceChildren();
+    (Array.isArray(data)?data:[]).forEach(item=>{
+      const card=document.createElement('form');card.className='aux-card';card.dataset.slot=item.slot;
+      card.innerHTML='<h3></h3><label>Station label<input name="label" maxlength="60" required></label><label class="aux-active"><input name="active" type="checkbox"> Active</label><label>Mode<select name="mode"><option value="replacement">Replace a primary station</option><option value="bonus">Bonus challenge</option></select></label><label class="replacement-field">Primary station<select name="replaces_stage"><option value="1">Library</option><option value="2">Cycle Stand</option><option value="3">Ball Badminton Court</option><option value="4">Computer Lab</option><option value="5">Flag Post</option><option value="6">Water Tank</option><option value="7">Auditorium</option></select></label><div class="bonus-fields"><label>Challenge title<input name="challenge_title" maxlength="80"></label><label>Instructions<textarea name="challenge_prompt" maxlength="500" rows="3"></textarea></label><label>Available<select name="challenge_window"><option value="during">During the hunt</option><option value="after">After the hunt</option><option value="both">During and after</option></select></label></div><button class="quiet-button" type="submit">Save station 0'+item.slot+'</button>';
+      card.querySelector('h3').textContent='Backup 0'+item.slot;
+      card.elements.label.value=item.label||'Backup 0'+item.slot;card.elements.active.checked=!!item.active;
+      card.elements.mode.value=item.mode||'replacement';card.elements.replaces_stage.value=String(item.replaces_stage||1);
+      card.elements.challenge_title.value=item.challenge_title||'';card.elements.challenge_prompt.value=item.challenge_prompt||'';
+      card.elements.challenge_window.value=item.challenge_window||'both';
+      const sync=()=>{const bonus=card.elements.mode.value==='bonus';card.querySelector('.replacement-field').hidden=bonus;card.querySelector('.bonus-fields').hidden=!bonus;};
+      card.elements.mode.addEventListener('change',sync);sync();root.append(card);
+    });
+    const sr=el('bonus-submissions');sr.replaceChildren();
+    (Array.isArray(submissions)?submissions:[]).forEach(item=>{const row=document.createElement('div');row.className='live-row';row.textContent='Backup '+String(item.slot).padStart(2,'0')+' · '+item.station+' · '+item.team+': '+item.response;sr.append(row);});
+    if(!submissions?.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='No bonus submissions yet.';sr.append(empty);}
+  }
+
   async function boot() {
     await ROOTS.ready; const { data: { session } } = await client.auth.getSession();
     if (!session || session.user.is_anonymous) { el('login').hidden = false; return; }
-    try { initializeStartTime(); await loadDashboard(); await loadQr(); }
+    try { initializeStartTime(); await loadDashboard(); await loadQr(); await loadAuxStations(); }
     catch (error) {
       el('login').hidden = false; const detail = error.message || '';
       const setupMissing = /admin_game_dashboard|schema cache|could not find the function|does not exist/i.test(detail);
@@ -80,7 +103,8 @@
     const { error } = await client.auth.signInWithPassword({ email: form.get('email'), password: form.get('password') });
     if (error) { notice(error.message, true); return; } el('login').hidden = true; await boot();
   });
-  el('refresh').addEventListener('click', async () => { try { await loadDashboard(); notice('Dashboard refreshed.'); } catch (error) { notice(error.message, true); } });
+  el('refresh').addEventListener('click', async () => { try { await loadDashboard(); await loadAuxStations(); await loadQr(); notice('Dashboard refreshed.'); } catch (error) { notice(error.message, true); } });
+  el('aux-stations').addEventListener('submit',async event=>{const form=event.target.closest('form[data-slot]');if(!form)return;event.preventDefault();const f=new FormData(form);const mode=f.get('mode');try{const {error}=await client.rpc('game_admin_update_aux_station',{p_slot:Number(form.dataset.slot),p_label:f.get('label'),p_active:form.elements.active.checked,p_mode:mode,p_replaces_stage:mode==='replacement'?Number(f.get('replaces_stage')):null,p_challenge_title:f.get('challenge_title')||'',p_challenge_prompt:f.get('challenge_prompt')||'',p_challenge_window:f.get('challenge_window')});if(error)throw error;await loadAuxStations();await loadQr();notice('Backup station settings saved.');}catch(error){notice(error.message||'Could not save backup station.',true);}});
   el('teams').addEventListener('click', async (event) => {
     const button = event.target.closest('button[data-action]'); if (!button) return; button.disabled = true;
     try {
