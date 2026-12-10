@@ -6,7 +6,7 @@ create table if not exists public.game_aux_stations (
   slot integer primary key check(slot between 8 and 10),
   label text not null default 'Backup station',
   active boolean not null default false,
-  mode text not null default 'replacement' check(mode in ('replacement','bonus')),
+  mode text not null default 'bonus' check(mode in ('replacement','bonus')),
   replaces_stage integer references public.game_stages(stage),
   challenge_title text not null default '',
   challenge_prompt text not null default '',
