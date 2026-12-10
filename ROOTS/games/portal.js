@@ -15,7 +15,21 @@
   const msg = (text, error = false) => { const n = $('portal-notice'); n.textContent = text; n.className = `notice${error ? ' error' : ''}`; n.hidden = false; };
   const clearMsg = () => { $('portal-notice').hidden = true; };
   async function rpc(name, args = {}) { const api = admin && adminClient ? adminClient : client; if (!api) throw new Error('ROOTS could not connect to Supabase. Reload and try again.'); const { data, error } = await api.rpc(name, args); if (error) throw error; return data; }
-  function displayGameView() { $('portal-hero').hidden = true; }
+  function displayGameView() {
+    $('portal-hero').hidden = true;
+    $('display-panel').hidden = false;
+  }
+  function showDisplayStatus(message) {
+    displayGameView();
+    $('display-title').textContent = 'GAMES ARENA';
+    $('display-prompt').textContent = message;
+  }
+  function beginDisplayPolling() {
+    if (poll) return;
+    poll = setInterval(() => refresh().catch(() => {
+      showDisplayStatus('Connection interrupted. Reconnecting…');
+    }), 6000);
+  }
   async function refresh() {
     const state = await rpc('portal_state');
     if (admin) renderMaster(state);
@@ -92,12 +106,22 @@
   function renderDisplay(state) {
     $('display-panel').hidden=false; displayGameView(); const live=state.sessions?.find((s)=>s.status==='live');
     $('display-title').textContent=live?gameInfo[live.game_key]?.[1]||'GAMES ARENA':'GAMES ARENA';
-    $('display-prompt').textContent=live?.prompt||'Welcome back, batch 2007.';
+    $('display-prompt').textContent = live
+      ? (live.prompt || 'This round is live.')
+      : 'Waiting for the Game Master to start the next game.';
     $('display-question').hidden=!state.display_question; $('display-question').textContent=state.display_question?.text||'';
     const root=$('display-scores');root.replaceChildren();(state.scores||[]).slice(0,5).forEach((s,i)=>{const span=document.createElement('span');span.textContent=`${i+1}. ${s.display_name} · ${s.points}`;root.append(span);});
   }
   async function start() {
-    if (!roots || !client) { msg('ROOTS could not connect to Supabase. Reload and try again.',true); return; }
+    if (qs.has('display')) {
+      showDisplayStatus('Connecting to the Games Arena…');
+      beginDisplayPolling();
+    }
+    if (!roots || !client) {
+      if (qs.has('display')) showDisplayStatus('Supabase is unavailable. Reconnecting…');
+      else msg('ROOTS could not connect to Supabase. Reload and try again.',true);
+      return;
+    }
     try { await roots.ready; await roots.ensureAuth(); const {data,error}=await client.rpc('portal_state'); if(error) throw error; if (data) { me=data.me||null; admin=data.is_admin===true; }
       if (admin) $('master-button').hidden=false;
       if (qs.has('master')) {
@@ -113,8 +137,16 @@
       else if (me) { $('participant-panel').hidden=false; $('welcome-name').textContent=`Welcome, ${me.display_name}`; $('hub-eyebrow').textContent='YOU’RE IN'; $('hub-copy').textContent='Choose a game below. Your name appears on the live player list; Hot Seat questions stay anonymous.'; }
       renderCards(data||{}); if (admin || me || qs.has('display')) await refresh();
       setupRealtime();
-      poll=setInterval(()=>refresh().catch(()=>{}),6000);
-    } catch(e) { msg(e.message||'Could not open the Games Arena.',true); }
+      if (!poll) poll = setInterval(() => refresh().catch(() => {
+        if (qs.has('display')) showDisplayStatus('Connection interrupted. Reconnecting…');
+      }), 6000);
+    } catch(e) {
+      if (qs.has('display')) {
+        showDisplayStatus('Could not connect to the Games Arena. Reconnecting…');
+      } else {
+        msg(e.message || 'Could not open the Games Arena.', true);
+      }
+    }
   }
   $('join-button').onclick=()=>{ $('join-panel').hidden=false; $('join-button').hidden=true; };
   $('close-join').onclick=()=>{ $('join-panel').hidden=true; $('join-button').hidden=false; };
@@ -130,5 +162,6 @@
   $('copy-guest-link').onclick=async()=>{try{await navigator.clipboard.writeText(new URL('./?join=guest',location.href).href);msg('Guest link copied.');}catch{msg('Copy was not available in this browser.',true);}};
   function initGuestQr(){if(window.QRCode&&$('guest-qr')&&!$('guest-qr').childElementCount)new QRCode($('guest-qr'),{text:new URL('./?join=guest',location.href).href,width:190,height:190,correctLevel:QRCode.CorrectLevel.H});}
   if(qs.get('join')==='guest'){ $('join-panel').hidden=false; $('join-button').hidden=true; document.querySelector('#join-form [name="guest"]').checked=true; }
+  if (qs.has('display')) showDisplayStatus('Connecting to the Games Arena…');
   start();
 })();
