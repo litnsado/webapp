@@ -123,6 +123,7 @@ function renderAdmin(){
  if(!isAdmin)return;
  const m=state?.match,counts=state?.team_counts||{w:0,b:0};
  $("admin-status").textContent=m?({waiting:"அணி தேர்வு நடைபெறுகிறது",live:"நேரடி ஆட்டம்",paused:"இடைநிறுத்தம்",completed:"முடிந்தது"}[m.status]||m.status):"ஆட்டம் இல்லை";
+ $("create-match").disabled=Boolean(m&&m.status!=="completed");
  $("admin-white-count").textContent=counts.w||0;$("admin-black-count").textContent=counts.b||0;
  $("admin-live-state").textContent=m?("நகர்வு "+m.turn_number+" · "+(m.current_color==="w"?"வெள்ளை":"கருப்பு")+" அணி · "+(m.status==="live"?"வாக்குப்பதிவு நடைபெறுகிறது":m.status)):"புதிய ஆட்டத்தை உருவாக்குங்கள்.";
  $("start-match").disabled=!m||m.status!=="waiting";$("pause-match").disabled=!m||!["live","paused"].includes(m.status);$("end-match").disabled=!m||m.status==="completed";$("balance-teams").disabled=!m||m.status!=="waiting";$("extend-vote").disabled=!m||m.status!=="live";
