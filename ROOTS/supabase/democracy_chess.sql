@@ -184,6 +184,7 @@ end $$;
 
 revoke all on function public.democracy_create_match(integer),public.democracy_join_team(uuid,text),public.democracy_auto_balance(uuid),public.democracy_start_match(uuid),public.democracy_pause_match(uuid),public.democracy_resume_match(uuid),public.democracy_end_match(uuid),public.democracy_extend_turn(uuid,integer),public.democracy_record_vote(uuid,integer,uuid,text,text),public.democracy_commit_move(uuid,integer,text,text,text,text,integer,boolean,text),public.democracy_state(uuid) from public,anon;
 grant execute on function public.democracy_create_match(integer),public.democracy_join_team(uuid,text),public.democracy_auto_balance(uuid),public.democracy_start_match(uuid),public.democracy_pause_match(uuid),public.democracy_resume_match(uuid),public.democracy_end_match(uuid),public.democracy_extend_turn(uuid,integer),public.democracy_state(uuid) to authenticated;
+revoke all on function public.democracy_record_vote(uuid,integer,uuid,text,text),public.democracy_commit_move(uuid,integer,text,text,text,text,integer,boolean,text) from public,anon,authenticated;
 grant execute on function public.democracy_record_vote(uuid,integer,uuid,text,text),public.democracy_commit_move(uuid,integer,text,text,text,text,integer,boolean,text) to service_role;
 do $$ begin if exists(select 1 from pg_publication where pubname='supabase_realtime') then
  begin alter publication supabase_realtime add table public.democracy_matches; exception when duplicate_object then null; end;
