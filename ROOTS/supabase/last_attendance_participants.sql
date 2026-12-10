@@ -39,6 +39,13 @@ join auth.users u on u.id=t.auth_user_id
 where t.auth_user_id is not null
 on conflict(auth_user_id) do nothing;
 
+-- Complete the opening-clue set so any of the seven stations can be a start.
+update public.game_stages target
+set opening_clue_ta=source.clue_ta
+from public.game_stages source
+where target.stage in (5,6) and source.stage=target.stage-1
+  and target.opening_clue_ta is null and source.clue_ta is not null;
+
 -- The team member list is maintained by RPCs, never trusted from browser input.
 drop policy if exists game_teams_insert_own on public.game_teams;
 drop policy if exists game_teams_read_own on public.game_teams;
