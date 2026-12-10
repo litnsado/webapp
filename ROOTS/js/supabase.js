@@ -27,6 +27,18 @@
     }
   });
 
+  // Keep game-admin sign-in separate so it cannot replace the team's anonymous session.
+  function createGameAdminClient() {
+    return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false,
+        storageKey: 'roots.game.admin.auth'
+      }
+    });
+  }
+
   let authPromise = null;
 
   function ensureAuth() {
@@ -225,6 +237,7 @@
 
   window.ROOTS = Object.assign(window.ROOTS || {}, {
     client,
+    createGameAdminClient,
     ready: ensureAuth().catch((e) => { console.error('[ROOTS] auth failed', e); return null; }),
 
     ensureAuth,

@@ -10,7 +10,7 @@
 
   const invite = sessionStorage.getItem('roots.invite');
   if (!invite) {
-    location.replace('/index.html');
+    location.replace('./index.html');
     return;
   }
 
@@ -355,7 +355,7 @@
         toast('This device has already submitted a card.', 'error');
       } else if (/invite code/i.test(msg)) {
         toast('The invite code is no longer valid.', 'error');
-        setTimeout(() => location.replace('/index.html'), 1600);
+        setTimeout(() => location.replace('./index.html'), 1600);
       } else {
         toast(msg || 'Something went wrong. Please try again.', 'error');
       }

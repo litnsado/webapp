@@ -220,7 +220,7 @@ a { color: inherit; text-decoration: none; }
       rgba(245, 196, 81, 0.16) 0%,
       rgba(245, 196, 81, 0.05) 40%,
       transparent 70%),
-    url('/assets/images/school-gate.jpg');
+    url('../assets/images/school-gate.jpg');
   background-size: cover, cover, cover;
   background-position: center, center, center 38%;
   background-repeat: no-repeat;

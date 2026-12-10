@@ -274,7 +274,7 @@
         <div class="bmonth__list">
           ${list.map(({ profile, days, isToday }) => `
             <a class="brow ${isToday ? 'is-today' : ''}"
-               href="/profile.html?id=${encodeURIComponent(profile.id)}">
+               href="./profile.html?id=${encodeURIComponent(profile.id)}">
               <span class="brow__day">${profile.birth_day}</span>
               <span class="brow__name">${escapeHtml(fullName(profile))}</span>
               <span class="brow__when">${

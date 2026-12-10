@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B1020">
+  <title>The Last Attendance — ROOTS</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="./game.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="../js/supabase.js"></script>
+  <script defer src="../js/app.js"></script>
+  <script defer src="./game.js"></script>
+</head>
+<body class="page page--game">
+  <header class="game-topbar"><a class="game-brand" href="../index.html" aria-label="ROOTS home"><img src="../assets/logo/logo.svg" alt="" width="34" height="34">ROOTS</a><span class="event-date">ALUMNI REUNION · 2026</span></header>
+  <main class="shell">
+    <section class="hero"><p class="eyebrow">2007 BATCH · TEAM CHALLENGE</p><h1>THE LAST<br><em>ATTENDANCE</em></h1><p class="hero-copy">Find the clue. Follow the trail. Finish the challenge.</p></section>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+    <section id="registration" class="panel" hidden>
+      <p class="eyebrow">YOUR TEAM</p><h2>Register your team</h2>
+      <p class="muted">Enter your team name and teammates. An admin will verify and approve your team before the clues unlock.</p>
+      <form id="register-form" class="stack">
+        <label>Team name<input name="team" maxlength="48" required minlength="2" autocomplete="organization" placeholder="e.g. The Backbenchers"></label>
+        <label>Teammates <span class="optional">(comma separated)</span><textarea name="members" maxlength="600" rows="2" required placeholder="Enter each teammate's name"></textarea></label>
+        <button class="button" type="submit">Submit for approval <span aria-hidden="true">→</span></button>
+      </form>
+    </section>
+
+    <section id="approval-pending" class="panel" hidden>
+      <p class="eyebrow">TEAM REGISTRATION</p><h2>Waiting for approval</h2>
+      <p class="muted"><strong id="pending-team-name"></strong> has been submitted. An admin will verify the team before the hunt begins.</p>
+      <button id="check-approval" class="quiet-button" type="button">Check approval</button>
+    </section>
+
+    <section id="welcome" class="panel" hidden>
+      <div class="section-head"><div><p class="eyebrow">WELCOME BACK</p><h2 id="team-name"></h2></div><button id="refresh-status" class="quiet-button" type="button">Refresh</button></div>
+      <div class="clue-card"><span id="current-clue-label" class="clue-label">YOUR CLUE</span><p id="current-clue" class="tamil-clue" lang="ta"></p></div><div id="route-passport" class="passport" aria-label="Letters collected"></div>
+    </section>
+
+    <section id="scan-panel" class="panel" hidden>
+      <p class="eyebrow">FOLLOW YOUR CLUE</p><h2>Find the place it describes</h2>
+      <p id="route-instructions" class="muted">Follow your clue. Scan the QR at the place it leads to, then enter the four-digit station code.</p><div id="start-location-note" class="start-location-note" hidden></div><div id="start-wait-note" class="notice" hidden></div><form id="scan-form" class="stack scan-form" hidden><label>Four-digit station code<input name="station-code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••" required></label><button class="button" type="submit">Unlock next clue <span aria-hidden="true">→</span></button></form><div id="route-complete-note" class="finished" hidden><span>✓</span><h3>All seven stations complete.</h3><p>Return to the Game Master for the final challenge.</p></div>
+    </section>
+
+    <section id="final-panel" class="panel final-panel" hidden>
+      <p class="eyebrow">FINAL CHALLENGE</p><h2>Bring the pieces together</h2>
+      <p id="final-intro" class="tamil-clue final-intro" lang="ta"></p>
+      <p class="muted">Fill each row, column and 2 × 2 box with 1–4 exactly once. Read the four digits on the top-left to bottom-right diagonal, in order, and enter them as your final code.</p>
+      <form id="finish-form" class="stack">
+        <div id="sudoku" class="sudoku" role="group" aria-label="4 by 4 Sudoku puzzle"></div>
+        <label>Final code<input name="final-code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" required></label>
+        <button class="button" type="submit">Submit final answer <span aria-hidden="true">→</span></button>
+      </form>
+      <div id="finished" class="finished" hidden><span>✦</span><h3>Attendance complete.</h3><p>Your team made it to the end.</p></div>
+    </section>
+    <footer>ROOTS · REUNION 2026 <span>Made of memories.</span></footer>
+  </main>
+</body>
+</html>

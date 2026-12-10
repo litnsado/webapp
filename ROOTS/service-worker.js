@@ -1,26 +1,34 @@
 /* ROOTS service worker — offline-first shell, fresh data */
-const VERSION    = 'roots-v1';
+const VERSION    = 'roots-v8';
 const SHELL      = `${VERSION}-shell`;
 const RUNTIME    = `${VERSION}-runtime`;
 const IMAGES     = `${VERSION}-images`;
 
 const SHELL_ASSETS = [
-  '/',
-  '/index.html',
-  '/directory.html',
-  '/onboard.html',
-  '/profile.html',
-  '/css/style.css',
-  '/js/app.js',
-  '/js/supabase.js',
-  '/assets/logo/logo.svg',
-  '/manifest.json'
+  './',
+  'index.html',
+  'directory.html',
+  'onboard.html',
+  'profile.html',
+  'game/',
+  'game/index.html',
+  'game/game.css',
+  'game/game.js',
+  'game/admin.html',
+  'game/admin.js',
+  'css/style.css',
+  'js/app.js',
+  'js/supabase.js',
+  'assets/logo/logo.svg',
+  'manifest.json'
 ];
+
+const SHELL_URLS = SHELL_ASSETS.map((asset) => new URL(asset, self.registration.scope).href);
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(SHELL)
-      .then((c) => c.addAll(SHELL_ASSETS))
+      .then((c) => c.addAll(SHELL_URLS))
       .then(() => self.skipWaiting())
   );
 });

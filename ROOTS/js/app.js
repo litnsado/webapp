@@ -10,10 +10,12 @@
 
   const $  = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const ROOT_BASE = new URL('../', document.currentScript.src);
+  const pagePath = location.pathname.slice(ROOT_BASE.pathname.length - 1) || '/';
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/service-worker.js').catch(() => {});
+      navigator.serviceWorker.register('./service-worker.js').catch(() => {});
     });
   }
 
@@ -116,14 +118,14 @@
   }
 
   const DOCK_MATCHERS = [
-    { test: /^\/(index\.html)?$/,  href: '/index.html' },
-    { test: /^\/directory\.html/,  href: '/directory.html' },
-    { test: /^\/memories\.html/,   href: '/memories.html' },
-    { test: /^\/profile\.html/,    href: '/profile.html' }
+    { test: /^\/(index\.html)?$/,  href: './index.html' },
+    { test: /^\/directory\.html/,  href: './directory.html' },
+    { test: /^\/memories\.html/,   href: './memories.html' },
+    { test: /^\/profile\.html/,    href: './profile.html' }
   ];
 
   function setDockActive() {
-    const path = location.pathname;
+    const path = pagePath;
     const match = DOCK_MATCHERS.find((m) => m.test.test(path));
     if (!match) return;
 
@@ -136,15 +138,15 @@
   }
 
   async function resolveProfileDockLink() {
-    const link = $('.dock__item[href="/profile.html"]');
+    const link = $('.dock__item[href="./profile.html"]');
     if (!link || !ROOTS.getMyProfile) return;
 
     try {
       const me = await ROOTS.getMyProfile();
       if (me?.id) {
-        link.href = `/profile.html?id=${encodeURIComponent(me.id)}`;
+        link.href = new URL(`profile.html?id=${encodeURIComponent(me.id)}`, ROOT_BASE).href;
       } else {
-        link.href = '/onboard.html';
+        link.href = new URL('onboard.html', ROOT_BASE).href;
       }
     } catch {
       // Leave default href.
@@ -152,7 +154,7 @@
   }
 
   function applyDockVisibility() {
-    if (/^\/onboard\.html/.test(location.pathname)) {
+    if (/^\/onboard\.html/.test(pagePath)) {
       const dock = $('.dock');
       if (dock) dock.hidden = true;
       document.body.classList.add('no-dock');

@@ -54,7 +54,7 @@
       const when = isToday ? 'Today' : days === 1 ? 'Tomorrow' : `in ${days} days`;
       return `
         <a class="bday ${isToday ? 'is-today' : ''}"
-           href="/profile.html?id=${encodeURIComponent(profile.id)}">
+           href="./profile.html?id=${encodeURIComponent(profile.id)}">
           <span class="bday__avatar">
             ${photo
               ? `<img src="${escapeHtml(photo)}" alt="" loading="lazy">`
@@ -141,7 +141,7 @@
     const bday = birthdayLabel(p);
 
     return `
-      <a class="card glass" href="/profile.html?id=${encodeURIComponent(p.id)}"
+      <a class="card glass" href="./profile.html?id=${encodeURIComponent(p.id)}"
          style="--i: 0">
         <div class="card__photo">
           ${photo
