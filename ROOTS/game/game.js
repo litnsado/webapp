@@ -82,7 +82,7 @@
     if(!status?.registered){showOnly('team-panel');await loadTeamOptions('team-options');return status;}
     if(!status.approved){
       showOnly('approval-pending');byId('pending-team-name').textContent=status.team_name;
-      byId('change-team').hidden=!status.can_switch_team;
+      byId('change-team-pending').hidden=!status.can_switch_team;
       return status;
     }
     showOnly('welcome');byId('team-name').textContent=status.team_name;
@@ -116,7 +116,8 @@
   async function joinSelectedTeam(formElement){
     const form=new FormData(formElement),teamId=String(form.get('team_id')||'')||null;
     const result=await rpc('game_join_team',{p_display_name:String(form.get('display_name')||'').trim(),p_team_id:teamId,p_new_team_name:teamId?null:String(form.get('new_team_name')||'').trim()});
-    await refreshStatus();message(result.message||'You are now part of the team.','success');
+    const status=await refreshStatus();
+    if(!await processScannedQr(status)) message(result.message||'You are now part of the team.','success');
   }
   async function start(){
     buildSudoku();
@@ -142,6 +143,7 @@
   byId('team-form').addEventListener('submit',async event=>{event.preventDefault();clearMessage();try{await joinSelectedTeam(event.currentTarget);}catch(error){message(error.message||'Could not join the team.','error');}});
   byId('switch-team-form').addEventListener('submit',async event=>{event.preventDefault();clearMessage();try{await joinSelectedTeam(event.currentTarget);}catch(error){message(error.message||'Could not change team.','error');}});
   byId('change-team').addEventListener('click',()=>renderTeamForm(true).catch(e=>message(e.message,true)));
+  byId('change-team-pending').addEventListener('click',()=>renderTeamForm(true).catch(e=>message(e.message,true)));
   byId('cancel-team-switch').addEventListener('click',()=>refreshStatus().catch(e=>message(e.message,true)));
   byId('camera-scan-button').addEventListener('click',()=>{clearMessage();startCameraScanner();});
   byId('stop-camera-scan').addEventListener('click',stopCameraScanner);
