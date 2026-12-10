@@ -4,6 +4,8 @@ const $ = (id) => document.getElementById(id);
 const glyph = { w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"}, b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟︎"} };
 const params = new URLSearchParams(location.search);
 const masterMode = params.has("master");
+const displayMode = params.has("display");
+if(displayMode)document.body.classList.add("display-mode");
 const matchIdFromUrl = params.get("match");
 let client, adminClient, isAdmin=false, state=null, matchId=matchIdFromUrl, channel=null;
 let selected=null, selectedMoves=[], promotionMoves=null, reviewIndex=null, tick=null, finalizeBusy=false, noVotesNotified=false, soundOn=false;
@@ -70,7 +72,7 @@ async function submitVote(move){
 }
 function render(){
  const hasMatch=Boolean(state?.match);
- $("join-gate").hidden=Boolean(state?.me)||isAdmin;
+ $("join-gate").hidden=Boolean(state?.me)||isAdmin||displayMode;
  $("match-shell").hidden=!hasMatch||masterMode;
  $("master-shell").hidden=!masterMode;
  if(!hasMatch){if(masterMode)renderAdmin();return;}
@@ -139,7 +141,7 @@ async function boot(){
  if(masterMode){$("master-shell").hidden=false;$("match-shell").hidden=true;}
  try{
   const {data:portal}=await client.rpc("portal_state");
-  if(!portal?.me&&!masterMode){$("join-gate").hidden=false;return;}
+  if(!portal?.me&&!masterMode&&!displayMode){$("join-gate").hidden=false;return;}
   if(masterMode){$("admin-login").hidden=false;}
   await loadState();await setupRealtime();
   tick=setInterval(updateClock,250);updateClock();
