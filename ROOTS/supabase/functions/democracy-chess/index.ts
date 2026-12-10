@@ -9,6 +9,13 @@ const cors = {
 };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: cors });
 const UCI = /^([a-h][1-8])([a-h][1-8])([qrbn])?$/;
+function applyUci(chess: Chess, uci: string) {
+  const match = UCI.exec(uci);
+  if (!match) throw new Error("Invalid stored move notation: " + uci);
+  const move = chess.move({ from: match[1], to: match[2], ...(match[3] ? { promotion: match[3] } : {}) });
+  if (!move) throw new Error("Stored move is not legal: " + uci);
+  return move;
+}
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -37,9 +44,7 @@ Deno.serve(async (req: Request) => {
       const pattern = UCI.exec(String(body.uci ?? ""));
       if (!pattern) return json({ error: "Invalid move notation." }, 400);
       const chess = new Chess(match.fen);
-      const legal = chess.moves({ verbose: true }).find((m: any) =>
-        m.from === pattern[1] && m.to === pattern[2] && (m.promotion ?? "") === (pattern[3] ?? "")
-      );
+      const legal = chess.moves({ verbose: true }).find((m: any) => m.from === pattern[1] && m.to === pattern[2] && (m.promotion ?? "") === (pattern[3] ?? ""));
       if (!legal) return json({ error: "இந்த நகர்வு சட்டப்படி செல்லாது." }, 400);
       const { data, error } = await db.rpc("democracy_record_vote", {
         p_match_id: matchId, p_turn_number: match.turn_number, p_user_id: userData.user.id,
@@ -65,15 +70,19 @@ Deno.serve(async (req: Request) => {
       const ranked = [...tally.entries()].sort((a,b) => b[1].count-a[1].count || a[1].first-b[1].first || a[0].localeCompare(b[0]));
       const [uci, result] = ranked[0];
       const tieBreak = ranked.length > 1 && ranked[1][1].count === result.count;
-      const pattern = UCI.exec(uci);
-      if (!pattern) return json({ error: "Stored vote is invalid." }, 500);
-      const chess = new Chess(match.fen);
-      const move = chess.move({ from: pattern[1], to: pattern[2], ...(pattern[3] ? { promotion: pattern[3] } : {}) });
-      if (!move) return json({ error: "Winning move is no longer legal." }, 409);
+
+      // Replay the complete game so repetition-based draw rules remain accurate.
+      const { data: history, error: historyError } = await db.from("democracy_moves").select("uci").eq("match_id", matchId).order("turn_number");
+      if (historyError) return json({ error: historyError.message }, 500);
+      const chess = new Chess();
+      try { for (const item of history ?? []) applyUci(chess, item.uci); }
+      catch (error) { return json({ error: error instanceof Error ? error.message : "Move history is invalid." }, 500); }
+      if (chess.fen() !== match.fen) return json({ error: "Move history and board position do not match. Ask the Game Master to inspect the match." }, 409);
+      const move = applyUci(chess, uci);
       let gameResult: string | null = null;
       if (chess.isCheckmate()) gameResult = match.current_color === "w" ? "வெள்ளை அணி வெற்றி · Checkmate" : "கருப்பு அணி வெற்றி · Checkmate";
       else if (chess.isStalemate()) gameResult = "சமநிலை · Stalemate";
-      else if (chess.isThreefoldRepetition() || chess.isInsufficientMaterial() || chess.isDrawByFiftyMoves()) gameResult = "ஆட்டம் சமநிலையில் முடிந்தது";
+      else if (chess.isDraw()) gameResult = "ஆட்டம் சமநிலையில் முடிந்தது";
       const { data, error } = await db.rpc("democracy_commit_move", {
         p_match_id: matchId, p_turn_number: match.turn_number, p_expected_fen: match.fen,
         p_uci: uci, p_san: move.san, p_fen_after: chess.fen(), p_vote_count: result.count,
