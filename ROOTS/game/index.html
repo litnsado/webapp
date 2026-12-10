@@ -20,15 +20,44 @@
     <section class="hero"><p class="eyebrow">2007 BATCH · TEAM CHALLENGE</p><h1>THE LAST<br><em>ATTENDANCE</em></h1><p class="hero-copy">Find the clue. Follow the trail. Finish the challenge.</p></section>
     <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
 
-    <section id="registration" class="panel" hidden>
-      <p class="eyebrow">YOUR TEAM</p><h2>Register your team</h2>
-      <p class="muted">Enter your team name and teammates. An admin will verify and approve your team before the clues unlock.</p>
-      <form id="register-form" class="stack">
-        <label>Team name<input name="team" maxlength="48" required minlength="2" autocomplete="organization" placeholder="e.g. The Backbenchers"></label>
-        <label>Teammates <span class="optional">(comma separated)</span><textarea name="members" maxlength="600" rows="2" required placeholder="Enter each teammate's name"></textarea></label>
-        <button class="button" type="submit">Submit for approval <span aria-hidden="true">→</span></button>
+
+    <section id="phone-login" class="panel" hidden>
+      <p class="eyebrow">INDIVIDUAL PARTICIPANT LOGIN</p><h2>Verify your mobile number</h2>
+      <p class="muted">Each player joins from their own phone. Everyone on a team shares the same live progress.</p>
+      <form id="phone-form" class="stack">
+        <label>Mobile number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+91 98765 43210"></label>
+        <button class="button" type="submit">Send SMS code <span aria-hidden="true">→</span></button>
+      </form>
+      <form id="otp-form" class="stack" hidden>
+        <label>6-digit verification code<input name="token" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="123456"></label>
+        <button class="button" type="submit">Verify & continue <span aria-hidden="true">→</span></button>
+        <button id="change-phone" class="quiet-button" type="button">Change mobile number</button>
       </form>
     </section>
+
+    <section id="team-panel" class="panel" hidden>
+      <p class="eyebrow">CHOOSE YOUR TEAM</p><h2>Join the hunt</h2>
+      <p class="muted">Use your reunion name. Join an existing team or create a new one. Team changes are allowed until that team completes its first station.</p>
+      <form id="team-form" class="stack">
+        <label>Your display name<input name="display_name" maxlength="60" required placeholder="Your name"></label>
+        <label>Available teams<select name="team_id" id="team-options"><option value="">Create a new team</option></select></label>
+        <label id="new-team-field">New team name<input name="new_team_name" maxlength="48" minlength="2" placeholder="e.g. The Backbenchers"></label>
+        <button class="button" type="submit">Join selected team <span aria-hidden="true">→</span></button>
+      </form>
+    </section>
+
+    <section id="team-switch-panel" class="panel" hidden>
+      <p class="eyebrow">TEAM SELECTION</p><h2>Change your team</h2>
+      <p class="muted">You can move while your current team has not completed a station.</p>
+      <form id="switch-team-form" class="stack">
+        <label>Your display name<input name="display_name" id="switch-display-name" maxlength="60" required></label>
+        <label>Available teams<select name="team_id" id="switch-team-options"><option value="">Create a new team</option></select></label>
+        <label id="switch-new-team-field">New team name<input name="new_team_name" maxlength="48" minlength="2" placeholder="New team name"></label>
+        <button class="button" type="submit">Confirm team change <span aria-hidden="true">→</span></button>
+        <button id="cancel-team-switch" class="quiet-button" type="button">Cancel</button>
+      </form>
+    </section>
+
 
     <section id="approval-pending" class="panel" hidden>
       <p class="eyebrow">TEAM REGISTRATION</p><h2>Waiting for approval</h2>
@@ -37,7 +66,7 @@
     </section>
 
     <section id="welcome" class="panel" hidden>
-      <div class="section-head"><div><p class="eyebrow">WELCOME BACK</p><h2 id="team-name"></h2></div><button id="refresh-status" class="quiet-button" type="button">Refresh</button></div>
+      <div class="section-head"><div><p class="eyebrow">YOUR TEAM</p><h2 id="team-name"></h2><p id="team-member-label" class="muted"></p></div><div><button id="change-team" class="quiet-button" type="button" hidden>Change team</button> <button id="refresh-status" class="quiet-button" type="button">Refresh</button></div></div>
       <div class="clue-card"><span id="current-clue-label" class="clue-label">YOUR CLUE</span><p id="current-clue" class="tamil-clue" lang="ta"></p></div><div id="route-passport" class="passport" aria-label="Letters collected"></div>
     </section>
 
