@@ -27,6 +27,22 @@
     }
   });
 
+  // Treasure-hunt participants use a dedicated SMS-verified session.
+  // It never replaces ROOTS' legacy anonymous/member session.
+  let gameParticipantClient = null;
+  function createGameParticipantClient() {
+    if (gameParticipantClient) return gameParticipantClient;
+    gameParticipantClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false,
+        storageKey: 'roots.game.participant.auth'
+      }
+    });
+    return gameParticipantClient;
+  }
+
   // Keep game-admin sign-in separate so it cannot replace the team's anonymous session.
   function createGameAdminClient() {
     return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -238,6 +254,7 @@
   window.ROOTS = Object.assign(window.ROOTS || {}, {
     client,
     createGameAdminClient,
+    createGameParticipantClient,
     ready: ensureAuth().catch((e) => { console.error('[ROOTS] auth failed', e); return null; }),
 
     ensureAuth,
