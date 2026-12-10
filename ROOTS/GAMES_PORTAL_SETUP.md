@@ -35,3 +35,15 @@ Deploy the contents of the `ROOTS/` site directory at the intended Pages site pa
 - Start the 60-Second Challenge, submit from a participant device, award points, and verify the projector scoreboard updates.
 - Confirm The Last Attendance opens the existing treasure hunt participant and admin interfaces.
 - Test on the published GitHub Pages URL, since the local route does not verify the deployed base path or Supabase Auth allowlist.
+
+
+## The Last Attendance — individual participant update
+
+Apply `supabase/last_attendance_participants.sql` after the existing treasure-hunt schema and seed are installed. It is additive and backfills the existing team creator accounts into `game_members`. It does not replace the Games Arena tables.
+
+- Each treasure-hunt participant signs in with their own verified mobile number using Supabase SMS OTP. The game has its own auth storage key and does not replace ROOTS' existing anonymous session.
+- Each person chooses an existing team or creates a new one. Team capacity defaults to 6 and is configurable by a Game Admin (2–12).
+- All verified members of a team see the same clues, route progress, and Sudoku completion. Membership changes are locked when the team has completed a station or its scheduled start time has arrived.
+- Admins can assign any of the seven stations and stagger start times in 2-minute increments from 0 to 20 minutes. Multiple teams may share a start station because their actual start times can be staggered.
+- The Supabase Auth project must have Phone sign-in and an SMS provider configured. Use the Supabase Auth dashboard to configure the provider; never put provider secrets in this repository.
+- The SQL file is a reviewed migration artifact only. Apply it to the intended Supabase environment after backup and review; no production database change is made by this GitHub commit.
