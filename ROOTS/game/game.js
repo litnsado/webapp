@@ -73,7 +73,7 @@
   async function renderTeamForm(switching=false){
     const panel=switching?'team-switch-panel':'team-panel';showOnly(panel);
     const user=await supabase.auth.getUser();const existing=user.data?.user?.user_metadata?.display_name||'';
-    const input=byId(switching?'switch-display-name':'team-form').querySelector('[name="display_name"]');
+    const input=byId(switching?'switch-team-form':'team-form').querySelector('[name="display_name"]');
     input.value=currentStatus?.display_name||existing||'';
     await loadTeamOptions(switching?'switch-team-options':'team-options');
   }
