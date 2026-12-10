@@ -128,7 +128,7 @@ create or replace function public.democracy_record_vote(p_match_id uuid,p_turn_n
 returns jsonb language plpgsql security definer set search_path=pg_catalog,auth,public as $$
 declare v_match public.democracy_matches%rowtype; v_color text; v_participant uuid;
 begin
- if auth.role()<>'service_role' then raise exception 'Trusted vote service required.'; end if;
+ if current_setting('request.jwt.claim.role',true)<>'service_role' then raise exception 'Trusted vote service required.'; end if;
  select * into v_match from public.democracy_matches where id=p_match_id for update;
  if v_match.status<>'live' or v_match.turn_number<>p_turn_number or v_match.fen<>p_expected_fen then raise exception 'Board changed. Refresh and vote again.'; end if;
  if v_match.turn_deadline_at<=now() then raise exception 'வாக்குப்பதிவு நேரம் முடிந்துவிட்டது.'; end if;
@@ -179,7 +179,7 @@ begin
  return jsonb_build_object('match',to_jsonb(v_match),'me',case when v_participant is null then null else jsonb_build_object('participant_id',v_participant,'team',v_team) end,
  'is_admin',v_admin,'members',(select coalesce(jsonb_agg(jsonb_build_object('display_name',p.display_name,'color',tm.color) order by tm.joined_at),'[]') from public.democracy_team_members tm join public.portal_participants p on p.id=tm.participant_id where tm.match_id=v_match.id),
  'team_counts',(select jsonb_build_object('w',count(*) filter(where color='w'),'b',count(*) filter(where color='b')) from public.democracy_team_members where match_id=v_match.id),
- 'my_vote',v_vote,'moves',(select coalesce(jsonb_agg(jsonb_build_object('turn_number',turn_number,'color',color,'san',san,'vote_count',vote_count,'tie_break',tie_break,'played_at',played_at) order by turn_number),'[]') from public.democracy_moves where match_id=v_match.id));
+ 'my_vote',v_vote,'moves',(select coalesce(jsonb_agg(jsonb_build_object('turn_number',turn_number,'color',color,'san',san,'fen_before',fen_before,'fen_after',fen_after,'vote_count',vote_count,'tie_break',tie_break,'played_at',played_at) order by turn_number),'[]') from public.democracy_moves where match_id=v_match.id));
 end $$;
 
 revoke all on function public.democracy_create_match(integer),public.democracy_join_team(uuid,text),public.democracy_auto_balance(uuid),public.democracy_start_match(uuid),public.democracy_pause_match(uuid),public.democracy_resume_match(uuid),public.democracy_end_match(uuid),public.democracy_extend_turn(uuid,integer),public.democracy_record_vote(uuid,integer,uuid,text,text),public.democracy_commit_move(uuid,integer,text,text,text,text,integer,boolean,text),public.democracy_state(uuid) from public,anon;
