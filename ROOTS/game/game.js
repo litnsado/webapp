@@ -6,7 +6,7 @@
   const givens = { 0: '1', 3: '4', 5: '4', 6: '1', 9: '1', 10: '4', 12: '4', 15: '1' };
   const qs = new URLSearchParams(location.search);
   let busy = false, qrConsumed = false, cameraStream = null, scannerTimer = null;
-  let pendingPhone = sessionStorage.getItem('roots.game.pendingPhone') || '', currentStatus = null;
+  let currentStatus = null;
 
   function message(text, kind = 'info') { const node=byId('notice'); node.textContent=text; node.className=`notice ${kind}`; node.hidden=false; }
   function clearMessage() { byId('notice').hidden=true; }
@@ -52,25 +52,6 @@
         scannerTimer=window.setTimeout(scanFrame,220);
       };scanFrame();
     }catch(error){stopCameraScanner();message(error.message||'Could not open the camera. Check browser permission.', 'error');}
-  }
-  function normalizeIndianPhone(value) {
-    const raw=String(value||'').trim().replace(/[\s()-]/g,'');
-    if(raw.startsWith('+')) return raw;
-    const digits=raw.replace(/\D/g,'');
-    if(/^\d{10}$/.test(digits)) return '+91'+digits;
-    if(/^91\d{10}$/.test(digits)) return '+'+digits;
-    if(/^0\d{10}$/.test(digits)) return '+91'+digits.slice(1);
-    return raw;
-  }
-  async function sendOtp(phone) {
-    const {error}=await supabase.auth.signInWithOtp({phone,options:{shouldCreateUser:true}});
-    if(error) throw error;
-    pendingPhone=phone;
-    sessionStorage.setItem('roots.game.pendingPhone',phone);
-    byId('phone-form').hidden=true;
-    byId('otp-form').hidden=false;
-    message('SMS code sent. Check your messages and enter the 6-digit code.','success');
-    byId('otp-form').querySelector('[name="token"]').focus();
   }
   async function rpc(name,args={}){if(!supabase)throw new Error('ROOTS could not connect to Supabase.');const {data,error}=await supabase.rpc(name,args);if(error)throw error;return data;}
   function buildSudoku(){
@@ -166,39 +147,25 @@
     buildSudoku();
     try{
       const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;
-      if(!session){
-        showOnly('phone-login');
-        byId('phone-form').hidden=Boolean(pendingPhone);
-        byId('otp-form').hidden=!pendingPhone;
-        return;
-      }
-      sessionStorage.removeItem('roots.game.pendingPhone');
-      pendingPhone='';
+      if(!session){showOnly('phone-login');return;}
+      if(session.user?.is_anonymous){const allowed=await rpc('game_has_event_access');if(!allowed){showOnly('phone-login');return;}}
       await processScannedQr(await refreshStatus());
     }catch(error){const detail=error.message||'';const missing=/game_status|schema cache|could not find the function|does not exist/i.test(detail);message(missing?'Apply the Last Attendance participant migration before using SMS login.':detail||'Something went wrong.','error');}
   }
-  byId('phone-form').addEventListener('submit',async event=>{
+  byId('access-form').addEventListener('submit',async event=>{
     event.preventDefault();clearMessage();
-    const phone=normalizeIndianPhone(new FormData(event.currentTarget).get('phone'));
-    if(!/^\+[1-9]\d{7,14}$/.test(phone)){message('Enter a valid 10-digit Indian mobile number, or an international number with country code.','error');return;}
+    const code=String(new FormData(event.currentTarget).get('access_code')||'').trim();
+    if(!code){message('Enter the reunion access code.','error');return;}
     const button=event.currentTarget.querySelector('[type="submit"]');button.disabled=true;
-    try{await sendOtp(phone);}
-    catch(error){message(error.message||'Could not send SMS code. Check that Phone sign-in and the SMS provider are enabled in Supabase.','error');}
+    try{
+      let {data:{session},error}=await supabase.auth.getSession();if(error)throw error;
+      if(!session){const signed=await supabase.auth.signInAnonymously();if(signed.error)throw signed.error;session=signed.data.session;}
+      const {error:verifyError}=await supabase.rpc('game_verify_event_code',{p_code:code});if(verifyError)throw verifyError;
+      message('Access approved. Choose your team.','success');
+      const status=await refreshStatus();if(!status?.registered){showOnly('team-panel');await loadTeamOptions('team-options');}
+    }catch(error){await supabase.auth.signOut().catch(()=>{});message(error.message||'Could not verify the reunion access code.','error');}
     finally{button.disabled=false;}
   });
-  byId('resend-otp').addEventListener('click',async()=>{
-    if(!pendingPhone){message('Enter your mobile number again to request a code.','error');byId('otp-form').hidden=true;byId('phone-form').hidden=false;return;}
-    const button=byId('resend-otp');button.disabled=true;
-    try{await sendOtp(pendingPhone);}
-    catch(error){message(error.message||'Could not resend the SMS code.','error');}
-    finally{button.disabled=false;}
-  });
-  byId('otp-form').addEventListener('submit',async event=>{
-    event.preventDefault();clearMessage();const token=String(new FormData(event.currentTarget).get('token')||'').trim();
-    try{const {data,error}=await supabase.auth.verifyOtp({phone:pendingPhone,token,type:'sms'});if(error)throw error;if(!data.session)throw new Error('Verification did not create a session.');sessionStorage.removeItem('roots.game.pendingPhone');pendingPhone='';const status=await refreshStatus();if(!status?.registered){showOnly('team-panel');await loadTeamOptions('team-options');message('Mobile number verified. Choose your team.','success');}else{message('Mobile number verified. Your team progress is restored.','success');}}
-    catch(error){message(error.message||'Could not verify code.','error');}
-  });
-  byId('change-phone').addEventListener('click',()=>{byId('otp-form').hidden=true;byId('phone-form').hidden=false;pendingPhone='';sessionStorage.removeItem('roots.game.pendingPhone');});
   byId('team-form').addEventListener('submit',async event=>{event.preventDefault();clearMessage();try{await joinSelectedTeam(event.currentTarget);}catch(error){message(error.message||'Could not join the team.','error');}});
   byId('switch-team-form').addEventListener('submit',async event=>{event.preventDefault();clearMessage();try{await joinSelectedTeam(event.currentTarget);}catch(error){message(error.message||'Could not change team.','error');}});
   byId('change-team').addEventListener('click',()=>renderTeamForm(true).catch(e=>message(e.message,true)));
