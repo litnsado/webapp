@@ -31,10 +31,19 @@
   })();
 
   async function showAdminTools() {
-    try {
-      const { data, error } = await ROOTS.client.rpc('portal_state');
-      if (!error && data?.is_admin === true) $('#profile-admin-tools').hidden = false;
-    } catch { /* Keep admin shortcuts hidden if role verification is unavailable. */ }
+    const clients = [ROOTS.client];
+    if (typeof ROOTS.createGameAdminClient === 'function') {
+      clients.push(ROOTS.createGameAdminClient());
+    }
+    for (const client of clients) {
+      try {
+        const { data, error } = await client.rpc('portal_state');
+        if (!error && data?.is_admin === true) {
+          $('#profile-admin-tools').hidden = false;
+          return;
+        }
+      } catch { /* Check the other ROOTS admin session if this one is unavailable. */ }
+    }
   }
 
   function showNotFound() {
