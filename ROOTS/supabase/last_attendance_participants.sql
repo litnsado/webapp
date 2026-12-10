@@ -69,7 +69,7 @@ create policy game_progress_read_member on public.game_progress
 
 create or replace function public.game_sync_team_members(p_team_id uuid)
 returns void language sql security definer set search_path=pg_catalog,public
-as $
+as $$
   update public.game_teams t
   set members=coalesce((
     select array_agg(d.name order by d.first_ord)
@@ -83,7 +83,7 @@ as $
     ) d
   ),'{}'::text[])
   where t.id=p_team_id;
-$;
+$$;
 revoke all on function public.game_sync_team_members(uuid) from public,anon,authenticated;
 
 create or replace function public.game_team_options()
@@ -211,7 +211,7 @@ grant execute on function public.game_status() to authenticated;
 -- Keep the legacy opening/final RPCs compatible with individual team membership.
 create or replace function public.game_opening()
 returns jsonb language plpgsql stable security definer set search_path=pg_catalog,auth,public
-as $
+as $$
 declare v_team uuid;v_clue text;v_status text;v_start int;
 begin
   select t.id,t.status,t.start_stage into v_team,v_status,v_start
@@ -227,7 +227,7 @@ grant execute on function public.game_opening() to authenticated;
 
 create or replace function public.game_final_intro()
 returns jsonb language plpgsql stable security definer set search_path=pg_catalog,auth,public
-as $
+as $$
 declare v_team uuid;v_intro text;v_status text;
 begin
   select t.id,t.status into v_team,v_status
