@@ -60,7 +60,6 @@ async function submitVote(move){
  if(!state?.match||!state.me?.team)return;
  const uci=move.from+move.to+(move.promotion||"");
  try{
-  const {data:{session}}=await client.auth.getSession();
   const {data,error}=await client.functions.invoke("democracy-chess",{body:{action:"vote",match_id:state.match.id,turn_number:state.match.turn_number,expected_fen:state.match.fen,uci}});
   if(error)throw error;
   if(data?.error)throw new Error(data.error);
