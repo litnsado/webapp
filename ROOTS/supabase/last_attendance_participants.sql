@@ -46,6 +46,10 @@ from public.game_stages source
 where target.stage in (5,6) and source.stage=target.stage-1
   and target.opening_clue_ta is null and source.clue_ta is not null;
 
+-- Disable the legacy anonymous one-user registration RPC. New registrations must pass
+-- through game_join_team(), which requires a verified phone identity.
+revoke all on function public.game_register(text,text[]) from public,anon,authenticated;
+
 -- The team member list is maintained by RPCs, never trusted from browser input.
 drop policy if exists game_teams_insert_own on public.game_teams;
 drop policy if exists game_teams_read_own on public.game_teams;
