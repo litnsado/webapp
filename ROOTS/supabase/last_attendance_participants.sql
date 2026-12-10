@@ -329,6 +329,70 @@ end $$;
 revoke all on function public.admin_game_dashboard() from public,anon;
 grant execute on function public.admin_game_dashboard() to authenticated;
 
+create or replace function public.admin_game_team_members(p_team_id uuid)
+returns jsonb language plpgsql stable security definer
+set search_path = pg_catalog, auth, public
+as $$
+declare v_members jsonb;
+begin
+  if not public.game_is_admin() then raise exception 'Admin access required.'; end if;
+  if not exists (select 1 from public.game_teams where id = p_team_id) then
+    raise exception 'Team not found.';
+  end if;
+  select coalesce(jsonb_agg(q.member order by q.kind_order, q.member_order), '[]'::jsonb)
+    into v_members
+    from (
+      select jsonb_build_object('kind', 'linked', 'member_id', m.id,
+        'display_name', m.display_name) as member,
+        1 as kind_order, row_number() over (order by m.joined_at, m.id) as member_order
+      from public.game_members m where m.team_id = p_team_id
+      union all
+      select jsonb_build_object('kind', 'legacy', 'member_index', l.member_index,
+        'display_name', l.display_name) as member,
+        2 as kind_order, l.member_index as member_order
+      from public.game_teams t
+      cross join lateral unnest(coalesce(t.legacy_members, '{}'::text[]))
+        with ordinality as l(display_name, member_index)
+      where t.id = p_team_id
+    ) q;
+  return v_members;
+end $$;
+revoke all on function public.admin_game_team_members(uuid) from public, anon;
+grant execute on function public.admin_game_team_members(uuid) to authenticated;
+
+create or replace function public.admin_game_remove_member(
+  p_team_id uuid, p_member_id uuid default null, p_member_index int default null)
+returns jsonb language plpgsql security definer
+set search_path = pg_catalog, auth, public
+as $$
+declare v_name text;
+begin
+  if not public.game_is_admin() then raise exception 'Admin access required.'; end if;
+  if (p_member_id is null) = (p_member_index is null) then
+    raise exception 'Choose exactly one team member to remove.';
+  end if;
+  if p_member_id is not null then
+    delete from public.game_members
+      where id = p_member_id and team_id = p_team_id
+      returning display_name into v_name;
+  else
+    if p_member_index < 1 then raise exception 'Invalid member selection.'; end if;
+    update public.game_teams t
+      set legacy_members = coalesce((
+        select array_agg(l.display_name order by l.member_index)
+        from unnest(t.legacy_members) with ordinality as l(display_name, member_index)
+        where l.member_index <> p_member_index
+      ), '{}'::text[])
+      where t.id = p_team_id and p_member_index <= cardinality(t.legacy_members)
+      returning 'legacy team member' into v_name;
+  end if;
+  if v_name is null then raise exception 'Team member not found.'; end if;
+  perform public.game_sync_team_members(p_team_id);
+  return jsonb_build_object('removed', true, 'display_name', v_name);
+end $$;
+revoke all on function public.admin_game_remove_member(uuid, uuid, int) from public, anon;
+grant execute on function public.admin_game_remove_member(uuid, uuid, int) to authenticated;
+
 create or replace function public.admin_game_approve_team(p_team_id uuid,p_start_stage integer,p_start_delay_minutes integer,p_start_base timestamptz)
 returns jsonb language plpgsql security definer set search_path=pg_catalog,auth,public
 as $$
@@ -365,3 +429,4 @@ revoke all on function public.game_admin_set_capacity(integer) from public,anon;
 grant execute on function public.game_admin_set_capacity(integer) to authenticated;
 
 commit;
+

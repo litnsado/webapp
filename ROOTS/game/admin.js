@@ -31,15 +31,32 @@
   async function loadDashboard() {
     const { data, error } = await client.rpc('admin_game_dashboard'); if (error) throw error;
     const teams = Array.isArray(data) ? data : []; const body = el('teams'); body.replaceChildren();
+    const memberLists = await Promise.all(teams.map(async (team) => {
+      const result = await client.rpc('admin_game_team_members', { p_team_id: team.id });
+      if (result.error) throw result.error;
+      return Array.isArray(result.data) ? result.data : [];
+    }));
     if (teams[0]?.max_team_size) el('max-team-size').value=String(teams[0].max_team_size);
     teams.forEach((team, i) => {
       const row = document.createElement('tr');
       const preferred = { red: 1, blue: 2, green: 7, yellow: 3, orange: 4 }[String(team.name).trim().toLowerCase()];
       const station = Number(team.start_stage) || preferred || startStages[i % startStages.length];
       const delay = team.start_at ? Math.max(0, Math.min(20, Math.round((new Date(team.start_at) - new Date(el('base-start-time').value)) / 60000))) : offsets[i % offsets.length];
-      [String(i + 1), team.name, `${(team.members || []).join(', ') || '—'} (${team.member_count||0}/${team.max_team_size||6})`, team.status].forEach((value, j) => {
+      [String(i + 1), team.name].forEach((value, j) => {
         const cell = document.createElement('td'); cell.textContent = value; if (j === 0) cell.className = 'rank'; row.append(cell);
       });
+      const roster = document.createElement('td'); roster.className = 'member-roster';
+      memberLists[i].forEach((member) => {
+        const chip = document.createElement('span'); chip.className = 'member-chip';
+        const name = document.createElement('span'); name.textContent = member.display_name;
+        const removeMember = document.createElement('button'); removeMember.type = 'button'; removeMember.className = 'delete-member'; removeMember.dataset.action = 'delete-member'; removeMember.dataset.teamId = team.id; removeMember.dataset.teamName = team.name; removeMember.dataset.memberName = member.display_name; removeMember.setAttribute('aria-label', `Remove ${member.display_name} from ${team.name}`); removeMember.title = `Remove ${member.display_name}`; removeMember.textContent = '×';
+        if (member.kind === 'linked') removeMember.dataset.memberId = member.member_id;
+        else removeMember.dataset.memberIndex = String(member.member_index);
+        chip.append(name, removeMember); roster.append(chip);
+      });
+      if (!memberLists[i].length) roster.textContent = '—';
+      const capacity = document.createElement('span'); capacity.textContent = ` (${team.member_count||0}/${team.max_team_size||6})`; roster.append(capacity); row.append(roster);
+      const status = document.createElement('td'); status.textContent = team.status; row.append(status);
       const stationCell = document.createElement('td'); stationCell.append(stationSelect(station)); row.append(stationCell);
       const delayCell = document.createElement('td'); delayCell.append(delaySelect(delay)); row.append(delayCell);
       const starts = document.createElement('td'); starts.textContent = date(team.start_at); row.append(starts);
@@ -122,6 +139,16 @@
         if (!window.confirm(`Delete “${teamName}”? This also removes its game progress, attempts, member links, notices, and submissions. User accounts are kept.`)) { button.disabled = false; return; }
         const { error } = await client.rpc('admin_game_delete_team', { p_team_id: button.dataset.teamId }); if (error) throw error;
         await loadDashboard(); notice(`Deleted team “${teamName}”.`);
+      } else if (button.dataset.action === 'delete-member') {
+        const memberName = button.dataset.memberName || 'this member';
+        const teamName = button.dataset.teamName || 'this team';
+        if (!window.confirm(`Remove ${memberName} from ${teamName}? Their ROOTS account and the team’s progress will be kept.`)) { button.disabled = false; return; }
+        const { error } = await client.rpc('admin_game_remove_member', {
+          p_team_id: button.dataset.teamId,
+          p_member_id: button.dataset.memberId || null,
+          p_member_index: button.dataset.memberIndex ? Number(button.dataset.memberIndex) : null
+        }); if (error) throw error;
+        await loadDashboard(); notice(`Removed ${memberName} from ${teamName}.`);
       }
     } catch (error) { button.disabled = false; notice(error.message || 'Could not update the team.', true); }
   });
@@ -129,4 +156,5 @@
   el('print').addEventListener('click', () => window.print());
   boot().catch((error) => notice(error.message || 'Could not connect to Supabase.', true));
 })();
+
 
