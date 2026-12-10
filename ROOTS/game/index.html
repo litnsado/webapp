@@ -22,17 +22,11 @@
 
 
     <section id="phone-login" class="panel" hidden>
-      <p class="eyebrow">INDIVIDUAL PARTICIPANT LOGIN</p><h2>Verify your mobile number</h2>
-      <p class="muted">Each player joins from their own phone. Everyone on a team shares the same live progress.</p>
-      <form id="phone-form" class="stack">
-        <label>Mobile number (India)<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="98765 43210"></label>
-        <button class="button" type="submit">Send SMS code <span aria-hidden="true">→</span></button>
-      </form>
-      <form id="otp-form" class="stack" hidden>
-        <label>6-digit verification code<input name="token" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="123456"></label>
-        <button class="button" type="submit">Verify & continue <span aria-hidden="true">→</span></button>
-        <button id="resend-otp" class="quiet-button" type="button">Resend SMS code</button>
-        <button id="change-phone" class="quiet-button" type="button">Change mobile number</button>
+      <p class="eyebrow">REUNION PARTICIPANT ACCESS</p><h2>Enter the access code</h2>
+      <p class="muted">Enter the common code shared by the reunion organisers. Then choose your name and team.</p>
+      <form id="access-form" class="stack">
+        <label>Reunion access code<input name="access_code" type="password" autocomplete="off" required maxlength="80" placeholder="Enter access code"></label>
+        <button class="button" type="submit">Continue <span aria-hidden="true">→</span></button>
       </form>
     </section>
 
