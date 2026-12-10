@@ -37,7 +37,7 @@
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: false,
-        storageKey: 'roots.game.participant.auth'
+        storageKey: 'roots.game.event-access.auth'
       }
     });
     return gameParticipantClient;
