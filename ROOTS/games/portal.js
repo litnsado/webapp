@@ -8,7 +8,8 @@
     'last-attendance': ['🗝️', 'The Last Attendance', 'Follow the campus trail together. Scan each sign to reveal your next clue.', '../game/'],
     'hot-seat': ['🔥', 'The Hot Seat', 'Send an anonymous question for the classmate in front of the room. The host reviews every question first.'],
     'blind-artist': ['🎨', 'Blind Artist', 'Draw the reunion prompt without looking at your canvas. Your team has one minute to guess.'],
-    '60-second': ['⏱️', '60-Second Challenge', 'Take on a quick round, submit your result, and watch the live scoreboard.']
+    '60-second': ['⏱️', '60-Second Challenge', 'Take on a quick round, submit your result, and watch the live scoreboard.'],
+    'democracy-chess': ['♟️', 'Democracy Chess · ஜனநாயக சதுரங்கம்', 'The whole team votes directly on the chessboard. Majority decides; the earliest current vote breaks a tie.', './democracy-chess/']
   };
   let me = null; let admin = false; let activeGame = null; let channel = null; let poll = null; let timerTick = null; let drawing = false; let lastPoint = null; let masterState = null; let playRenderKey = null;
   const qs = new URLSearchParams(location.search);
