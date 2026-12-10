@@ -137,7 +137,7 @@ begin
  if v_color is distinct from v_match.current_color then raise exception 'இப்போது உங்கள் அணியின் முறை இல்லை.'; end if;
  if p_uci !~ '^[a-h][1-8][a-h][1-8][qrbn]?$' then raise exception 'Invalid move.'; end if;
  insert into public.democracy_votes(match_id,turn_number,user_id,uci,voted_at) values(p_match_id,p_turn_number,p_user_id,p_uci,clock_timestamp())
- on conflict(match_id,turn_number,user_id) do update set uci=excluded.uci,voted_at=clock_timestamp();
+ on conflict(match_id,turn_number,user_id) do update set uci=excluded.uci,voted_at=case when democracy_votes.uci is distinct from excluded.uci then clock_timestamp() else democracy_votes.voted_at end;
  update public.democracy_matches set vote_revision=vote_revision+1,updated_at=now() where id=p_match_id;
  return jsonb_build_object('voted',true);
 end $$;
