@@ -77,6 +77,29 @@
     input.value=currentStatus?.display_name||existing||'';
     await loadTeamOptions(switching?'switch-team-options':'team-options');
   }
+
+  function renderTeamExtras(status){
+    const notices=byId('team-notices');notices.replaceChildren();
+    (status.notices||[]).forEach(item=>{const n=document.createElement('div');n.className='notice';n.textContent=item.message;notices.append(n);});
+    const bonuses=byId('bonus-challenges');bonuses.replaceChildren();
+    (status.bonus_challenges||[]).forEach(item=>{
+      const card=document.createElement('article');card.className='panel bonus-card';
+      const title=document.createElement('h3');title.textContent=item.title||item.label;
+      const prompt=document.createElement('p');prompt.textContent=item.prompt||'';
+      card.append(title,prompt);
+      if(item.submitted){const done=document.createElement('p');done.className='muted';done.textContent='Your team has submitted this challenge.';card.append(done);}
+      else{
+        const form=document.createElement('form');form.className='stack';
+        const input=document.createElement('textarea');input.name='response';input.maxLength=500;input.required=true;input.rows=2;input.placeholder='Your team response';
+        const button=document.createElement('button');button.type='submit';button.className='quiet-button';button.textContent='Submit bonus challenge';
+        form.append(input,button);
+        form.addEventListener('submit',async event=>{event.preventDefault();button.disabled=true;try{await rpc('game_submit_bonus',{p_slot:item.slot,p_response:input.value.trim()});await refreshStatus();message('Bonus challenge submitted.','success');}catch(error){button.disabled=false;message(error.message||'Could not submit bonus challenge.','error');}});
+        card.append(form);
+      }
+      bonuses.append(card);
+    });
+  }
+
   async function refreshStatus(){
     const status=await rpc('game_status');currentStatus=status;
     if(!status?.registered){showOnly('team-panel');await loadTeamOptions('team-options');return status;}
@@ -97,6 +120,7 @@
     byId('camera-scan-button').hidden=hasQr||status.waiting_to_start||status.route_complete;
     byId('route-complete-note').hidden=!status.route_complete;
     renderPassport(status.letters||[]);
+    renderTeamExtras(status);
     byId('final-panel').hidden=!status.final_unlocked;
     if(status.final_unlocked){const intro=await rpc('game_final_intro');byId('final-intro').textContent=intro.intro_ta||'';}
     if(status.finished_at){byId('finished').hidden=false;byId('finish-form').hidden=true;}
