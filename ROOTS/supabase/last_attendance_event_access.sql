@@ -47,8 +47,8 @@ grant execute on function public.game_has_event_access() to authenticated;
 create or replace function public.game_verify_event_code(p_code text)
 returns jsonb
 language plpgsql security definer
-set search_path=pg_catalog,public,auth
-as $$
+set search_path=pg_catalog,public,auth,extensions
+as $
 declare v_uid uuid:=auth.uid(); v_hash text; v_count integer;
 begin
   if v_uid is null then raise exception 'Start a participant session first.'; end if;
@@ -65,7 +65,7 @@ begin
   insert into public.game_access_attempts(user_id) values(v_uid);
   select code_hash into v_hash from public.game_access_config where singleton=true;
   if v_hash is null or p_code is null or length(p_code)>80
-     or crypt(p_code,v_hash)<>v_hash then
+     or crypt(upper(btrim(p_code)),v_hash)<>v_hash then
     raise exception 'That reunion access code is not correct.';
   end if;
   insert into public.game_access_grants(user_id,expires_at)
