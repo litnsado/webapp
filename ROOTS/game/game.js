@@ -151,7 +151,6 @@
     byId('start-wait-note').textContent = status.waiting_to_start
       ? `Your team starts at ${new Date(status.start_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. Wait for your start time before heading out.` : '';
     byId('route-instructions').hidden = status.waiting_to_start || status.route_complete;
-    byId('scan-form').hidden = !hasQr || status.waiting_to_start || status.route_complete;
     byId('camera-scan-button').hidden = hasQr || status.waiting_to_start || status.route_complete;
     byId('route-complete-note').hidden = !status.route_complete;
     renderPassport(status.letters || []);
@@ -163,26 +162,37 @@
     if (status.finished_at) { byId('finished').hidden = false; byId('finish-form').hidden = true; }
     return status;
   }
-  async function submitScan(code) {
+  async function submitScan() {
     if (busy) return;
     const stage = Number(qs.get('s')); const token = qs.get('t');
     if (!(stage >= 1 && stage <= 7) || !token) throw new Error('Scan the QR sign at your next station first.');
     busy = true;
-    const button = byId('scan-form').querySelector('button'); button.disabled = true;
+    qrConsumed = true;
+    history.replaceState(null, '', location.pathname);
     try {
-      const data = await rpc('game_scan_qr', { p_stage: stage, p_token: token, p_code: code });
+      const data = await rpc('game_scan_qr', { p_stage: stage, p_token: token });
       if (data?.error) throw new Error(data.error);
-      qrConsumed = true;
-      history.replaceState(null, '', location.pathname);
-      byId('scan-form').hidden = true;
       await refreshStatus();
       if (data.route_complete) message('All seven stations are complete. Your Sudoku challenge is now open.', 'success');
       else message(`Letter ${data.letter} collected. Follow your new clue to the next station.`, 'success');
-    } finally { busy = false; button.disabled = false; }
+    } catch (error) {
+      await refreshStatus();
+      throw error;
+    } finally { busy = false; }
+  }
+  async function processScannedQr(status) {
+    if (!status?.approved || status.waiting_to_start || status.route_complete || qrConsumed ||
+        !(Number(qs.get('s')) >= 1 && Number(qs.get('s')) <= 7) || !qs.get('t')) return false;
+    message('Station QR scanned. Unlocking your clue…');
+    await submitScan();
+    return true;
   }
   async function start() {
     buildSudoku(); byId('registration').hidden = false;
-    try { await ensureSession(); await refreshStatus(); }
+    try {
+      await ensureSession();
+      await processScannedQr(await refreshStatus());
+    }
     catch (error) {
       const detail = error.message || '';
       const setupMissing = /game_status|schema cache|could not find the function|does not exist/i.test(detail);
@@ -200,12 +210,6 @@
       await refreshStatus(); message('Team submitted. You can start once an admin approves your team.', 'success');
     } catch (error) { message(error.message || 'Could not register this team.', 'error'); }
   });
-  byId('scan-form').addEventListener('submit', async (event) => {
-    event.preventDefault(); clearMessage();
-    const code = String(new FormData(event.currentTarget).get('station-code') || '').trim();
-    try { await submitScan(code); event.currentTarget.reset(); }
-    catch (error) { message(error.message || 'Code not accepted.', 'error'); }
-  });
   byId('camera-scan-button').addEventListener('click', () => { clearMessage(); startCameraScanner(); });
   byId('stop-camera-scan').addEventListener('click', stopCameraScanner);
   byId('finish-form').addEventListener('submit', async (event) => {
@@ -220,7 +224,10 @@
     } catch (error) { message(error.message || 'Answer not accepted.', 'error'); }
   });
   byId('refresh-status').addEventListener('click', async () => {
-    clearMessage(); try { await refreshStatus(); message('Your clue and progress are refreshed.', 'success'); }
+    clearMessage(); try {
+      const status = await refreshStatus();
+      if (!await processScannedQr(status)) message('Your clue and progress are refreshed.', 'success');
+    }
     catch (error) { message(error.message || 'Could not refresh.', 'error'); }
   });
   window.addEventListener('pagehide', stopCameraScanner);
@@ -228,7 +235,8 @@
     clearMessage();
     try {
       const status = await refreshStatus();
-      message(status?.approved ? 'Your team is approved. Follow the starting instructions.' : 'Still waiting for admin approval.', status?.approved ? 'success' : 'info');
+      if (!status?.approved) message('Still waiting for admin approval.', 'info');
+      else if (!await processScannedQr(status)) message('Your team is approved. Follow the starting instructions.', 'success');
     } catch (error) { message(error.message || 'Could not check approval.', 'error'); }
   });
   start();

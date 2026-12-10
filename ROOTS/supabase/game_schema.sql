@@ -47,7 +47,7 @@ create table if not exists public.game_progress (
   check (stage between 1 and 7)
 );
 
--- A rolling-window lockout is shared by manual-code and QR scans.
+-- A rolling-window limit applies to station QR scan attempts.
 create table if not exists public.game_scan_attempts (
   team_id uuid not null references public.game_teams(id) on delete cascade,
   stage int not null check (stage between 1 and 7),
@@ -126,8 +126,10 @@ grant execute on function public.game_register(text, text[]) to authenticated;
 
 -- Route indices follow the circular order: Library, Cycle Stand, Ball Badminton,
 -- Computer Lab, Flag Post, Water Tank, Auditorium, then back to Library.
--- The QR token identifies the station; the separate four-digit code is checked only in Postgres.
-create or replace function public.game_try_stage(p_stage int, p_token text, p_code text)
+-- The station QR token is validated in Postgres and immediately unlocks its clue.
+drop function if exists public.game_scan_qr(int, text, text);
+drop function if exists public.game_try_stage(int, text, text);
+create or replace function public.game_try_stage(p_stage int, p_token text)
 returns jsonb language plpgsql security definer
 set search_path = pg_catalog, auth
 as $$
@@ -144,7 +146,7 @@ begin
   if clock_timestamp() < v_start_at then raise exception 'Your team start time has not arrived yet.'; end if;
   if p_stage not between 1 and 7 then raise exception 'Invalid station.'; end if;
   select count(*)::int into v_count from public.game_progress where team_id = v_team;
-  if v_count >= 7 then raise exception 'Your route is complete. Return to the Game Master.'; end if;
+  if v_count >= 7 then raise exception 'Your route is complete. The Sudoku challenge is open.'; end if;
   v_expected := ((v_start - 1 + v_count) % 7) + 1;
   if p_stage <> v_expected then raise exception 'That is not your next station.'; end if;
 
@@ -157,8 +159,8 @@ begin
   if v_recent >= 5 then return jsonb_build_object('error', 'Too many attempts. Please wait 10 minutes.'); end if;
   insert into public.game_scan_attempts(team_id, stage) values (v_team, p_stage);
   select * into v_stage from public.game_stages
-    where stage = p_stage and qr_token = p_token and code = p_code;
-  if not found then return jsonb_build_object('error', 'Code not accepted.'); end if;
+    where stage = p_stage and qr_token = p_token;
+  if not found then return jsonb_build_object('error', 'Station QR not accepted.'); end if;
   insert into public.game_progress(team_id, stage) values (v_team, p_stage);
   select count(*)::int into v_count from public.game_progress where team_id = v_team;
   if v_count = 7 then
@@ -167,18 +169,18 @@ begin
   return jsonb_build_object('route_complete', false, 'letter', v_stage.letter,
     'stage', p_stage, 'clue_ta', v_stage.clue_ta);
 end $$;
-revoke all on function public.game_try_stage(int, text, text) from public, anon, authenticated;
+revoke all on function public.game_try_stage(int, text) from public, anon, authenticated;
 
--- Remove prior APIs that accepted QR-only, code-only, or approval without route assignment.
+-- Remove prior scan APIs that used obsolete signatures or skipped route assignment.
 drop function if exists public.game_scan(int, text);
 drop function if exists public.game_scan_qr(int, text);
 drop function if exists public.game_try_stage(int, text, boolean);
-create or replace function public.game_scan_qr(p_stage int, p_token text, p_code text)
+create or replace function public.game_scan_qr(p_stage int, p_token text)
 returns jsonb language sql security definer
 set search_path = pg_catalog, auth
-as $$ select public.game_try_stage(p_stage, p_token, p_code) $$;
-revoke all on function public.game_scan_qr(int, text, text) from public, anon;
-grant execute on function public.game_scan_qr(int, text, text) to authenticated;
+as $$ select public.game_try_stage(p_stage, p_token) $$;
+revoke all on function public.game_scan_qr(int, text) from public, anon;
+grant execute on function public.game_scan_qr(int, text) to authenticated;
 create or replace function public.game_opening()
 returns jsonb language plpgsql stable security definer
 set search_path = pg_catalog, auth
