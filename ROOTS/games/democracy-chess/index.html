@@ -2,8 +2,8 @@
 <html lang="ta"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#282724">
 <title>ஜனநாயக சதுரங்கம் · ROOTS</title>
-<link rel="stylesheet" href="../../css/style.css"><link rel="stylesheet" href="./chess.css?v=1">
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="../../js/supabase.js"></script><script type="module" src="./chess.js?v=1"></script>
+<link rel="stylesheet" href="../../css/style.css"><link rel="stylesheet" href="./chess.css?v=2">
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="../../js/supabase.js"></script><script type="module" src="./chess.js?v=2"></script>
 </head><body class="democracy-page"><main class="chess-app">
 <header class="chess-header"><a class="back-link" href="../" aria-label="Back to Games Arena">‹</a><div class="brand"><span class="brand-pawn">♟</span><span>ROOTS<span class="brand-light">CHESS</span><small>ஜனநாயக சதுரங்கம்</small></span></div><button id="sound-toggle" class="icon-button" type="button" aria-label="Sound">♫</button></header>
 <section id="join-gate" class="gate-panel" hidden><h1>முதலில் ROOTS அரங்கில் இணையுங்கள்</h1><p>உங்கள் ROOTS உறுப்பினர் கணக்கு அல்லது விருந்தினர் QR வழியாக Games Arena-வில் இணைந்த பிறகு இங்கே திரும்பி வாருங்கள்.</p><a class="primary-button" href="../?join=guest">ROOTS Games Arena-விற்குச் செல்லுங்கள்</a></section>
@@ -22,7 +22,7 @@
 <div id="admin-controls" hidden><div class="admin-card"><div class="admin-card-head"><strong>ஆட்ட நிலை</strong><span id="admin-status">ஆட்டம் இல்லை</span></div><div class="admin-actions"><button id="create-match" class="primary-button">புதிய ஆட்டம் உருவாக்கு</button><button id="start-match">ஆட்டத்தைத் தொடங்கு</button><button id="pause-match">இடைநிறுத்து / தொடரவும்</button><button id="end-match" class="danger-button">ஆட்டத்தை முடி</button></div></div>
 <div class="admin-card"><div class="admin-card-head"><strong>அணி உறுப்பினர்கள்</strong><button id="balance-teams">தானாக அணிகளைப் பிரி</button></div><div class="team-summary"><div><b>வெள்ளை</b><strong id="admin-white-count">0</strong></div><div><b>கருப்பு</b><strong id="admin-black-count">0</strong></div></div><p class="muted">பங்கேற்பாளர்கள் தங்கள் மொபைலில் அணியைத் தேர்வு செய்யலாம். தேவையெனில் நிர்வாகி அணிகளைச் சமமாகப் பிரிக்கலாம்.</p></div>
 <div class="admin-card"><strong>வாக்குப்பதிவு</strong><p class="muted">ஒவ்வொரு நகர்வுக்கும் 20 விநாடிகள். வாக்குகள் மறைக்கப்படும். சம வாக்குகள் வந்தால் அந்த நகர்வுக்கு முதலில் பதிவு செய்யப்பட்ட தற்போதைய வாக்கு வெல்லும்.</p><button id="extend-vote">வாக்குகள் இல்லை – மேலும் 10 விநாடிகள்</button></div>
-<div class="admin-card"><strong>நேரடி நிலை</strong><p id="admin-live-state" class="muted">தகவல் ஏற்றப்படுகிறது…</p><a id="participant-link" class="quiet-link" href="./">பங்கேற்பாளர் திரை</a></div></div></section>
+<div class="admin-card"><strong>நேரடி நிலை</strong><p id="admin-live-state" class="muted">தகவல் ஏற்றப்படுகிறது…</p><a id="participant-link" class="quiet-link" href="./">பங்கேற்பாளர் திரை</a> <a id="display-link" class="quiet-link" href="?display=1">ப்ரொஜெக்டர் திரை</a></div></div></section>
 <div id="toast" class="toast" role="status" aria-live="polite"></div></main>
 <script>if(new URLSearchParams(location.search).has('master'))document.addEventListener('DOMContentLoaded',()=>{document.getElementById('master-shell').hidden=false;});</script>
 </body></html>
