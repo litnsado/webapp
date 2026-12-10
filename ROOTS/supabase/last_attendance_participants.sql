@@ -221,7 +221,7 @@ begin
   if v_status<>'Approved' then raise exception 'Your team is waiting for admin approval.'; end if;
   select opening_clue_ta into v_clue from public.game_stages where stage=v_start;
   return jsonb_build_object('clue_ta',v_clue);
-end $;
+end $$;
 revoke all on function public.game_opening() from public,anon;
 grant execute on function public.game_opening() to authenticated;
 
@@ -240,7 +240,7 @@ begin
   end if;
   select intro_ta into v_intro from public.game_final_settings where singleton=true;
   return jsonb_build_object('intro_ta',v_intro);
-end $;
+end $$;
 revoke all on function public.game_final_intro() from public,anon;
 grant execute on function public.game_final_intro() to authenticated;
 
