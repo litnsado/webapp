@@ -10,7 +10,7 @@
     'blind-artist': ['🎨', 'Blind Artist', 'Draw the reunion prompt without looking at your canvas. Your team has one minute to guess.'],
     '60-second': ['⏱️', '60-Second Challenge', 'Take on a quick round, submit your result, and watch the live scoreboard.']
   };
-  let me = null; let admin = false; let activeGame = null; let channel = null; let poll = null; let timerTick = null; let drawing = false; let lastPoint = null; let masterState = null;
+  let me = null; let admin = false; let activeGame = null; let channel = null; let poll = null; let timerTick = null; let drawing = false; let lastPoint = null; let masterState = null; let playRenderKey = null;
   const qs = new URLSearchParams(location.search);
   const msg = (text, error = false) => { const n = $('portal-notice'); n.textContent = text; n.className = `notice${error ? ' error' : ''}`; n.hidden = false; };
   const clearMsg = () => { $('portal-notice').hidden = true; };
@@ -49,10 +49,13 @@
     }
     root.onclick = (event) => { const card = event.target.closest('[data-game]'); if (card) openGame(card.dataset.game); };
   }
-  function openGame(key) { activeGame = key; if (!me) { $('join-panel').hidden=false; $('join-button').hidden=true; if(qs.get('join')==='guest') document.querySelector('#join-form [name="guest"]').checked=true; msg('Join first to take part in this game.'); return; } $('play-panel').hidden = false; $('participant-panel').hidden = true; $('play-title').textContent = gameInfo[key][1]; $('play-eyebrow').textContent = gameInfo[key][0] + '  ·  PARTICIPANT VIEW'; $('play-content').replaceChildren(); refresh().catch((e) => msg(e.message, true)); }
+  function openGame(key) { activeGame = key; playRenderKey = null; if (!me) { $('join-panel').hidden=false; $('join-button').hidden=true; if(qs.get('join')==='guest') document.querySelector('#join-form [name="guest"]').checked=true; msg('Join first to take part in this game.'); return; } $('play-panel').hidden = false; $('participant-panel').hidden = true; $('play-title').textContent = gameInfo[key][1]; $('play-eyebrow').textContent = gameInfo[key][0] + '  ·  PARTICIPANT VIEW'; $('play-content').replaceChildren(); refresh().catch((e) => msg(e.message, true)); }
   function renderPlay(state) {
     const session = state.sessions?.find((s) => s.game_key === activeGame && s.status === 'live');
     $('play-prompt').textContent = session?.prompt || 'Waiting for the Game Master to start this round.';
+    const nextRenderKey = `${activeGame || ''}|${session?.started_at || 'closed'}|${session?.prompt || ''}`;
+    if (nextRenderKey === playRenderKey) return;
+    playRenderKey = nextRenderKey;
     const root = $('play-content'); root.replaceChildren();
     if (activeGame === 'hot-seat') {
       if (!session) {
@@ -174,3 +177,4 @@
   if (qs.has('display')) showDisplayStatus('Connecting to the Games Arena…');
   start();
 })();
+
