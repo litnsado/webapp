@@ -21,7 +21,10 @@ create table if not exists public.game_members (
 );
 create index if not exists game_members_team_joined_idx on public.game_members(team_id,joined_at);
 alter table public.game_members enable row level security;
-revoke all on public.game_members from anon,authenticated;
+revoke all on public.game_members from anon;
+grant select on public.game_members to authenticated;
+drop policy if exists game_members_read_self on public.game_members;
+create policy game_members_read_self on public.game_members for select to authenticated using (auth_user_id=(select auth.uid()));
 
 -- Legacy teams retain their original creator ID for audit, but new teams use membership rows.
 alter table public.game_teams alter column auth_user_id drop not null;
