@@ -49,3 +49,29 @@ Apply `supabase/last_attendance_participants.sql` after the existing treasure-hu
 - Also apply `supabase/last_attendance_aux_stations.sql`, `supabase/last_attendance_phone_security.sql`, and `supabase/last_attendance_schedule_horizon.sql` after the participant migration. The connected event project has these migrations applied.
 - Phone OTP UI: accepts a 10-digit Indian mobile number (automatically adds +91) or an international E.164 number, preserves the pending phone through a page refresh, supports resend/change number, and stores the verified participant session separately from ROOTS and Game Master sessions.
 - Configure Phone sign-in and the SMS provider in Supabase Auth before testing. The live code cannot send OTP until that dashboard configuration is complete.
+
+
+## Democracy Chess — ஜனநாயக சதுரங்கம்
+
+The fifth Games Arena module lives at \`games/democracy-chess/\`. It uses the existing ROOTS Supabase project and \`portal_participants\` identities. Participants must first join the Games Arena using a ROOTS member account or the guest QR, then open Democracy Chess and choose White or Black while the match is waiting.
+
+- Participant board: \`games/democracy-chess/\`
+- Game Master console: \`games/democracy-chess/?master=1\`
+- The Game Master creates a match, participants choose teams, and the Game Master can auto-balance teams before starting.
+- Each team votes by selecting a piece and its legal destination directly on the shared board. One active vote per participant per turn; changing a vote replaces it.
+- Votes remain private until the turn closes. Majority wins. If multiple moves tie for the highest vote count, the move with the earliest timestamp among the current votes wins. A changed vote receives a new timestamp.
+- Voting time defaults to 20 seconds. The Game Master can pause/resume, end the match, or extend a no-vote turn.
+- The \`democracy-chess\` Edge Function authenticates the caller and validates each move with chess.js. It also resolves the vote and replays the complete move history for repetition/draw detection. The service-role key remains server-side.
+- Apply \`supabase/democracy_chess.sql\` on a fresh project after the Games Portal migration. On the current event project, this migration and the timer/security follow-up migrations have already been applied. The vote-write and move-commit RPCs are restricted to the Edge Function's service role.
+- Deploy the Edge Function from \`supabase/functions/democracy-chess/index.ts\` with JWT verification enabled. The deployed function uses the platform-provided \`SUPABASE_URL\`, \`SUPABASE_ANON_KEY\`, and \`SUPABASE_SERVICE_ROLE_KEY\` secrets; never copy the service-role key into browser code.
+- The PWA service worker cache version is bumped and includes the new module files.
+
+### Event-day test
+
+1. Join the arena on two devices using separate ROOTS/guest identities.
+2. Open the Game Master console, sign in with a ROOTS admin account, and create a match.
+3. On both participant devices, select opposite teams. Use auto-balance if needed.
+4. Start the match. On the active team's devices, tap a piece then a highlighted legal destination. Change one vote and confirm the new vote replaces the old one.
+5. Let the 20-second timer expire. Confirm the majority move is applied on both devices.
+6. Test a tie and confirm the earliest still-current vote wins. Test castling, en passant, promotion, checkmate, stalemate and a draw sequence before the reunion.
+7. Open the participant link on a projector screen and confirm the board and Tamil status remain synchronized.
