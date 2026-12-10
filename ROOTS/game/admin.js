@@ -45,9 +45,9 @@
       const starts = document.createElement('td'); starts.textContent = date(team.start_at); row.append(starts);
       [team.stages_completed + ' / 7', date(team.last_activity), date(team.finished_at)].forEach((value) => { const cell = document.createElement('td'); cell.textContent = value; row.append(cell); });
       const action = document.createElement('td');
-      if (team.status === 'Pending' || (!team.start_stage && Number(team.stages_completed) === 0)) {
-        const approve = document.createElement('button'); approve.type = 'button'; approve.className = 'approve-team'; approve.dataset.action = 'approve'; approve.dataset.teamId = team.id; approve.textContent = 'Assign & approve'; action.append(approve);
-      } else action.textContent = Number(team.stages_completed) === 7 ? 'Sudoku unlocked' : 'Approved';
+      if (team.status === 'Pending' || (Number(team.stages_completed) === 0 && !team.finished_at)) {
+        const approve = document.createElement('button'); approve.type = 'button'; approve.className = 'approve-team'; approve.dataset.action = 'approve'; approve.dataset.teamId = team.id; approve.textContent = team.status === 'Pending' ? 'Assign & approve' : 'Update start'; action.append(approve);
+      } else action.textContent = Number(team.stages_completed) === 7 ? 'Sudoku unlocked' : 'In progress';
       row.append(action); body.append(row);
     }); el('dashboard').hidden = false;
   }

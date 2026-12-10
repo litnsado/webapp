@@ -34,14 +34,8 @@ update public.game_teams set legacy_members=members where cardinality(legacy_mem
 alter table public.game_teams alter column auth_user_id drop not null;
 alter table public.game_teams drop constraint if exists game_teams_auth_user_id_key;
 
--- Backfill the original anonymous team owners as individual members.
-insert into public.game_members(team_id,auth_user_id,display_name)
-select t.id,t.auth_user_id,
-       left(coalesce(nullif(btrim(t.members[1]),''),nullif(btrim(u.raw_user_meta_data->>'full_name'),''),'Team member'),60)
-from public.game_teams t
-join auth.users u on u.id=t.auth_user_id
-where t.auth_user_id is not null
-on conflict(auth_user_id) do nothing;
+-- Existing comma-separated rosters remain in legacy_members until participants
+-- individually verify their phone and join through game_join_team().
 
 -- Complete the opening-clue set so any of the seven stations can be a start.
 update public.game_stages target
@@ -346,7 +340,7 @@ begin
   perform pg_advisory_xact_lock(hashtextextended('game-route-assignment',0));
   select location into v_location from public.game_stages where stage=p_start_stage and opening_clue_ta is not null;
   if v_location is null then raise exception 'The selected station is not configured.'; end if;
-  if p_start_base is null or p_start_base<clock_timestamp()-interval '1 minute' or p_start_base>clock_timestamp()+interval '1 day' then raise exception 'Choose a shared start time within the next 24 hours.'; end if;
+  if p_start_base is null or p_start_base<clock_timestamp()-interval '1 minute' or p_start_base>clock_timestamp()+interval '30 days' then raise exception 'Choose a shared start time within the next 30 days.'; end if;
   if exists(select 1 from public.game_progress where team_id=p_team_id) then raise exception 'A team that has begun the hunt cannot be reassigned.'; end if;
   update public.game_teams set status='Approved',start_stage=p_start_stage,start_at=p_start_base+make_interval(mins=>p_start_delay_minutes) where id=p_team_id returning name into v_name;
   if not found then raise exception 'Team not found.'; end if;
