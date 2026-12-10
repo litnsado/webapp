@@ -31,12 +31,13 @@
   async function loadDashboard() {
     const { data, error } = await client.rpc('admin_game_dashboard'); if (error) throw error;
     const teams = Array.isArray(data) ? data : []; const body = el('teams'); body.replaceChildren();
+    if (teams[0]?.max_team_size) el('max-team-size').value=String(teams[0].max_team_size);
     teams.forEach((team, i) => {
       const row = document.createElement('tr');
       const preferred = { red: 1, blue: 2, green: 7, yellow: 3, orange: 4 }[String(team.name).trim().toLowerCase()];
       const station = Number(team.start_stage) || preferred || startStages[i % startStages.length];
       const delay = team.start_at ? Math.max(0, Math.min(20, Math.round((new Date(team.start_at) - new Date(el('base-start-time').value)) / 60000))) : offsets[i % offsets.length];
-      [String(i + 1), team.name, (team.members || []).join(', ') || '—', team.status].forEach((value, j) => {
+      [String(i + 1), team.name, `${(team.members || []).join(', ') || '—'} (${team.member_count||0}/${team.max_team_size||6})`, team.status].forEach((value, j) => {
         const cell = document.createElement('td'); cell.textContent = value; if (j === 0) cell.className = 'rank'; row.append(cell);
       });
       const stationCell = document.createElement('td'); stationCell.append(stationSelect(station)); row.append(stationCell);
@@ -94,6 +95,7 @@
       }
     } catch (error) { button.disabled = false; notice(error.message || 'Could not update the team.', true); }
   });
+  el('save-team-capacity').addEventListener('click',async()=>{try{const {data,error}=await client.rpc('game_admin_set_capacity',{p_max_team_size:Number(el('max-team-size').value)});if(error)throw error;await loadDashboard();notice(`Team capacity set to ${data.max_team_size}.`);}catch(error){notice(error.message||'Could not update team capacity.',true);}});
   el('print').addEventListener('click', () => window.print());
   boot().catch((error) => notice(error.message || 'Could not connect to Supabase.', true));
 })();
