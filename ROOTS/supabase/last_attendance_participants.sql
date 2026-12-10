@@ -208,6 +208,43 @@ end $$;
 revoke all on function public.game_status() from public,anon;
 grant execute on function public.game_status() to authenticated;
 
+-- Keep the legacy opening/final RPCs compatible with individual team membership.
+create or replace function public.game_opening()
+returns jsonb language plpgsql stable security definer set search_path=pg_catalog,auth,public
+as $
+declare v_team uuid;v_clue text;v_status text;v_start int;
+begin
+  select t.id,t.status,t.start_stage into v_team,v_status,v_start
+  from public.game_members m join public.game_teams t on t.id=m.team_id
+  where m.auth_user_id=auth.uid();
+  if v_team is null then raise exception 'Join a team first.'; end if;
+  if v_status<>'Approved' then raise exception 'Your team is waiting for admin approval.'; end if;
+  select opening_clue_ta into v_clue from public.game_stages where stage=v_start;
+  return jsonb_build_object('clue_ta',v_clue);
+end $;
+revoke all on function public.game_opening() from public,anon;
+grant execute on function public.game_opening() to authenticated;
+
+create or replace function public.game_final_intro()
+returns jsonb language plpgsql stable security definer set search_path=pg_catalog,auth,public
+as $
+declare v_team uuid;v_intro text;v_status text;
+begin
+  select t.id,t.status into v_team,v_status
+  from public.game_members m join public.game_teams t on t.id=m.team_id
+  where m.auth_user_id=auth.uid();
+  if v_team is null then raise exception 'Join a team first.'; end if;
+  if v_status<>'Approved' then raise exception 'Your team is waiting for admin approval.'; end if;
+  if (select count(*) from public.game_progress where team_id=v_team)<7 then
+    raise exception 'Complete all seven stations first.';
+  end if;
+  select intro_ta into v_intro from public.game_final_settings where singleton=true;
+  return jsonb_build_object('intro_ta',v_intro);
+end $;
+revoke all on function public.game_final_intro() from public,anon;
+grant execute on function public.game_final_intro() to authenticated;
+
+
 create or replace function public.game_try_stage(p_stage integer,p_token text)
 returns jsonb language plpgsql security definer set search_path=pg_catalog,auth,public
 as $$
