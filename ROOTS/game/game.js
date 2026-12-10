@@ -54,12 +54,12 @@
     }catch(error){stopCameraScanner();message(error.message||'Could not open the camera. Check browser permission.', 'error');}
   }
   function normalizeIndianPhone(value) {
-    const raw=String(value||'').trim().replace(/[\\s()-]/g,'');
+    const raw=String(value||'').trim().replace(/[\s()-]/g,'');
     if(raw.startsWith('+')) return raw;
-    const digits=raw.replace(/\\D/g,'');
-    if(/^\\d{10}$/.test(digits)) return '+91'+digits;
-    if(/^91\\d{10}$/.test(digits)) return '+'+digits;
-    if(/^0\\d{10}$/.test(digits)) return '+91'+digits.slice(1);
+    const digits=raw.replace(/\D/g,'');
+    if(/^\d{10}$/.test(digits)) return '+91'+digits;
+    if(/^91\d{10}$/.test(digits)) return '+'+digits;
+    if(/^0\d{10}$/.test(digits)) return '+91'+digits.slice(1);
     return raw;
   }
   async function sendOtp(phone) {
@@ -180,7 +180,7 @@
   byId('phone-form').addEventListener('submit',async event=>{
     event.preventDefault();clearMessage();
     const phone=normalizeIndianPhone(new FormData(event.currentTarget).get('phone'));
-    if(!/^\\+[1-9]\\d{7,14}$/.test(phone)){message('Enter a valid 10-digit Indian mobile number, or an international number with country code.','error');return;}
+    if(!/^\+[1-9]\d{7,14}$/.test(phone)){message('Enter a valid 10-digit Indian mobile number, or an international number with country code.','error');return;}
     const button=event.currentTarget.querySelector('[type="submit"]');button.disabled=true;
     try{await sendOtp(phone);}
     catch(error){message(error.message||'Could not send SMS code. Check that Phone sign-in and the SMS provider are enabled in Supabase.','error');}
