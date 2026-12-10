@@ -23,8 +23,8 @@
     byId('qr-scanner').hidden = true;
   }
   async function startCameraScanner() {
-    if (!('BarcodeDetector' in window)) {
-      message('This browser cannot scan QR codes inside ROOTS. Use your phone camera app to scan the station sign.', 'info');
+    if (!window.isSecureContext) {
+      message('Camera scanning requires the secure ROOTS website. Open the https:// game link and try again.', 'error');
       return;
     }
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -32,20 +32,41 @@
       return;
     }
     try {
-      const formats = await BarcodeDetector.getSupportedFormats();
-      if (!formats.includes('qr_code')) throw new Error('QR scanning is not supported by this browser. Use your phone camera app instead.');
+      let detector = null;
+      if ('BarcodeDetector' in window && typeof window.BarcodeDetector.getSupportedFormats === 'function') {
+        try {
+          const formats = await window.BarcodeDetector.getSupportedFormats();
+          if (formats.includes('qr_code')) detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+        } catch (_) { /* Use the bundled decoder if native QR detection is unavailable. */ }
+      }
+      if (!detector && typeof window.jsQR !== 'function') {
+        throw new Error('The QR scanner could not load. Refresh this page and try again.');
+      }
       cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
       const video = byId('qr-video'); video.srcObject = cameraStream;
       byId('qr-scanner').hidden = false;
       await video.play();
-      const detector = new BarcodeDetector({ formats: ['qr_code'] });
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d', { willReadFrequently: true });
       const scanFrame = async () => {
         if (!cameraStream) return;
         try {
           if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-            const [code] = await detector.detect(video);
-            if (code) {
-              const target = new URL(code.rawValue, location.href);
+            let rawValue = '';
+            if (detector) {
+              const [code] = await detector.detect(video);
+              rawValue = code?.rawValue || '';
+            }
+            if (!rawValue && window.jsQR && context) {
+              const scale = Math.min(1, 720 / Math.max(video.videoWidth, video.videoHeight));
+              canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+              canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+              context.drawImage(video, 0, 0, canvas.width, canvas.height);
+              const frame = context.getImageData(0, 0, canvas.width, canvas.height);
+              rawValue = window.jsQR(frame.data, frame.width, frame.height, { inversionAttempts: 'attemptBoth' })?.data || '';
+            }
+            if (rawValue) {
+              const target = new URL(rawValue, location.href);
               const gamePath = new URL('./', location.href).pathname;
               if (target.origin !== location.origin || target.pathname !== gamePath ||
                   !(Number(target.searchParams.get('s')) >= 1 && Number(target.searchParams.get('s')) <= 7) ||
@@ -66,7 +87,14 @@
       scanFrame();
     } catch (error) {
       stopCameraScanner();
-      message(error.message || 'Could not open the camera. Check camera permission and try again.', 'error');
+      const detail = error.name === 'NotAllowedError'
+        ? 'Camera permission is blocked. Allow camera access for ROOTS in your browser site settings, then try again.'
+        : error.name === 'NotFoundError'
+          ? 'No camera was found on this device.'
+          : error.name === 'NotReadableError'
+            ? 'The camera is being used by another app. Close that app and try again.'
+            : (error.message || 'Could not open the camera. Check camera permission and try again.');
+      message(detail, 'error');
     }
   }
   async function rpc(name, args = {}) {
