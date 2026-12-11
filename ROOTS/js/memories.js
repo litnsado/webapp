@@ -16,6 +16,14 @@
   const form      = $('#uploadForm');
   const submitBtn = $('#memSubmit');
   const errEl     = $('#memError');
+  const viewer    = $('#memViewer');
+  const viewerImg = $('#memViewerImage');
+  const viewerCaption = $('#memViewerCaption');
+  const viewerCount = $('#memViewerCount');
+  let memories = [];
+  let activeIndex = 0;
+  let lastTrigger = null;
+  let swipeStart = null;
 
   let pendingFile = null;
 
@@ -41,6 +49,7 @@
   }
 
   function render(rows) {
+    memories = rows;
     countEl.textContent = rows.length
       ? `${rows.length} memor${rows.length === 1 ? 'y' : 'ies'}`
       : 'Nothing here yet';
@@ -52,13 +61,65 @@
     }
 
     emptyEl.hidden = true;
-    grid.innerHTML = rows.map((m) => `
-      <figure class="memitem glass" data-id="${m.id}">
-        <img src="${escapeHtml(m.image_url)}" alt="" loading="lazy" decoding="async">
+    grid.innerHTML = rows.map((m, index) => `
+      <figure class="memitem glass" data-id="${escapeHtml(m.id)}">
+        <button class="memitem__open" type="button" data-index="${index}" aria-label="View memory photo ${index + 1}${m.caption ? `: ${escapeHtml(m.caption)}` : ''}">
+          <img src="${escapeHtml(m.image_url)}" alt="${m.caption ? escapeHtml(m.caption) : `Memory photo ${index + 1}`}" loading="lazy" decoding="async">
+        </button>
         ${m.caption ? `<figcaption>${escapeHtml(m.caption)}</figcaption>` : ''}
       </figure>
     `).join('');
   }
+
+  function showPhoto(index) {
+    if (!memories.length) return;
+    activeIndex = (index + memories.length) % memories.length;
+    const memory = memories[activeIndex];
+    viewerImg.src = memory.image_url;
+    viewerImg.alt = memory.caption || `Memory photo ${activeIndex + 1}`;
+    viewerCaption.textContent = memory.caption || '';
+    viewerCaption.hidden = !memory.caption;
+    viewerCount.textContent = `${activeIndex + 1} / ${memories.length}`;
+    $('#memViewerPrev').hidden = memories.length < 2;
+    $('#memViewerNext').hidden = memories.length < 2;
+  }
+
+  grid.addEventListener('click', (event) => {
+    const button = event.target.closest('.memitem__open');
+    if (!button) return;
+    lastTrigger = button;
+    showPhoto(Number(button.dataset.index));
+    if (!viewer.open) viewer.showModal();
+    $('#memViewerClose').focus({ preventScroll: true });
+  });
+
+  $('#memViewerClose').addEventListener('click', () => viewer.close());
+  $('#memViewerPrev').addEventListener('click', () => showPhoto(activeIndex - 1));
+  $('#memViewerNext').addEventListener('click', () => showPhoto(activeIndex + 1));
+  viewer.addEventListener('click', (event) => {
+    if (event.target === viewer) viewer.close();
+  });
+  viewer.addEventListener('close', () => {
+    viewerImg.removeAttribute('src');
+    if (lastTrigger?.isConnected) lastTrigger.focus({ preventScroll: true });
+  });
+  document.addEventListener('keydown', (event) => {
+    if (!viewer.open) return;
+    if (event.key === 'ArrowLeft') { event.preventDefault(); showPhoto(activeIndex - 1); }
+    if (event.key === 'ArrowRight') { event.preventDefault(); showPhoto(activeIndex + 1); }
+  });
+  viewer.addEventListener('pointerdown', (event) => {
+    if (event.target === viewerImg) swipeStart = { x: event.clientX, y: event.clientY };
+  });
+  viewer.addEventListener('pointerup', (event) => {
+    if (!swipeStart) return;
+    const dx = event.clientX - swipeStart.x;
+    const dy = event.clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    showPhoto(activeIndex + (dx < 0 ? 1 : -1));
+  });
+  viewer.addEventListener('pointercancel', () => { swipeStart = null; });
 
   const card = $('.photo-card');
   const preview = card.querySelector('.photo-card__preview');

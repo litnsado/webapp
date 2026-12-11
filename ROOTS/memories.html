@@ -42,6 +42,19 @@
     </div>
   </main>
 
+  <dialog class="mem-viewer" id="memViewer" aria-label="Memory photo viewer">
+    <div class="mem-viewer__top">
+      <span class="mem-viewer__count" id="memViewerCount"></span>
+      <button class="mem-viewer__close" id="memViewerClose" type="button" aria-label="Close photo viewer">×</button>
+    </div>
+    <button class="mem-viewer__nav mem-viewer__prev" id="memViewerPrev" type="button" aria-label="Previous photo">‹</button>
+    <div class="mem-viewer__body">
+      <img class="mem-viewer__image" id="memViewerImage" alt="">
+      <p class="mem-viewer__caption" id="memViewerCaption"></p>
+    </div>
+    <button class="mem-viewer__nav mem-viewer__next" id="memViewerNext" type="button" aria-label="Next photo">›</button>
+  </dialog>
+
   <nav class="dock" aria-label="Primary">
     <a class="dock__item" href="./index.html">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
