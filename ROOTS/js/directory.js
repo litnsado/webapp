@@ -25,7 +25,11 @@
 
   let all = [];
   let query = '';
-  let activeFilter = 'all';
+  const requestedFilter = new URLSearchParams(location.search).get('filter');
+  let activeFilter = ['journey', 'then-now'].includes(requestedFilter) ? requestedFilter : 'all';
+  filtersEl.querySelectorAll('.chip').forEach((chip) => {
+    chip.classList.toggle('is-on', chip.dataset.filter === activeFilter);
+  });
 
   async function load(showSkeleton = true) {
     if (showSkeleton) skeleton.hidden = false;
@@ -72,6 +76,9 @@
     if (activeFilter === 'birthday') return true;
 
     const hist = p.class_history || [];
+
+    if (activeFilter === 'journey') return hist.length > 0;
+    if (activeFilter === 'then-now') return Boolean(p.school_photo && p.current_photo);
 
     if (activeFilter.startsWith('c')) {
       const n = Number(activeFilter.slice(1));
