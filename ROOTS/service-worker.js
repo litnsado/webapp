@@ -1,5 +1,5 @@
 /* ROOTS service worker — offline-first shell, fresh data */
-const VERSION = 'roots-v29';
+const VERSION = 'roots-v30';
 const SHELL      = `${VERSION}-shell`;
 const RUNTIME    = `${VERSION}-runtime`;
 const IMAGES     = `${VERSION}-images`;
@@ -28,6 +28,7 @@ const SHELL_ASSETS = [
   'css/style.css',
   'css/account.css',
   'js/app.js',
+  'js/directory.js',
   'js/account.js',
   'js/supabase.js',
   'assets/logo/logo.svg',
