@@ -18,6 +18,22 @@
 
   function clearMessage() { notice.hidden = true; }
 
+  function consumeOAuthCallbackError() {
+    const hashParams = new URLSearchParams(location.hash.replace(/^#/, ''));
+    const callbackParams = new URLSearchParams(location.search);
+    const description = hashParams.get('error_description')
+      || callbackParams.get('error_description')
+      || hashParams.get('error')
+      || callbackParams.get('error');
+    if (!description) return '';
+
+    const cleanUrl = new URL(location.href);
+    cleanUrl.hash = '';
+    ['error', 'error_code', 'error_description', 'error_uri', 'google'].forEach((key) => cleanUrl.searchParams.delete(key));
+    history.replaceState(history.state, '', cleanUrl);
+    return description.slice(0, 500);
+  }
+
   function emailLink(profile, anchor) {
     if (!profile?.id) return;
     anchor.href = `./profile.html?id=${encodeURIComponent(profile.id)}`;
@@ -178,11 +194,19 @@
     if (!state?.session) { message('Could not restore account access. Reload the page or request a fresh email link.', 'error'); return; }
     try {
       await render();
+      const callbackError = consumeOAuthCallbackError();
+      if (callbackError) {
+        message(`Google sign-in failed: ${callbackError}`, 'error');
+        return;
+      }
       if (params.has('google')) {
         const state = await ROOTS.getAuthState();
-        const providers = new Set([...(state.user?.app_metadata?.providers || []), ...(state.user?.identities || []).map((identity) => identity.provider)]);
+        const providers = new Set(await ROOTS.getIdentityProviders().catch(() => [
+          ...(state.user?.app_metadata?.providers || []),
+          ...(state.user?.identities || []).map((identity) => identity.provider)
+        ]));
         if (providers.has('google')) message(state.isAnonymous ? 'Google is connected. Your guest ROOTS account and card are preserved.' : 'You’re signed in with Google. Your ROOTS account is ready.');
-        else message('Google sign-in returned, but the Google identity was not attached. Please try again or use email sign-in.', 'error');
+        else message('Google returned to ROOTS, but no Google identity is linked to this account. If Supabase showed an error, use that message to fix the provider setup; otherwise try again from this same guest/member account.', 'error');
         const clean = new URL(location.href); clean.searchParams.delete('google'); history.replaceState(history.state, '', clean);
       }
       if (params.has('email-confirmed')) {

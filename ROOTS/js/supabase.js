@@ -122,6 +122,14 @@
     return { session, user, isAnonymous: user?.is_anonymous === true };
   }
 
+  async function getIdentityProviders() {
+    const { user } = await getAuthState();
+    const providers = new Set([...(user?.app_metadata?.providers || []), ...(user?.identities || []).map((identity) => identity.provider)]);
+    const { data, error } = await client.auth.getUserIdentities();
+    if (!error) for (const identity of data?.identities || []) providers.add(identity.provider);
+    return [...providers];
+  }
+
   async function linkEmailToCurrentAccount(email) {
     const { user } = await getAuthState();
     if (!user?.is_anonymous) throw new Error('Sign out and return as a guest before linking a new email.');
@@ -371,6 +379,7 @@
     ensureAuth,
     currentUserId,
     getAuthState,
+    getIdentityProviders,
     linkEmailToCurrentAccount,
     signInWithEmail,
     linkGoogleIdentity,
