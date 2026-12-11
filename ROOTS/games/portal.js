@@ -33,7 +33,7 @@
   }
   async function refresh() {
     const state = await rpc('portal_state');
-    if (admin) renderMaster(state);
+    if (admin) { masterState = state; renderMaster(state); if (!$('participant-panel').hidden) renderCards(state); }
     if (activeGame) renderPlay(state);
     if (qs.has('display')) renderDisplay(state);
     return state;
@@ -161,6 +161,10 @@
   $('join-button').onclick=()=>{ $('join-panel').hidden=false; $('join-button').hidden=true; };
   $('close-join').onclick=()=>{ $('join-panel').hidden=true; $('join-button').hidden=false; };
   $('join-form').onsubmit=async(event)=>{event.preventDefault();clearMsg();const f=new FormData(event.currentTarget);try{const data=await rpc('portal_join',{p_display_name:f.get('display_name'),p_guest:f.get('guest')==='on'});me=data;$('join-panel').hidden=true;$('participant-panel').hidden=false;$('welcome-name').textContent=`Welcome, ${me.display_name}`;$('hub-eyebrow').textContent='YOU’RE IN';$('hub-copy').textContent='Choose a game below. Your name appears on the live player list; Hot Seat questions stay anonymous.';$('join-button').hidden=true;if(activeGame){$('participant-panel').hidden=true;$('play-panel').hidden=false;$('play-title').textContent=gameInfo[activeGame][1];}await refresh();}catch(e){msg(e.message,true);}};
+  function showParticipantPreview(){ if(!admin)return; $('master-panel').hidden=true; $('participant-panel').hidden=false; $('portal-hero').hidden=true; $('join-button').hidden=true; $('welcome-name').textContent='Participant preview'; $('hub-eyebrow').textContent='PLAYER VIEW · PREVIEW'; $('hub-copy').textContent='This is the Games Arena view participants see. Game actions still require a participant to join.'; $('back-to-control').hidden=false; renderCards(masterState||{}); }
+  function showControlRoom(){ if(!admin)return; $('participant-panel').hidden=true; $('master-panel').hidden=false; $('back-to-control').hidden=true; }
+  $('participant-preview').onclick=showParticipantPreview;
+  $('back-to-control').onclick=showControlRoom;
   $('master-button').onclick=()=>location.href='./?master=1';
   $('master-login-form').onsubmit=async(event)=>{event.preventDefault();const f=new FormData(event.currentTarget);try{const {error}=await adminClient.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error)throw error;const checked=await adminClient.rpc('portal_state');if(checked.error)throw checked.error;if(!checked.data?.is_admin){await adminClient.auth.signOut();throw new Error('This ROOTS account does not have Game Master access.');}admin=true;$('master-login').hidden=true;$('participant-panel').hidden=true;$('master-panel').hidden=false;initGuestQr();setupRealtime();await refresh();}catch(e){msg(e.message,true);}};
   $('projector-button').onclick=()=>window.open('./?display=1','roots-projector','noopener');
