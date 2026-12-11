@@ -9,7 +9,8 @@
     'hot-seat': ['🔥', 'The Hot Seat', 'Send an anonymous question for the classmate in front of the room. The host reviews every question first.'],
     'blind-artist': ['🎨', 'Blind Artist', 'Draw the reunion prompt without looking at your canvas. Your team has one minute to guess.'],
     '60-second': ['⏱️', '60-Second Challenge', 'Take on a quick round, submit your result, and watch the live scoreboard.'],
-    'democracy-chess': ['♟️', 'Democracy Chess · ஜனநாயக சதுரங்கம்', 'The whole team votes directly on the chessboard. Majority decides; the earliest current vote breaks a tie.', './democracy-chess/']
+    'democracy-chess': ['♟️', 'Democracy Chess · ஜனநாயக சதுரங்கம்', 'The whole team votes directly on the chessboard. Majority decides; the earliest current vote breaks a tie.', './democracy-chess/'],
+    'interlude-identification': ['🎼', 'Interlude Identification · இசையை கண்டுபிடி!', 'Listen to a short Tamil film music interlude and identify the original song.', './interlude-identification/']
   };
   let me = null; let admin = false; let activeGame = null; let channel = null; let poll = null; let timerTick = null; let drawing = false; let lastPoint = null; let masterState = null; let playRenderKey = null;
   const qs = new URLSearchParams(location.search);
