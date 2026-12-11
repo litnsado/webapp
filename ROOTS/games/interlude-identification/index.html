@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10131d"><title>இசையை கண்டுபிடி · ROOTS</title>
+<link rel="stylesheet" href="../../css/style.css"><link rel="stylesheet" href="./interlude.css?v=1">
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="../../js/supabase.js"></script><script defer src="./interlude.js?v=1"></script>
+</head>
+<body class="interlude-page">
+<header class="topbar"><a href="../" class="back">‹ <span>GAMES ARENA</span></a><span class="brand">ROOTS <i>♪</i></span><button id="master-toggle" class="master-link" type="button">Game Master</button></header>
+<main class="shell">
+<section class="intro"><p class="eyebrow">ROOTS · REUNION 2026 · MUSIC CHALLENGE</p><div class="music-mark">♫</div><h1>இசையை <em>கண்டுபிடி!</em></h1><p class="subtitle">A few seconds. One unforgettable melody.</p><div class="rule"><span>🎧</span> Listen to the interlude. Identify the original Tamil film song.</div></section>
+<section id="player-view" class="game-card">
+<div class="round-head"><div><span class="eyebrow">ROUND <b id="round-number">01</b></span><h2>இந்த இசை எந்தப் படத்திலிருந்து?</h2></div><span class="status" id="round-status">READY</span></div>
+<div class="audio-stage"><div class="vinyl" aria-hidden="true"><span>♫</span></div><div class="audio-copy"><strong id="clip-title">Mystery Interlude</strong><span id="clip-duration">Audio clip · 5–15 seconds</span></div><audio id="clip-audio" controls preload="metadata"></audio><p id="audio-hint">Listen carefully. Headphones recommended.</p></div>
+<div class="options-title"><span>YOUR ANSWER</span><small>Choose one film</small></div>
+<div class="choices" id="choices">
+<button class="choice" data-choice="A"><b>A</b><span>Mouna Ragam</span><i>○</i></button>
+<button class="choice" data-choice="B"><b>B</b><span>Agni Natchathiram</span><i>○</i></button>
+<button class="choice" data-choice="C"><b>C</b><span>Punnagai Mannan</span><i>○</i></button>
+<button class="choice" data-choice="D"><b>D</b><span>Idhayathai Thirudathe</span><i>○</i></button>
+</div>
+<div class="submit-row"><p id="selection-note">Select your answer to continue.</p><button id="submit-answer" class="submit" disabled>Lock my answer <span>→</span></button></div>
+<div id="feedback" class="feedback" hidden aria-live="polite"></div>
+</section>
+<section id="master-view" class="game-card master-card" hidden>
+<div class="round-head"><div><span class="eyebrow">CONTROL ROOM</span><h2>Set up a music round</h2></div><span class="status">HOST</span></div>
+<label class="field">Round title<input id="round-title" value="Mystery Interlude" maxlength="80"></label>
+<label class="field">Upload instrumental clip <span class="muted">(MP3, M4A, WAV, OGG)</span><input id="audio-upload" type="file" accept="audio/*"></label>
+<div class="upload-state" id="upload-state">No audio selected yet.</div>
+<div class="field"><span class="field-label">Film options</span><div class="film-fields">
+<label>A<input id="film-a" value="Mouna Ragam"></label><label>B<input id="film-b" value="Agni Natchathiram"></label><label>C<input id="film-c" value="Punnagai Mannan"></label><label>D<input id="film-d" value="Idhayathai Thirudathe"></label>
+</div></div>
+<label class="field">Correct answer (hidden from players)<select id="correct-answer"><option value="">Choose later</option><option value="A">A · Mouna Ragam</option><option value="B">B · Agni Natchathiram</option><option value="C">C · Punnagai Mannan</option><option value="D">D · Idhayathai Thirudathe</option></select></label>
+<div class="master-actions"><button id="preview-round" class="secondary" type="button">Preview participant view</button><button id="publish-round" class="submit" type="button">Prepare round <span>→</span></button></div>
+<p class="master-note">Interface preview only: this setup currently stays in this browser. Connect shared round storage before using it across participant phones.</p>
+</section>
+<footer>ILAIYARAAJA · RAHMAN · AND THE MELODIES WE GREW UP WITH</footer>
+</main>
+</body></html>
