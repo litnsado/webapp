@@ -45,11 +45,15 @@
 
     <section id="team-panel" class="panel" hidden>
       <p class="eyebrow">CHOOSE YOUR TEAM</p><h2>Join the hunt</h2>
-      <p class="muted">Use your reunion name. Join an existing team or create a new one. Team changes are allowed until that team completes its first station.</p>
+      <p class="muted">Your name is prefilled from your ROOTS Card or Google account; you can edit it. Join an existing team or create a new one. Team changes are allowed until that team completes its first station.</p>
       <form id="team-form" class="stack">
         <label>Your display name<input name="display_name" maxlength="60" required placeholder="Your name"></label>
         <label>Available teams<select name="team_id" id="team-options"><option value="">Create a new team</option></select></label>
-        <label id="new-team-field">New team name<input name="new_team_name" maxlength="48" minlength="2" placeholder="e.g. The Backbenchers"></label>
+        <div id="new-team-field" class="team-name-field">
+          <label for="new-team-name">New team name</label>
+          <div class="team-name-row"><input id="new-team-name" name="new_team_name" maxlength="48" minlength="2" placeholder="Your suggested team name"><button class="quiet-button" type="button" data-suggest-team-name>Suggest another</button></div>
+          <small class="team-name-hint">Each suggestion includes a unique code. You can edit the name.</small>
+        </div>
         <button class="button" type="submit">Join selected team <span aria-hidden="true">→</span></button>
       </form>
     </section>
@@ -60,7 +64,11 @@
       <form id="switch-team-form" class="stack">
         <label>Your display name<input name="display_name" id="switch-display-name" maxlength="60" required></label>
         <label>Available teams<select name="team_id" id="switch-team-options"><option value="">Create a new team</option></select></label>
-        <label id="switch-new-team-field">New team name<input name="new_team_name" maxlength="48" minlength="2" placeholder="New team name"></label>
+        <div id="switch-new-team-field" class="team-name-field">
+          <label for="switch-new-team-name">New team name</label>
+          <div class="team-name-row"><input id="switch-new-team-name" name="new_team_name" maxlength="48" minlength="2" placeholder="Your suggested team name"><button class="quiet-button" type="button" data-suggest-team-name>Suggest another</button></div>
+          <small class="team-name-hint">Each suggestion includes a unique code. You can edit the name.</small>
+        </div>
         <button class="button" type="submit">Confirm team change <span aria-hidden="true">→</span></button>
         <button id="cancel-team-switch" class="quiet-button" type="button">Cancel</button>
       </form>

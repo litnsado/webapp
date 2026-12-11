@@ -8,6 +8,40 @@
   let busy = false, qrConsumed = false, cameraStream = null, scannerTimer = null;
   let currentStatus = null;
   let startPromise = null;
+  let participantName = '';
+  let availableTeamNames = new Set();
+
+  function emailName(email) {
+    const localPart=String(email||'').split('@')[0];
+    return localPart.split(/[._+-]+/).filter(Boolean).map((part)=>part.charAt(0).toUpperCase()+part.slice(1)).join(' ');
+  }
+  async function getRootsParticipantName() {
+    try {
+      const state=await ROOTS.getAuthState();
+      let profile=null;
+      try{profile=await ROOTS.getMyProfile(true);}catch(_){}
+      const cardName=ROOTS.displayName(profile);
+      if(cardName)return cardName;
+      const user=state?.user;
+      const identity=user?.identities?.find((item)=>item.provider==='google')?.identity_data||{};
+      const metadata=user?.user_metadata||{};
+      return emailName(user?.email||identity.email)||metadata.full_name||metadata.name||identity.full_name||identity.name||'';
+    }catch(_){return '';}
+  }
+  function makeTeamSuggestion() {
+    const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const bytes=new Uint8Array(6);
+    try{crypto.getRandomValues(bytes);}catch(_){for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);}
+    const suffix=Array.from(bytes,(byte)=>alphabet[byte%alphabet.length]).join('');
+    const firstName=(participantName.trim().split(/\s+/)[0]||'ROOTS').replace(/[^\p{L}\p{N}'-]/gu,'').slice(0,30)||'ROOTS';
+    const stem=`${firstName}'s Crew`;
+    const candidate=`${stem} Â· ${suffix}`;
+    if(availableTeamNames.has(candidate.toLocaleLowerCase()))return makeTeamSuggestion();
+    return candidate;
+  }
+  function setTeamSuggestion(input, force=false) {
+    if(input && (force||!input.value.trim()))input.value=makeTeamSuggestion();
+  }
 
   function message(text, kind = 'info') { const node=byId('notice'); node.textContent=text; node.className=`notice ${kind}`; node.hidden=false; }
   function clearMessage() { byId('notice').hidden=true; }
@@ -33,162 +67,4 @@
       const scanFrame=async()=>{
         if(!cameraStream)return;
         try{
-          if(video.readyState>=HTMLMediaElement.HAVE_CURRENT_DATA){
-            let raw='';
-            if(detector){const [code]=await detector.detect(video);raw=code?.rawValue||'';}
-            if(!raw && window.jsQR && ctx){
-              const scale=Math.min(1,720/Math.max(video.videoWidth,video.videoHeight));
-              canvas.width=Math.max(1,Math.round(video.videoWidth*scale));canvas.height=Math.max(1,Math.round(video.videoHeight*scale));
-              ctx.drawImage(video,0,0,canvas.width,canvas.height);const frame=ctx.getImageData(0,0,canvas.width,canvas.height);
-              raw=window.jsQR(frame.data,frame.width,frame.height,{inversionAttempts:'attemptBoth'})?.data||'';
-            }
-            if(raw){
-              const target=new URL(raw,location.href),gamePath=new URL('./',location.href).pathname;
-              if(target.origin!==location.origin || target.pathname!==gamePath || !(Number(target.searchParams.get('s'))>=1&&Number(target.searchParams.get('s'))<=7) || !/^[a-f0-9]{48}$/i.test(target.searchParams.get('t')||'')){
-                message('That QR code is not a ROOTS station sign.','error');
-              }else{stopCameraScanner();location.assign(target.href);return;}
-            }
-          }
-        }catch(error){if(error.name!=='NotFoundException')console.warn('QR scan failed:',error);}
-        scannerTimer=window.setTimeout(scanFrame,220);
-      };scanFrame();
-    }catch(error){stopCameraScanner();message(error.message||'Could not open the camera. Check browser permission.', 'error');}
-  }
-  async function rpc(name,args={}){if(!supabase)throw new Error('ROOTS could not connect to Supabase.');const {data,error}=await supabase.rpc(name,args);if(error)throw error;return data;}
-  function buildSudoku(){
-    const grid=byId('sudoku');grid.replaceChildren();
-    for(let i=0;i<16;i++){const input=document.createElement('input');input.className=`sudoku-cell${givens[i]?' given':''}`;input.type='text';input.inputMode='numeric';input.pattern='[1-4]';input.maxLength=1;input.name=`cell-${i}`;input.setAttribute('aria-label',`Row ${Math.floor(i/4)+1}, column ${i%4+1}`);if(givens[i]){input.value=givens[i];input.readOnly=true;}else input.addEventListener('input',()=>{input.value=input.value.replace(/[^1-4]/g,'').slice(-1);});grid.append(input);}
-  }
-  function renderPassport(entries=[]){
-    const root=byId('route-passport');root.replaceChildren();const letters=new Map(entries.map(item=>[Number(item.stage),item.letter]));
-    for(let stage=1;stage<=7;stage++){const slot=document.createElement('span');slot.className=`passport-slot${letters.has(stage)?' filled':''}`;slot.textContent=letters.get(stage)||'Â·';slot.setAttribute('aria-label',letters.has(stage)?`Letter ${letters.get(stage)} collected`:'Letter not collected');root.append(slot);}
-  }
-  async function loadTeamOptions(selectId,selected=''){
-    const options=await rpc('game_team_options');const select=byId(selectId);select.replaceChildren();
-    const create=document.createElement('option');create.value='';create.textContent='Create a new team';select.append(create);
-    (Array.isArray(options)?options:[]).forEach(team=>{const option=document.createElement('option');option.value=team.id;option.textContent=`${team.name} Â· ${team.member_count}/${team.max_team_size}`;option.selected=team.id===selected;select.append(option);});
-    const wrapper=byId(selectId==='team-options'?'new-team-field':'switch-new-team-field');
-    wrapper.hidden=Boolean(select.value);
-    select.onchange=()=>{wrapper.hidden=Boolean(select.value);};
-  }
-  async function renderTeamForm(switching=false){
-    const panel=switching?'team-switch-panel':'team-panel';showOnly(panel);
-    const user=await supabase.auth.getUser();const existing=user.data?.user?.user_metadata?.display_name||'';
-    const input=byId(switching?'switch-team-form':'team-form').querySelector('[name="display_name"]');
-    input.value=currentStatus?.display_name||existing||'';
-    await loadTeamOptions(switching?'switch-team-options':'team-options');
-  }
-
-  function renderTeamExtras(status){
-    const notices=byId('team-notices');notices.replaceChildren();
-    (status.notices||[]).forEach(item=>{const n=document.createElement('div');n.className='notice';n.textContent=item.message;notices.append(n);});
-    const bonuses=byId('bonus-challenges');bonuses.replaceChildren();
-    (status.bonus_challenges||[]).forEach(item=>{
-      const card=document.createElement('article');card.className='panel bonus-card';
-      const title=document.createElement('h3');title.textContent=item.title||item.label;
-      const prompt=document.createElement('p');prompt.textContent=item.prompt||'';
-      card.append(title,prompt);
-      if(item.submitted){const done=document.createElement('p');done.className='muted';done.textContent='Your team has submitted this challenge.';card.append(done);}
-      else{
-        const form=document.createElement('form');form.className='stack';
-        const input=document.createElement('textarea');input.name='response';input.maxLength=500;input.required=true;input.rows=2;input.placeholder='Your team response';
-        const button=document.createElement('button');button.type='submit';button.className='quiet-button';button.textContent='Submit bonus challenge';
-        form.append(input,button);
-        form.addEventListener('submit',async event=>{event.preventDefault();button.disabled=true;try{await rpc('game_submit_bonus',{p_slot:item.slot,p_response:input.value.trim()});await refreshStatus();message('Bonus challenge submitted.','success');}catch(error){button.disabled=false;message(error.message||'Could not submit bonus challenge.','error');}});
-        card.append(form);
-      }
-      bonuses.append(card);
-    });
-  }
-
-  async function refreshStatus(){
-    const status=await rpc('game_status');currentStatus=status;
-    if(!status?.registered){showOnly('team-panel');await loadTeamOptions('team-options');return status;}
-    if(!status.approved){
-      showOnly('approval-pending');byId('pending-team-name').textContent=status.team_name;
-      byId('change-team-pending').hidden=!status.can_switch_team;
-      return status;
-    }
-    showOnly('welcome');byId('team-name').textContent=status.team_name;
-    byId('team-member-label').textContent=`${status.member_count||1} participants Â· shared team progress`;
-    byId('change-team').hidden=!status.can_switch_team;
-    byId('current-clue').textContent=status.latest_clue||'';
-    byId('current-clue-label').textContent=status.progress_count===0?'YOUR FIRST CLUE':'YOUR CLUE';
-    byId('start-wait-note').hidden=!status.waiting_to_start;
-    byId('start-wait-note').textContent=status.waiting_to_start?`Your team starts at ${new Date(status.start_at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}. Wait for your start time.`:'';
-    byId('route-instructions').hidden=status.waiting_to_start||status.route_complete;
-    const qrStage=Number(qs.get('s')),hasQr=!qrConsumed&&qrStage>=1&&qrStage<=7&&Boolean(qs.get('t'));
-    byId('camera-scan-button').hidden=hasQr||status.waiting_to_start||status.route_complete;
-    byId('route-complete-note').hidden=!status.route_complete;
-    renderPassport(status.letters||[]);
-    renderTeamExtras(status);
-    byId('final-panel').hidden=!status.final_unlocked;
-    if(status.final_unlocked){const intro=await rpc('game_final_intro');byId('final-intro').textContent=intro.intro_ta||'';}
-    if(status.finished_at){byId('finished').hidden=false;byId('finish-form').hidden=true;}
-    return status;
-  }
-  async function submitScan(){
-    if(busy)return;const stage=Number(qs.get('s')),token=qs.get('t');
-    if(!(stage>=1&&stage<=7)||!token)throw new Error('Scan the QR sign at your next station first.');
-    busy=true;qrConsumed=true;history.replaceState(null,'',location.pathname);
-    try{const data=await rpc('game_scan_qr',{p_stage:stage,p_token:token});if(data?.error)throw new Error(data.error);await refreshStatus();message(data.route_complete?'All seven stations complete. Sudoku is open.':`Letter ${data.letter} collected. Follow your new clue.`,'success');}
-    catch(error){await refreshStatus();throw error;}finally{busy=false;}
-  }
-  async function processScannedQr(status){
-    if(!status?.approved||status.waiting_to_start||status.route_complete||qrConsumed||!(Number(qs.get('s'))>=1&&Number(qs.get('s'))<=7)||!qs.get('t'))return false;
-    message('Station QR scanned. Unlocking your clueâ€¦');await submitScan();return true;
-  }
-  async function joinSelectedTeam(formElement){
-    const form=new FormData(formElement),teamId=String(form.get('team_id')||'')||null;
-    const result=await rpc('game_join_team',{p_display_name:String(form.get('display_name')||'').trim(),p_team_id:teamId,p_new_team_name:teamId?null:String(form.get('new_team_name')||'').trim()});
-    const status=await refreshStatus();
-    if(!await processScannedQr(status)) message(result.message||'You are now part of the team.','success');
-  }
-  async function start(){
-    if(startPromise)return startPromise;
-    showOnly('loading-panel');clearMessage();
-    startPromise=(async()=>{
-    buildSudoku();
-    try{
-      const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;
-      if(!session){showOnly('phone-login');return;}
-      if(session.user?.is_anonymous){const allowed=await rpc('game_has_event_access');if(!allowed){showOnly('phone-login');return;}}
-      await processScannedQr(await refreshStatus());
-    }catch(error){const detail=error.message||'';const missing=/game_status|schema cache|could not find the function|does not exist/i.test(detail);showOnly('load-error-panel');byId('load-error-message').textContent=missing?'The Last Attendance database setup is incomplete. Ask the ROOTS administrator to apply the participant migration.':`${detail||'Something went wrong.'} Check your connection, then try again.`;}
-    })().finally(()=>{startPromise=null;});
-    return startPromise;
-  }
-  byId('access-form').addEventListener('submit',async event=>{
-    event.preventDefault();clearMessage();
-    const code=String(new FormData(event.currentTarget).get('access_code')||'').trim();
-    if(!code){message('Enter the reunion access code.','error');return;}
-    const button=event.currentTarget.querySelector('[type="submit"]');button.disabled=true;
-    try{
-      let {data:{session},error}=await supabase.auth.getSession();if(error)throw error;
-      if(!session){const signed=await supabase.auth.signInAnonymously();if(signed.error)throw signed.error;session=signed.data.session;}
-      const {error:verifyError}=await supabase.rpc('game_verify_event_code',{p_code:code});if(verifyError)throw verifyError;
-      message('Access approved. Choose your team.','success');
-      const status=await refreshStatus();if(!status?.registered){showOnly('team-panel');await loadTeamOptions('team-options');}
-    }catch(error){await supabase.auth.signOut().catch(()=>{});message(error.message||'Could not verify the reunion access code.','error');}
-    finally{button.disabled=false;}
-  });
-  byId('team-form').addEventListener('submit',async event=>{event.preventDefault();clearMessage();try{await joinSelectedTeam(event.currentTarget);}catch(error){message(error.message||'Could not join the team.','error');}});
-  byId('switch-team-form').addEventListener('submit',async event=>{event.preventDefault();clearMessage();try{await joinSelectedTeam(event.currentTarget);}catch(error){message(error.message||'Could not change team.','error');}});
-  byId('change-team').addEventListener('click',()=>renderTeamForm(true).catch(e=>message(e.message,true)));
-  byId('change-team-pending').addEventListener('click',()=>renderTeamForm(true).catch(e=>message(e.message,true)));
-  byId('cancel-team-switch').addEventListener('click',()=>refreshStatus().catch(e=>message(e.message,true)));
-  byId('camera-scan-button').addEventListener('click',()=>{clearMessage();startCameraScanner();});
-  byId('stop-camera-scan').addEventListener('click',stopCameraScanner);
-  byId('finish-form').addEventListener('submit',async event=>{
-    event.preventDefault();clearMessage();const cells=[...document.querySelectorAll('.sudoku-cell')].map(cell=>Number(cell.value));
-    if(cells.some(n=>!Number.isInteger(n)||n<1||n>4)){message('Fill all 16 Sudoku cells with a number from 1 to 4.','error');return;}
-    const code=String(new FormData(event.currentTarget).get('final-code')).trim();
-    try{const result=await rpc('game_finish',{p_grid:cells,p_final_code:code});if(result?.error)throw new Error(result.error);byId('finished').hidden=false;event.currentTarget.hidden=true;message('Perfect finish. Congratulations!','success');}
-    catch(error){message(error.message||'Answer not accepted.','error');}
-  });
-  byId('refresh-status').addEventListener('click',async()=>{clearMessage();try{const status=await refreshStatus();if(!await processScannedQr(status))message('Your team progress is refreshed.','success');}catch(error){message(error.message||'Could not refresh.','error');}});
-  byId('check-approval').addEventListener('click',async()=>{clearMessage();try{const status=await refreshStatus();if(!status?.approved)message('Still waiting for admin approval.');else if(!await processScannedQr(status))message('Your team is approved. Follow the starting instructions.','success');}catch(error){message(error.message||'Could not check approval.','error');}});
-  byId('retry-load').addEventListener('click',()=>start());
-  window.addEventListener('pagehide',stopCameraScanner);
-  start();
-})();
+          if(video.readyState>=HTMLMediaElement.HAVE_CURRENT_DATwó~m¢G§²ÚîÆ­y×7FVæW"‚w7V&Ö—BrÆ7–æ2WfVçCÓç°Ð¢WfVçBç&WfVçDFVfVÇB‚“¶6ÆV$ÖW76vR‚“°Ð¢6öç7B6öFSÕ7G&–ær†æWrf÷&ÔFF†WfVçBæ7W'&VçEF&vWB’ævWB‚v66W75ö6öFRr—ÇÂrr’çG&–Ò‚“°Ð¢–b‚6öFR—¶ÖW76vR‚tVçFW"F†R&WVæ–öâ66W726öFRârÂvW'&÷"r“·&WGW&ã·ÐÐ¢6öç7B'WGFöãÖWfVçBæ7W'&VçEF&vWBçVW'•6VÆV7F÷"‚u·G—SÒ'7V&Ö—B%Òr“¶'WGFöâæF—6&ÆVC×G'VS°Ð¢G'—°Ð¢ÆWB¶FF§·6W76–öçÒÆW'&÷'ÓÖv—B7W&6RæWF‚ævWE6W76–öâ‚“¶–b†W'&÷"—F‡&÷rW'&÷#°Ð¢–b‚6W76–öâ—¶6öç7B6–væVCÖv—B7W&6RæWF‚ç6–vä–äæöç–Ö÷W6Ç’‚“¶–b‡6–væVBæW'&÷"—F‡&÷r6–væVBæW'&÷#·6W76–öã×6–væVBæFFç6W76–öã·ÐÐ¢6öç7B¶W'&÷#§fW&–g”W'&÷'ÓÖv—B7W&6Rç'2‚vvÖU÷fW&–g•öWfVçEö6öFRrÇ·ö6öFS¦6öFWÒ“¶–b‡fW&–g”W'&÷"—F‡&÷rfW&–g”W'&÷#°Ð¢ÖW76vR‚t66W72&÷fVBâ6†ö÷6R–÷W"FVÒârÂw7V66W72r“°Ð¢6öç7B7FGW3Öv—B&Vg&W6…7FGW2‚“¶–b‚7FGW3òç&Vv—7FW&VB—·6†÷töæÇ’‚wFVÒ×æVÂr“¶v—BÆöEFVÔ÷F–öç2‚wFVÒÖ÷F–öç2r“·ÐÐ¢Ö6F6‚†W'&÷"—¶v—B7W&6RæWF‚ç6–vä÷WB‚’æ6F6‚‚‚“Óç·Ò“¶ÖW76vR†W'&÷"æÖW76vWÇÂt6÷VÆBæ÷BfW&–g’F†R&WVæ–öâ66W726öFRârÂvW'&÷"r“·ÐÐ¢f–æÆÇ—¶'WGFöâæF—6&ÆVCÖfÇ6S·ÐÐ¢Ò“°Ð¢'”–B‚wFVÒÖf÷&Òr’æFDWfVçDÆ—7FVæW"‚w7V&Ö—BrÆ7–æ2WfVçCÓç¶WfVçBç&WfVçDFVfVÇB‚“¶6ÆV$ÖW76vR‚“·G'—¶v—B¦ö–å6VÆV7FVEFVÒ†WfVçBæ7W'&VçEF&vWB“·Ö6F6‚†W'&÷"—¶ÖW76vR†W'&÷"æÖW76vWÇÂt6÷VÆBæ÷B¦ö–âF†RFVÒârÂvW'&÷"r“·×Ò“°Ð¢'”–B‚w7v—F6‚×FVÒÖf÷&Òr’æFDWfVçDÆ—7FVæW"‚w7V&Ö—BrÆ7–æ2WfVçCÓç¶WfVçBç&WfVçDFVfVÇB‚“¶6ÆV$ÖW76vR‚“·G'—¶v—B¦ö–å6VÆV7FVEFVÒ†WfVçBæ7W'&VçEF&vWB“·Ö6F6‚†W'&÷"—¶ÖW76vR†W'&÷"æÖW76vWÇÂt6÷VÆBæ÷B6†ævRFVÒârÂvW'&÷"r“·×Ò“°Ð¢'”–B‚v6†ævR×FVÒr’æFDWfVçDÆ—7FVæW"‚v6Æ–6²rÂ‚“Óç&VæFW%FVÔf÷&Ò‡G'VR’æ6F6‚†SÓæÖW76vR†RæÖW76vRÇG'VR’’“°Ð¢'”–B‚v6†ævR×FVÒ×VæF–ærr’æFDWfVçDÆ—7FVæW"‚v6Æ–6²rÂ‚“Óç&VæFW%FVÔf÷&Ò‡G'VR’æ6F6‚†SÓæÖW76vR†RæÖW76vRÇG'VR’’“°Ð¢'”–B‚v6æ6VÂ×FVÒ×7v—F6‚r’æFDWfVçDÆ—7FVæW"‚v6Æ–6²rÂ‚“Óç&Vg&W6…7FGW2‚’æ6F6‚†SÓæÖW76vR†RæÖW76vRÇG'VR’’“°Ð¢'”–B‚v6ÖW&×66âÖ'WGFöâr’æFDWfVçDÆ—7FVæW"‚v6Æ–6²rÂ‚“Óç¶6ÆV$ÖW76vR‚“·7F'D6ÖW&66ææW"‚“·Ò“°Ð¢'”–B‚w7F÷Ö6ÖW&×66âr’æFDWfVçDÆ—7FVæW"‚v6Æ–6²rÇ7F÷6ÖW&66ææW"“°Ð¢'”–B‚vf–æ—6‚Öf÷&Òr’æFDWfVçDÆ—7FVæW"‚w7V&Ö—BrÆ7–æ2WfVçCÓç°Ð¢WfVçBç&WfVçDFVfVÇB‚“¶6ÆV$ÖW76vR‚“¶6öç7B6VÆÇ3Õ²ââæFö7VÖVçBçVW'•6VÆV7F÷$ÆÂ‚rç7VFö·RÖ6VÆÂr•ÒæÖ†6VÆÃÓäçVÖ&W"†6VÆÂçfÇVR’“°Ð¢–b†6VÆÇ2ç6öÖR†ãÓâçVÖ&W"æ—4–çFVvW"†â—ÇÆãÃÇÆããB’—¶ÖW76vR‚tf–ÆÂÆÂb7VFö·R6VÆÇ2v—F‚çVÖ&W"g&öÒFòBârÂvW'&÷"r“·&WGW&ã·ÐÐ¢6öç7B6öFSÕ7G&–ær†æWrf÷&ÔFF†WfVçBæ7W'&VçEF&vWB’ævWB‚vf–æÂÖ6öFRr’’çG&–Ò‚“°Ð¢G'—¶6öç7B&W7VÇCÖv—B'2‚vvÖUöf–æ—6‚rÇ·öw&–C¦6VÆÇ2Çöf–æÅö6öFS¦6öFWÒ“¶–b‡&W7VÇCòæW'&÷"—F‡&÷ræWrW'&÷"‡&W7VÇBæW'&÷"“¶'”–B‚vf–æ—6†VBr’æ†–FFVãÖfÇ6S¶WfVçBæ7W'&VçEF&vWBæ†–FFVã×G'VS¶ÖW76vR‚uW&fV7Bf–æ—6‚â6öæw&GVÆF–öç2rÂw7V66W72r“·ÐÐ¢6F6‚†W'&÷"—¶ÖW76vR†W'&÷"æÖW76vWÇÂtç7vW"æ÷B66WFVBârÂvW'&÷"r“·ÐÐ¢Ò“°Ð¢'”–B‚w&Vg&W6‚×7FGW2r’æFDWfVçDÆ—7FVæW"‚v6Æ–6²rÆ7–æ2‚“Óç¶6ÆV$ÖW76vR‚“·G'—¶6öç7B7FGW3Öv—B&Vg&W6…7FGW2‚“¶–b‚v—B&ö6W7566ææVE"‡7FGW2’–ÖW76vR‚u–÷W"FVÒ&öw&W72—2&Vg&W6†VBârÂw7V66W72r“·Ö6F6‚†W'&÷"—¶ÖW76vR†W'&÷"æÖW76vWÇÂt6÷VÆBæ÷B&Vg&W6‚ârÂvW'&÷"r“·×Ò“°Ð¢'”–B‚v6†V6²Ö&÷fÂr’æFDWfVçDÆ—7FVæW"‚v6Æ–6²rÆ7–æ2‚“Óç¶6ÆV$ÖW76vR‚“·G'—¶6öç7B7FGW3Öv—B&Vg&W6…7FGW2‚“¶–b‚7FGW3òæ&÷fVB–ÖW76vR‚u7F–ÆÂv—F–ærf÷"FÖ–â&÷fÂâr“¶VÇ6R–b‚v—B&ö6W7566ææVE"‡7FGW2’–ÖW76vR‚u–÷W"FVÒ—2&÷fVBâföÆÆ÷rF†R7F'F–ær–ç7G'V7F–öç2ârÂw7V66W72r“·Ö6F6‚†W'&÷"—¶ÖW76vR†W'&÷"æÖW76vWÇÂt6÷VÆBæ÷B6†V6²&÷fÂârÂvW'&÷"r“·×Ò“°Ð¢'”–B‚w&WG'’ÖÆöBr’æFDWfVçDÆ—7FVæW"‚v6Æ–6²rÂ‚“Óç7F'B‚’“°Ð¢Fö7VÖVçBçVW'•6VÆV7F÷$ÆÂ‚u¶FF×7VvvW7B×FVÒÖæÖUÒr’æf÷$V6‚‚†'WGFöâ“Óæ'WGFöâæFDWfVçDÆ—7FVæW"‚v6Æ–6²rÂ‚“Óç°Ð¢6öç7B–çWCÖ'WGFöâæ6Æ÷6W7B‚rçFVÒÖæÖRÖf–VÆBr“òçVW'•6VÆV7F÷"‚u¶æÖSÒ&æWu÷FVÕöæÖR%Òr“°Ð¢6WEFVÕ7VvvW7F–öâ†–çWBÇG'VR“°Ð¢–çWCòæfö7W2‚“°Ð¢Ò’“°Ð¢v–æF÷ræFDWfVçDÆ—7FVæW"‚wvV†–FRrÇ7F÷6ÖW&66ææW"“°Ð¢7F'B‚“°Ð§Ò’‚“°Ð

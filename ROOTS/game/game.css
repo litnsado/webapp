@@ -22,3 +22,7 @@ body.page--game{min-height:100svh;padding:0;background:radial-gradient(ellipse a
 .page--game .hero-copy{margin:12px 0 0}
 :root{--cream:var(--midnight);background:var(--midnight);color:var(--white)}
 html{background-color:var(--midnight)}
+.page--game .team-name-row{display:flex;align-items:center;gap:8px}
+.page--game .team-name-row input{min-width:0;flex:1}
+.page--game .team-name-row .quiet-button{flex:none;white-space:nowrap;min-height:46px;padding:10px 12px}
+.page--game .team-name-hint{display:block;margin-top:6px;color:var(--text-faint);font-size:12px;line-height:1.4}
