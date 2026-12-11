@@ -16,3 +16,6 @@
 .portal-page .session-status{display:inline-flex;align-items:center;width:max-content;padding:6px 10px;border:1px solid var(--glass-border);border-radius:var(--r-full);color:var(--text-dim);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
 .portal-page .session-status.is-live{border-color:rgba(61,220,151,.4);background:rgba(61,220,151,.1);color:#a8f5d2}
 .portal-page #hot-seat-host-help{line-height:1.6;margin:4px 0 12px}
+
+.portal-view-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+@media(max-width:650px){.portal-view-actions{justify-content:flex-start}}
