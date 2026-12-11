@@ -35,10 +35,9 @@
       const metadataName = user?.user_metadata?.full_name
         || user?.user_metadata?.name
         || user?.user_metadata?.preferred_username;
-      const fallbackName = !state?.isAnonymous && user?.email
-        ? user.email.split('@')[0]
-        : '';
-      const name = profileName || metadataName || fallbackName || 'Guest';
+      const googleEmail = user?.identities?.find((identity) => identity.provider === 'google')?.identity_data?.email;
+      const accountEmail = user?.email || googleEmail;
+      const name = accountEmail || profileName || metadataName || 'Guest';
       nameEl.textContent = name;
       bar.querySelector('.roots-userbar__link').setAttribute('aria-label', `Open account. Signed in as ${name}`);
     }
