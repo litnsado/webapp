@@ -53,7 +53,7 @@
     -apple-system, BlinkMacSystemFont, 'SF Pro Text',
     'Noto Sans Tamil', 'Anek Tamil', system-ui, sans-serif;
 
-  --shell-max: 720px;
+  --shell-max: 960px;
   --gutter:    clamp(20px, 5vw, 28px);
   --dock-h:    74px;
 }
@@ -456,12 +456,16 @@ a { color: inherit; text-decoration: none; }
 }
 
 .feature {
+  display: block;
   padding: var(--s-6) var(--s-5);
   border-radius: var(--r-lg);
+  color: inherit;
   transition: transform 0.4s var(--spring), border-color 0.3s var(--ease-out);
 }
 
 .feature:active { transform: scale(0.985); }
+.feature:hover { transform: translateY(-3px); border-color: var(--glass-border-hi); }
+.feature:focus-visible { border-color: var(--blue); }
 
 .feature__glyph {
   display: inline-flex;
@@ -534,7 +538,7 @@ a { color: inherit; text-decoration: none; }
   align-items: center;
   gap: 2px;
   padding: 7px;
-  width: min(calc(100vw - 24px), 460px);
+  width: min(calc(100vw - 24px), 520px);
   justify-content: space-between;
   border-radius: var(--r-full);
   background: rgba(17, 24, 39, 0.62);
@@ -542,6 +546,19 @@ a { color: inherit; text-decoration: none; }
   backdrop-filter: blur(28px) saturate(180%);
   -webkit-backdrop-filter: blur(28px) saturate(180%);
   box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+@media (min-width: 900px) {
+  .dock { width: min(calc(100vw - 48px), 620px); }
+  .page--landing .hero { min-height: 76svh; }
+  .page--landing .welcome__card { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(240px,.9fr); align-items:center; gap:28px 52px; padding:40px 46px; }
+  .page--landing .welcome__handle { display:none; }
+  .page--landing .welcome__eyebrow,
+  .page--landing .welcome__heading,
+  .page--landing .welcome__sub { text-align:left; margin-left:0; }
+  .page--landing .welcome__sub { max-width:48ch; margin-bottom:0; }
+  .page--landing .welcome__actions { grid-column:2; grid-row:1 / span 4; grid-template-columns:1fr; }
+  .page--landing .features { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }
 
 .dock__item {

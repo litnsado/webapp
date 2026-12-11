@@ -19,6 +19,7 @@
   "shortcuts": [
     { "name": "Directory", "short_name": "Directory", "url": "./directory.html" },
     { "name": "Join ROOTS", "short_name": "Join", "url": "./onboard.html" },
-    { "name": "Games Arena", "short_name": "Games", "url": "./games/" }
+    { "name": "Games Arena", "short_name": "Games", "url": "./games/" },
+    { "name": "Profile & Account", "short_name": "Account", "url": "./account.html" }
   ]
 }

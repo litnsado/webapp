@@ -11,6 +11,8 @@
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRqbGZlcmN2eG5nbnNweWJianp2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk4NzE1NDksImV4cCI6MjEwNTQ0NzU0OX0.oG6Uvjuq8NNoqKLK_XTdwg-1abuak_us-Jf_bkqAdIA';
 
   const BUCKET = 'alumni-photos';
+  const APP_BASE_URL = new URL('../', document.currentScript.src);
+  const GOOGLE_REDIRECT_URL = new URL('account.html?google=1', APP_BASE_URL).href;
 
   if (!window.supabase || !window.supabase.createClient) {
     console.error('[ROOTS] Supabase SDK failed to load. Check the CDN script tag.');
@@ -61,18 +63,127 @@
     if (authPromise) return authPromise;
 
     authPromise = (async () => {
+      // The auth client deliberately disables automatic URL handling. Process
+      // Supabase's one-time PKCE code here, before falling back to guest auth.
+      const url = new URL(location.href);
+      const code = url.searchParams.get('code');
+      if (code) {
+        try {
+          const { data, error } = await client.auth.exchangeCodeForSession(code);
+          if (error) throw error;
+          url.searchParams.delete('code');
+          history.replaceState(history.state, '', url);
+          return data.session;
+        } catch (error) {
+          url.searchParams.delete('code');
+          history.replaceState(history.state, '', url);
+          throw error;
+        }
+      }
+
+      const tokenHash = url.searchParams.get('token_hash');
+      const tokenType = url.searchParams.get('type');
+      const allowedTypes = ['email', 'signup', 'invite', 'magiclink', 'recovery', 'email_change'];
+      if (tokenHash && allowedTypes.includes(tokenType)) {
+        try {
+          const { data, error } = await client.auth.verifyOtp({ token_hash: tokenHash, type: tokenType });
+          if (error) throw error;
+          url.searchParams.delete('token_hash');
+          url.searchParams.delete('type');
+          history.replaceState(history.state, '', url);
+          return data.session;
+        } catch (error) {
+          url.searchParams.delete('token_hash');
+          url.searchParams.delete('type');
+          history.replaceState(history.state, '', url);
+          throw error;
+        }
+      }
+
       const { data: { session } } = await client.auth.getSession();
       if (session) return session;
 
       const { data, error } = await client.auth.signInAnonymously();
-      if (error) {
-        authPromise = null;
-        throw error;
-      }
+      if (error) throw error;
       return data.session;
     })();
 
-    return authPromise;
+    // Cache only concurrent requests. Keeping a completed session promise
+    // caused callers to see a stale guest after sign-in or sign-out.
+    const pending = authPromise;
+    return pending.finally(() => {
+      if (authPromise === pending) authPromise = null;
+    });
+  }
+
+  async function getAuthState() {
+    const session = await ensureAuth();
+    const user = session?.user ?? null;
+    return { session, user, isAnonymous: user?.is_anonymous === true };
+  }
+
+  async function linkEmailToCurrentAccount(email) {
+    const { user } = await getAuthState();
+    if (!user?.is_anonymous) throw new Error('Sign out and return as a guest before linking a new email.');
+    const redirectTo = new URL('account.html?email-confirmed=1', APP_BASE_URL).href;
+    const { data, error } = await client.auth.updateUser(
+      { email: String(email || '').trim() },
+      { emailRedirectTo: redirectTo }
+    );
+    if (error) throw error;
+    return data;
+  }
+
+  async function signInWithEmail(email, password) {
+    const { data, error } = await client.auth.signInWithPassword({
+      email: String(email || '').trim(), password
+    });
+    if (error) throw error;
+    authPromise = null;
+    return data;
+  }
+
+  async function linkGoogleIdentity() {
+    const { user } = await getAuthState();
+    if (!user) throw new Error('Open a ROOTS guest or member account first.');
+    const { data, error } = await client.auth.linkIdentity({
+      provider: 'google',
+      options: { redirectTo: GOOGLE_REDIRECT_URL }
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  async function signInWithGoogle() {
+    const { data, error } = await client.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: GOOGLE_REDIRECT_URL }
+    });
+    if (error) throw error;
+    authPromise = null;
+    return data;
+  }
+
+  async function setAccountPassword(password) {
+    const { data, error } = await client.auth.updateUser({ password });
+    if (error) throw error;
+    authPromise = null;
+    return data;
+  }
+
+  async function sendPasswordReset(email) {
+    const redirectTo = new URL('account.html?password-reset=1', APP_BASE_URL).href;
+    const { error } = await client.auth.resetPasswordForEmail(String(email || '').trim(), { redirectTo });
+    if (error) throw error;
+  }
+
+  async function signOutMember() {
+    const { user } = await getAuthState();
+    if (!user || user.is_anonymous) return getAuthState();
+    const { error } = await client.auth.signOut();
+    if (error) throw error;
+    authPromise = null;
+    return getAuthState();
   }
 
   async function currentUserId() {
@@ -259,6 +370,14 @@
 
     ensureAuth,
     currentUserId,
+    getAuthState,
+    linkEmailToCurrentAccount,
+    signInWithEmail,
+    linkGoogleIdentity,
+    signInWithGoogle,
+    setAccountPassword,
+    sendPasswordReset,
+    signOutMember,
 
     getConfig,
     verifyInvite,

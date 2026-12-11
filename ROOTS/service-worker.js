@@ -10,6 +10,7 @@ const SHELL_ASSETS = [
   'directory.html',
   'onboard.html',
   'profile.html',
+  'account.html',
   'game/',
   'game/index.html',
   'game/game.css',
@@ -25,7 +26,9 @@ const SHELL_ASSETS = [
   'games/democracy-chess/chess.css',
   'games/democracy-chess/chess.js',
   'css/style.css',
+  'css/account.css',
   'js/app.js',
+  'js/account.js',
   'js/supabase.js',
   'assets/logo/logo.svg',
   'manifest.json'

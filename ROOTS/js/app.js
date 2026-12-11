@@ -121,7 +121,7 @@
     { test: /^\/(index\.html)?$/,  href: './index.html' },
     { test: /^\/directory\.html/,  href: './directory.html' },
     { test: /^\/memories\.html/,   href: './memories.html' },
-    { test: /^\/profile\.html/,    href: './profile.html' }
+    { test: /^\/account\.html/,    href: './account.html' }
   ];
 
   function setDockActive() {
@@ -135,22 +135,6 @@
       if (isActive) item.setAttribute('aria-current', 'page');
       else item.removeAttribute('aria-current');
     });
-  }
-
-  async function resolveProfileDockLink() {
-    const link = $('.dock__item[href="./profile.html"]');
-    if (!link || !ROOTS.getMyProfile) return;
-
-    try {
-      const me = await ROOTS.getMyProfile();
-      if (me?.id) {
-        link.href = new URL(`profile.html?id=${encodeURIComponent(me.id)}`, ROOT_BASE).href;
-      } else {
-        link.href = new URL('onboard.html', ROOT_BASE).href;
-      }
-    } catch {
-      // Leave default href.
-    }
   }
 
   function applyDockVisibility() {
@@ -267,7 +251,6 @@
     initSheets();
     setDockActive();
     applyDockVisibility();
-    resolveProfileDockLink();
   }
 
   if (document.readyState === 'loading') {
