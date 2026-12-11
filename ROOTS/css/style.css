@@ -56,6 +56,7 @@
   --shell-max: 960px;
   --gutter:    clamp(20px, 5vw, 28px);
   --dock-h:    74px;
+  --roots-userbar-height: 42px;
 }
 
 /* ----------------------------------------------------------------
@@ -1023,9 +1024,43 @@ body.no-dock { padding-bottom: var(--s-8); }
 /* ----------------------------------------------------------------
    16. SHARED PAGE CHROME
    ---------------------------------------------------------------- */
-.page__head {
+.roots-userbar {
   position: sticky;
   top: 0;
+  z-index: 70;
+  display: flex;
+  height: calc(var(--roots-userbar-height) + env(safe-area-inset-top));
+  align-items: center;
+  justify-content: flex-end;
+  padding: env(safe-area-inset-top) max(var(--gutter), calc((100vw - var(--shell-max)) / 2)) 0;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  background: rgba(8,12,25,.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.roots-userbar__link {
+  display: inline-flex;
+  max-width: min(70vw, 420px);
+  min-height: 32px;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-full);
+  color: var(--white);
+  background: rgba(255,255,255,.045);
+  text-decoration: none;
+}
+
+.roots-userbar__link svg { width: 15px; height: 15px; flex: none; stroke: var(--emerald); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.roots-userbar__prefix { color: var(--text-faint); font-size: 9px; font-weight: 700; letter-spacing: .1em; white-space: nowrap; }
+.roots-userbar__name { overflow: hidden; color: var(--white); font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.roots-userbar__link:hover,.roots-userbar__link:focus-visible { border-color: var(--glass-border-hi); background: rgba(255,255,255,.09); }
+
+.page__head {
+  position: sticky;
+  top: calc(var(--roots-userbar-height) + env(safe-area-inset-top));
   z-index: 40;
   padding: calc(env(safe-area-inset-top) + var(--s-6)) var(--gutter) var(--s-4);
   background: linear-gradient(180deg,
@@ -1219,7 +1254,7 @@ body.no-dock { padding-bottom: var(--s-8); }
 
 .onboard__head {
   position: sticky;
-  top: 0;
+  top: calc(var(--roots-userbar-height) + env(safe-area-inset-top));
   z-index: 40;
   display: grid;
   grid-template-columns: 44px 1fr auto;
@@ -1767,7 +1802,7 @@ body.no-dock { padding-bottom: var(--s-8); }
 
 .profile__head {
   position: fixed;
-  top: 0;
+  top: calc(var(--roots-userbar-height) + env(safe-area-inset-top));
   left: 0;
   right: 0;
   z-index: 40;
@@ -2037,7 +2072,7 @@ body.no-dock { padding-bottom: var(--s-8); }
 
 .admin__head {
   position: sticky;
-  top: 0;
+  top: calc(var(--roots-userbar-height) + env(safe-area-inset-top));
   z-index: 40;
   display: flex;
   align-items: center;

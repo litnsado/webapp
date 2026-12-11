@@ -13,9 +13,48 @@
   const ROOT_BASE = new URL('../', document.currentScript.src);
   const pagePath = location.pathname.slice(ROOT_BASE.pathname.length - 1) || '/';
 
+  function initUserBar() {
+    const bar = document.createElement('div');
+    bar.className = 'roots-userbar';
+    bar.innerHTML = `
+      <a class="roots-userbar__link" href="${new URL('account.html', ROOT_BASE).href}" aria-label="Open account">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 19c.7-3.5 3.1-5.3 7-5.3s6.3 1.8 7 5.3"/></svg>
+        <span class="roots-userbar__prefix">SIGNED IN AS</span>
+        <strong class="roots-userbar__name" id="roots-user-name">Guest</strong>
+      </a>`;
+    document.body.prepend(bar);
+
+    const nameEl = bar.querySelector('#roots-user-name');
+    async function refreshUserBar() {
+      if (typeof ROOTS.getAuthState !== 'function') return;
+      const state = await ROOTS.getAuthState().catch(() => null);
+      const user = state?.user;
+      const profile = await ROOTS.getMyProfile(true).catch(() => null);
+      const profileName = profile?.nickname?.trim()
+        || [profile?.first_name, profile?.second_name].filter(Boolean).join(' ').trim();
+      const metadataName = user?.user_metadata?.full_name
+        || user?.user_metadata?.name
+        || user?.user_metadata?.preferred_username;
+      const fallbackName = !state?.isAnonymous && user?.email
+        ? user.email.split('@')[0]
+        : '';
+      const name = profileName || metadataName || fallbackName || 'Guest';
+      nameEl.textContent = name;
+      bar.querySelector('.roots-userbar__link').setAttribute('aria-label', `Open account. Signed in as ${name}`);
+    }
+
+    ROOTS.refreshUserBar = refreshUserBar;
+    Promise.resolve(ROOTS.ready).then(refreshUserBar);
+    ROOTS.client?.auth?.onAuthStateChange((event) => {
+      if (['SIGNED_IN', 'SIGNED_OUT', 'USER_UPDATED', 'INITIAL_SESSION'].includes(event)) {
+        window.setTimeout(refreshUserBar, 0);
+      }
+    });
+  }
+
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      navigator.serviceWorker.register(new URL('service-worker.js', ROOT_BASE).href, { scope: ROOT_BASE.pathname }).catch(() => {});
     });
   }
 
@@ -251,6 +290,7 @@
     initSheets();
     setDockActive();
     applyDockVisibility();
+    initUserBar();
   }
 
   if (document.readyState === 'loading') {
