@@ -20,6 +20,19 @@
     <section class="hero"><p class="eyebrow">2007 BATCH · TEAM CHALLENGE</p><h1>THE LAST<br><em>ATTENDANCE</em></h1><p class="hero-copy">Find the clue. Follow the trail. Finish the challenge.</p></section>
     <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
 
+    <section id="loading-panel" class="panel" role="status" aria-live="polite">
+      <p class="eyebrow">REUNION PARTICIPANT ACCESS</p>
+      <h2>Connecting to the hunt…</h2>
+      <p class="muted">Checking your reunion access and team. This may take a few seconds.</p>
+      <span class="connection-spinner" aria-hidden="true"></span>
+    </section>
+
+    <section id="load-error-panel" class="panel" hidden>
+      <p class="eyebrow">CONNECTION ISSUE</p>
+      <h2>We couldn’t open the hunt yet.</h2>
+      <p id="load-error-message" class="muted" role="alert"></p>
+      <button id="retry-load" class="button" type="button">Try again <span aria-hidden="true">↻</span></button>
+    </section>
 
     <section id="phone-login" class="panel" hidden>
       <p class="eyebrow">REUNION PARTICIPANT ACCESS</p><h2>Enter the access code</h2>

@@ -7,11 +7,12 @@
   const qs = new URLSearchParams(location.search);
   let busy = false, qrConsumed = false, cameraStream = null, scannerTimer = null;
   let currentStatus = null;
+  let startPromise = null;
 
   function message(text, kind = 'info') { const node=byId('notice'); node.textContent=text; node.className=`notice ${kind}`; node.hidden=false; }
   function clearMessage() { byId('notice').hidden=true; }
   function showOnly(id) {
-    ['phone-login','team-panel','team-switch-panel','approval-pending','welcome','scan-panel','final-panel'].forEach((key)=>{byId(key).hidden=key!==id;});
+    ['loading-panel','load-error-panel','phone-login','team-panel','team-switch-panel','approval-pending','welcome','scan-panel','final-panel'].forEach((key)=>{byId(key).hidden=key!==id;});
   }
   function stopCameraScanner() {
     if(scannerTimer) window.clearTimeout(scannerTimer); scannerTimer=null;
@@ -144,13 +145,18 @@
     if(!await processScannedQr(status)) message(result.message||'You are now part of the team.','success');
   }
   async function start(){
+    if(startPromise)return startPromise;
+    showOnly('loading-panel');clearMessage();
+    startPromise=(async()=>{
     buildSudoku();
     try{
       const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;
       if(!session){showOnly('phone-login');return;}
       if(session.user?.is_anonymous){const allowed=await rpc('game_has_event_access');if(!allowed){showOnly('phone-login');return;}}
       await processScannedQr(await refreshStatus());
-    }catch(error){const detail=error.message||'';const missing=/game_status|schema cache|could not find the function|does not exist/i.test(detail);message(missing?'Apply the Last Attendance participant migration before using SMS login.':detail||'Something went wrong.','error');}
+    }catch(error){const detail=error.message||'';const missing=/game_status|schema cache|could not find the function|does not exist/i.test(detail);showOnly('load-error-panel');byId('load-error-message').textContent=missing?'The Last Attendance database setup is incomplete. Ask the ROOTS administrator to apply the participant migration.':`${detail||'Something went wrong.'} Check your connection, then try again.`;}
+    })().finally(()=>{startPromise=null;});
+    return startPromise;
   }
   byId('access-form').addEventListener('submit',async event=>{
     event.preventDefault();clearMessage();
@@ -182,6 +188,7 @@
   });
   byId('refresh-status').addEventListener('click',async()=>{clearMessage();try{const status=await refreshStatus();if(!await processScannedQr(status))message('Your team progress is refreshed.','success');}catch(error){message(error.message||'Could not refresh.','error');}});
   byId('check-approval').addEventListener('click',async()=>{clearMessage();try{const status=await refreshStatus();if(!status?.approved)message('Still waiting for admin approval.');else if(!await processScannedQr(status))message('Your team is approved. Follow the starting instructions.','success');}catch(error){message(error.message||'Could not check approval.','error');}});
+  byId('retry-load').addEventListener('click',()=>start());
   window.addEventListener('pagehide',stopCameraScanner);
   start();
 })();
