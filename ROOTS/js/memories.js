@@ -185,12 +185,13 @@
         });
         const w = src.width || src.naturalWidth;
         const h = src.height || src.naturalHeight;
-        const side = Math.min(w, h);
+        const scale = Math.min(1, 1600 / Math.max(w, h));
         const c = document.createElement('canvas');
-        c.width = c.height = 1200;
+        c.width = Math.max(1, Math.round(w * scale));
+        c.height = Math.max(1, Math.round(h * scale));
         const cx = c.getContext('2d');
         cx.imageSmoothingQuality = 'high';
-        cx.drawImage(src, (w - side) / 2, (h - side) / 2, side, side, 0, 0, 1200, 1200);
+        cx.drawImage(src, 0, 0, c.width, c.height);
         if (typeof src.close === 'function') src.close();
         return new Promise((res, rej) => c.toBlob(
           (b) => b ? res(b) : rej(new Error('Encode failed')),
