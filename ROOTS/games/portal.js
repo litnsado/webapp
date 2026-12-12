@@ -128,6 +128,7 @@
     const root=$('display-scores');root.replaceChildren();(state.scores||[]).slice(0,5).forEach((s,i)=>{const span=document.createElement('span');span.textContent=`${i+1}. ${s.display_name} · ${s.points}`;root.append(span);});
   }
   async function start() {
+    if (qs.has('master')) { $('master-login').hidden=false; $('join-button').hidden=true; $('master-button').hidden=true; if(roots?.createGameAdminClient) adminClient=roots.createGameAdminClient(); }
     if (qs.has('display')) {
       showDisplayStatus('Connecting to the Games Arena…');
       beginDisplayPolling();
