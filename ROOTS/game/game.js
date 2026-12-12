@@ -186,7 +186,8 @@
     renderTeamExtras(status);
     byId('final-panel').hidden=!status.final_unlocked;
     if(status.route_complete&&!status.final_unlocked){byId('route-complete-note').classList.add('awaiting-release');} if(status.final_unlocked){const intro=await rpc('game_final_intro');byId('final-intro').textContent=intro.intro_ta||'';}
-    if(status.word_solved_at){byId('word-form').hidden=true;byId('sudoku-stage').hidden=false;}\n    if(status.finished_at){byId('finished').hidden=false;byId('finish-form').hidden=true;}
+    if(status.word_solved_at){byId('word-form').hidden=true;byId('sudoku-stage').hidden=false;}
+    if(status.finished_at){byId('finished').hidden=false;byId('finish-form').hidden=true;}
     return status;
   }
   async function submitScan(){
