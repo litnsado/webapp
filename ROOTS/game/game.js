@@ -111,8 +111,31 @@
     else {byId('word-feedback').textContent='ஏழு எழுத்துகளையும் கலந்து, சரியான சொல்லைக் கண்டுபிடிக்கவும்.';byId('word-form').hidden=false;}
   }
   function renderPassport(entries=[]){
-    const root=byId('route-passport');root.replaceChildren();const letters=new Map(entries.map(item=>[Number(item.stage),item.letter]));
-    for(let stage=1;stage<=7;stage++){const slot=document.createElement('span');slot.className=`passport-slot${letters.has(stage)?' filled':''}`;slot.textContent=letters.get(stage)||'·';slot.setAttribute('aria-label',letters.has(stage)?`Letter ${letters.get(stage)} collected`:'Letter not collected');root.append(slot);}
+    const root=byId('route-passport');root.replaceChildren();
+    const completed=new Set(entries.map(item=>Number(item.stage)));
+    for(let stage=1;stage<=7;stage++){
+      const done=completed.has(stage),slot=document.createElement('span');
+      slot.className=`passport-slot${done?' filled':''}`;
+      slot.textContent=done?'✓':'·';
+      slot.setAttribute('aria-label',done?`Station ${stage} completed`:`Station ${stage} not completed`);
+      root.append(slot);
+    }
+  }
+  function validateSudoku(cells,code){
+    for(let row=0;row<4;row++){
+      if(new Set(cells.slice(row*4,row*4+4)).size!==4)return `Row ${row+1} must contain 1, 2, 3 and 4 exactly once.`;
+    }
+    for(let col=0;col<4;col++){
+      if(new Set([0,1,2,3].map(row=>cells[row*4+col])).size!==4)return `Column ${col+1} must contain 1, 2, 3 and 4 exactly once.`;
+    }
+    for(let row=0;row<4;row+=2)for(let col=0;col<4;col+=2){
+      const values=[cells[row*4+col],cells[row*4+col+1],cells[(row+1)*4+col],cells[(row+1)*4+col+1]];
+      if(new Set(values).size!==4)return 'Each 2 × 2 box must contain 1, 2, 3 and 4 exactly once.';
+    }
+    const diagonal=[cells[0],cells[5],cells[10],cells[15]].join('');
+    if(code!==diagonal)return 'The final code must match the top-left to bottom-right diagonal.';
+    if(diagonal!=='1441')return 'The diagonal should read 1441. Check your Sudoku entries.';
+    return '';
   }
   async function loadTeamOptions(selectId,selected=''){
     const options=await rpc('game_team_options');const select=byId(selectId);select.replaceChildren();
@@ -317,6 +340,8 @@
     event.preventDefault();clearMessage();const cells=[...document.querySelectorAll('.sudoku-cell')].map(cell=>Number(cell.value));
     if(cells.some(n=>!Number.isInteger(n)||n<1||n>4)){message('Fill all 16 Sudoku cells with a number from 1 to 4.','error');return;}
     const code=String(new FormData(event.currentTarget).get('final-code')).trim();
+    const validation=validateSudoku(cells,code);
+    if(validation){message(validation,'error');return;}
     try{const result=await rpc('game_finish',{p_grid:cells,p_final_code:code});if(result?.error)throw new Error(result.error);byId('finished').hidden=false;event.currentTarget.hidden=true;message('Perfect finish. Congratulations!','success');}
     catch(error){message(error.message||'Answer not accepted.','error');}
   });
