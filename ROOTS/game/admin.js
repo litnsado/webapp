@@ -76,10 +76,10 @@
     const root = el('qr-grid'); root.replaceChildren();
     (Array.isArray(data) ? data : []).forEach((stage) => {
       const card = document.createElement('article'); card.className = 'qr-card';
-      const title = document.createElement('h3'); title.textContent = `Station ${stage.stage}`;
+      const title = document.createElement('h3'); title.textContent = stage.stage === 8 ? 'Emergency Backup QR' : `Station ${stage.stage}`;
       const loc = document.createElement('p'); loc.textContent = stage.location;
       const code = document.createElement('div'); code.className = 'qr-canvas';
-      const caption = document.createElement('p'); caption.textContent = 'SCAN TO UNLOCK';
+      const caption = document.createElement('p'); caption.textContent = stage.stage === 8 ? 'ONE USE PER TEAM · EMERGENCY BACKUP' : 'SCAN TO UNLOCK';
       const destination = new URL('./', location.href); destination.searchParams.set('s', stage.stage); destination.searchParams.set('t', stage.token);
       new QRCode(code, { text: destination.href, width: 320, height: 320, correctLevel: QRCode.CorrectLevel.H });
       card.append(title, loc, code, caption); root.append(card);

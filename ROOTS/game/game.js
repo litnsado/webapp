@@ -81,7 +81,7 @@
             }
             if(raw){
               const target=new URL(raw,location.href),gamePath=new URL('./',location.href).pathname;
-              if(target.origin!==location.origin || target.pathname!==gamePath || !(Number(target.searchParams.get('s'))>=1&&Number(target.searchParams.get('s'))<=7) || !/^[a-f0-9]{48}$/i.test(target.searchParams.get('t')||'')){
+              if(target.origin!==location.origin || target.pathname!==gamePath || !(Number(target.searchParams.get('s'))>=1&&Number(target.searchParams.get('s'))<=8) || !/^[a-f0-9]{48}$/i.test(target.searchParams.get('t')||'')){
                 message('That QR code is not a ROOTS station sign.','error');
               }else{stopCameraScanner();location.assign(target.href);return;}
             }
@@ -210,7 +210,7 @@
     byId('start-wait-note').hidden=!status.waiting_to_start;
     byId('start-wait-note').textContent=status.waiting_to_start?`Your team starts at ${new Date(status.start_at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}. Wait for your start time.`:'';
     byId('route-instructions').hidden=status.waiting_to_start||status.route_complete;
-    const qrStage=Number(qs.get('s')),hasQr=!qrConsumed&&qrStage>=1&&qrStage<=7&&Boolean(qs.get('t'));
+    const qrStage=Number(qs.get('s')),hasQr=!qrConsumed&&qrStage>=1&&qrStage<=8&&Boolean(qs.get('t'));
     byId('camera-scan-button').hidden=hasQr||status.waiting_to_start||status.route_complete;
     byId('route-complete-note').hidden=!status.route_complete;
     renderPassport(status.letters||[]);
@@ -224,13 +224,13 @@
   }
   async function submitScan(){
     if(busy)return;const stage=Number(qs.get('s')),token=qs.get('t');
-    if(!(stage>=1&&stage<=7)||!token)throw new Error('Scan the QR sign at your next station first.');
+    if(!(stage>=1&&stage<=8)||!token)throw new Error('Scan the QR sign at your next station first.');
     busy=true;qrConsumed=true;history.replaceState(null,'',location.pathname);
-    try{const data=await rpc('game_scan_qr',{p_stage:stage,p_token:token});if(data?.error)throw new Error(data.error);await refreshStatus();message(data.route_complete?'All seven stations complete. Contact the Game Master for the final challenge.':`Letter ${data.letter} collected. Follow your new clue.`,'success');}
+    try{const data=await rpc('game_scan_qr',{p_stage:stage,p_token:token});if(data?.error)throw new Error(data.error);await refreshStatus();message(data.route_complete?'All seven stations complete. Contact the Game Master for the final challenge.':`${stage===8?'Backup QR accepted for station '+data.stage+'. ':''}Letter ${data.letter} collected. Follow your new clue.`,'success');}
     catch(error){await refreshStatus();throw error;}finally{busy=false;}
   }
   async function processScannedQr(status){
-    if(!status?.approved||status.waiting_to_start||status.route_complete||qrConsumed||!(Number(qs.get('s'))>=1&&Number(qs.get('s'))<=7)||!qs.get('t'))return false;
+    if(!status?.approved||status.waiting_to_start||status.route_complete||qrConsumed||!(Number(qs.get('s'))>=1&&Number(qs.get('s'))<=8)||!qs.get('t'))return false;
     message('Station QR scanned. Unlocking your clue…');await submitScan();return true;
   }
   async function joinSelectedTeam(formElement){
