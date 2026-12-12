@@ -111,3 +111,28 @@ html[data-theme="light"] .portal-page .preference-toggle{background:#fff;color:#
 html[data-theme="light"] .portal-page input,html[data-theme="light"] .portal-page textarea,html[data-theme="light"] .portal-page select{background:#fff!important;color:#172033!important;border-color:#cbd3e1!important}
 html[data-theme="light"] .portal-page .live-empty{color:#657087}
 @media(max-width:560px){.arena-preferences{gap:5px}.preference-toggle{padding:7px 9px;font-size:11px}.event-date{display:none}}
+
+/* Treasure Hunt live progress and 100-point leaderboard */
+#progress-view[hidden]{display:none!important}
+.progress-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:12px 0 18px}
+.progress-heading h3{margin:4px 0 6px}
+.progress-heading .muted{margin:0;font-size:13px}
+.treasure-scoring{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0 18px}
+.score-rule{display:grid;gap:7px;padding:13px;border:1px solid var(--glass-border);border-radius:12px;background:rgba(255,255,255,.035)}
+.score-rule span{font-size:12px;color:var(--text-dim)}
+.score-rule strong{font-size:15px;color:var(--gold)}
+.treasure-progress-board{display:grid;gap:11px}
+.treasure-team-card{padding:15px;border:1px solid var(--glass-border);border-radius:14px;background:rgba(255,255,255,.035)}
+.treasure-team-top{display:flex;align-items:center;gap:10px}
+.treasure-rank{font-size:12px;color:var(--gold);font-weight:800;min-width:28px}
+.treasure-team-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.treasure-points{font-size:16px;color:var(--gold);white-space:nowrap}
+.treasure-track{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin:12px 0 9px}
+.treasure-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#3ddc97,#f5c451);transition:width .25s}
+.treasure-team-details,.treasure-team-footer{display:flex;gap:8px 16px;flex-wrap:wrap;font-size:12px;color:var(--text-dim)}
+.treasure-team-details{margin-bottom:8px}
+.treasure-team-details .is-done{color:#3ddc97}.treasure-team-details .is-pending{color:var(--text-dim)}
+.treasure-team-footer{justify-content:space-between;border-top:1px solid var(--glass-border);padding-top:8px}
+.progress-updated{text-align:right;font-size:11px;margin:10px 2px 0}
+html[data-theme="light"] .portal-page .score-rule,html[data-theme="light"] .portal-page .treasure-team-card{background:#fff;color:#172033;border-color:#dce2ee}
+@media(max-width:700px){.treasure-scoring{grid-template-columns:repeat(2,minmax(0,1fr))}.treasure-team-top{gap:7px}.treasure-points{font-size:14px}.treasure-team-card{padding:12px}.progress-heading{flex-direction:column}}
