@@ -49,6 +49,7 @@
       card.querySelector('h3').textContent = title + label; card.querySelector('p').textContent = description; root.append(card);
     }
     root.onclick = (event) => { const card = event.target.closest('[data-game]'); if (card) openGame(card.dataset.game); };
+    const board=$('public-leaderboard'); if(board){const entries=state.leaderboard||[];list(board,entries,'Results will appear here after the Game Master publishes them.');entries.slice(0,10).forEach((entry,i)=>board.append(row(`${i+1}. ${entry.display_name} · ${entry.points} pts · ${gameInfo[entry.game_key]?.[1]||entry.game_key}`)));}
   }
   function openGame(key) { activeGame = key; playRenderKey = null; if (!me) { $('join-panel').hidden=false; $('join-button').hidden=true; if(qs.get('join')==='guest') document.querySelector('#join-form [name="guest"]').checked=true; msg('Join first to take part in this game.'); return; } $('play-panel').hidden = false; $('participant-panel').hidden = true; $('play-title').textContent = gameInfo[key][1]; $('play-eyebrow').textContent = gameInfo[key][0] + '  ·  PARTICIPANT VIEW'; $('play-content').replaceChildren(); refresh().catch((e) => msg(e.message, true)); }
   function renderPlay(state) {
