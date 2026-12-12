@@ -225,29 +225,102 @@
     `;
   }
 
+  let memorySubtab = 'manage';
   function renderMemories() {
     const el = $('#panelMemories');
+    el.innerHTML = `
+      <div class="memory-admin-tabs" role="tablist" aria-label="Memory management">
+        <button class="memory-admin-tab ${memorySubtab==='manage'?'is-active':''}" type="button" data-memory-view="manage" aria-selected="${memorySubtab==='manage'}">Manage memories <span>${memories.length}</span></button>
+        <button class="memory-admin-tab ${memorySubtab==='upload'?'is-active':''}" type="button" data-memory-view="upload" aria-selected="${memorySubtab==='upload'}">＋ Bulk photo upload</button>
+      </div>
+      <section data-memory-panel="manage" ${memorySubtab==='manage'?'':'hidden'}>
+        ${memories.length ? `<div class="mqueue">${memories.map((m) => `
+          <article class="mrow glass" data-id="${m.id}">
+            <img class="mrow__img" src="${escapeHtml(m.image_url)}" alt="" loading="lazy">
+            <div class="mrow__body"><p class="mrow__caption">${escapeHtml(m.caption || '(no caption)')}</p><span class="pill pill--${m.status.toLowerCase()}">${escapeHtml(m.status)}</span></div>
+            <div class="mrow__actions">${m.status === 'Pending' ? `<button class="btn btn--primary btn--sm" data-act="m-approve" data-id="${m.id}">Approve</button>` : ''}<button class="btn btn--danger btn--sm" data-act="m-delete" data-id="${m.id}">Delete</button></div>
+          </article>`).join('')}</div>` : `<div class="empty empty--inline"><p>No memories uploaded yet.</p></div>`}
+      </section>
+      <section class="bulk-memory" data-memory-panel="upload" ${memorySubtab==='upload'?'':'hidden'}>
+        <div class="bulk-memory__intro"><p class="page__meta">UPLOAD MANY PHOTOS AT ONCE</p><h2>Memory Wall · Bulk Upload</h2><p>Select multiple photos. Images are resized before upload and added to the Memory Wall.</p></div>
+        <form id="bulkMemoryForm" class="bulk-memory__form">
+          <label class="bulk-memory__drop" for="bulkMemoryFiles"><span class="bulk-memory__icon">＋</span><strong>Choose photos</strong><span>JPG, PNG, WebP or GIF · up to 100 photos per batch</span><input id="bulkMemoryFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple></label>
+          <div id="bulkMemorySelection" class="bulk-memory__selection" aria-live="polite">No photos selected.</div>
+          <div class="bulk-memory__fields">
+            <label class="field"><span class="field__label">Caption for all photos (optional)</span><input class="field__input field__input--plain" name="caption" maxlength="240" placeholder="e.g. School days · 2006–07"></label>
+            <label class="field"><span class="field__label">Memory year (optional)</span><input class="field__input field__input--plain" name="memory_year" type="number" min="1900" max="2100" placeholder="2007"></label>
+            <label class="field"><span class="field__label">Publish status</span><select class="field__input field__input--plain" name="status"><option value="Approved">Approved · Publish immediately</option><option value="Pending">Pending · Review first</option></select></label>
+          </div>
+          <div id="bulkMemoryProgress" class="bulk-memory__progress" role="status" aria-live="polite">Ready when you are.</div>
+          <div id="bulkMemoryResults" class="bulk-memory__results" hidden></div>
+          <button class="btn btn--primary" id="bulkMemorySubmit" type="submit" disabled>Upload selected photos</button>
+        </form>
+      </section>`;
+  }
 
-    if (!memories.length) {
-      el.innerHTML = `<div class="empty empty--inline"><p>No memories uploaded yet.</p></div>`;
-      return;
-    }
+  function compressMemoryImage(file) {
+    return new Promise(async (resolve, reject) => {
+      try {
+        let source;
+        try { source = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+        catch {
+          const url = URL.createObjectURL(file);
+          source = await new Promise((res, rej) => {
+            const img = new Image();
+            img.onload = () => { URL.revokeObjectURL(url); res(img); };
+            img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Could not read image')); };
+            img.src = url;
+          });
+        }
+        const width = source.width || source.naturalWidth, height = source.height || source.naturalHeight;
+        const scale = Math.min(1, 1800 / Math.max(width, height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(width * scale)); canvas.height = Math.max(1, Math.round(height * scale));
+        const ctx = canvas.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+        if (typeof source.close === 'function') source.close();
+        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Image compression failed')), 'image/jpeg', .84);
+      } catch (error) { reject(error); }
+    });
+  }
 
-    el.innerHTML = `<div class="mqueue">${memories.map((m) => `
-      <article class="mrow glass" data-id="${m.id}">
-        <img class="mrow__img" src="${escapeHtml(m.image_url)}" alt="" loading="lazy">
-        <div class="mrow__body">
-          <p class="mrow__caption">${escapeHtml(m.caption || '(no caption)')}</p>
-          <span class="pill pill--${m.status.toLowerCase()}">${escapeHtml(m.status)}</span>
-        </div>
-        <div class="mrow__actions">
-          ${m.status === 'Pending' ? `
-            <button class="btn btn--primary btn--sm" data-act="m-approve" data-id="${m.id}">Approve</button>
-          ` : ''}
-          <button class="btn btn--danger btn--sm" data-act="m-delete" data-id="${m.id}">Delete</button>
-        </div>
-      </article>
-    `).join('')}</div>`;
+  async function uploadOneMemory(file, index, settings, uid) {
+    if (!file.type.startsWith('image/')) throw new Error('Not an image');
+    if (file.size > 25 * 1024 * 1024) throw new Error('File exceeds 25 MB');
+    const blob = await compressMemoryImage(file);
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-').slice(-70);
+    const path = `admin/${uid}/memory-${Date.now()}-${index}-${safeName}.jpg`;
+    const bucket = client.storage.from('alumni-photos');
+    const { error: uploadError } = await bucket.upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
+    if (uploadError) throw uploadError;
+    const { data } = bucket.getPublicUrl(path);
+    const { error: insertError } = await client.from('memory_wall').insert({
+      uploaded_by: uid, uploader_name: 'ROOTS Admin', uploader_batch: 'SSLC Batch 2006-07',
+      caption: settings.caption, image_url: data.publicUrl, memory_year: settings.memoryYear, status: settings.status
+    });
+    if (insertError) { await bucket.remove([path]); throw insertError; }
+  }
+
+  async function runBulkMemoryUpload(files, settings, progress, results, button) {
+    const { data: { user }, error } = await client.auth.getUser();
+    if (error || !user || user.is_anonymous) throw new Error('Admin session expired. Sign in again.');
+    let next = 0, done = 0, succeeded = 0;
+    const failures = [];
+    const worker = async () => {
+      while (next < files.length) {
+        const index = next++, file = files[index];
+        progress.textContent = `Uploading ${done + 1} of ${files.length}: ${file.name}`;
+        try { await uploadOneMemory(file, index + 1, settings, user.id); succeeded++; }
+        catch (error) { failures.push(`${file.name}: ${error.message || 'Upload failed'}`); }
+        done++;
+        progress.textContent = `Processed ${done}/${files.length} · ${succeeded} uploaded · ${failures.length} failed`;
+      }
+    };
+    await Promise.all(Array.from({length: Math.min(3, files.length)}, worker));
+    results.hidden = false;
+    results.innerHTML = `<strong>${succeeded} uploaded successfully.</strong>${failures.length ? `<ul>${failures.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>` : '<p>All selected photos were uploaded.</p>'}`;
+    if (succeeded) { await load(); memorySubtab = 'manage'; renderMemories(); }
+    button.disabled = false; button.textContent = 'Upload selected photos';
+    return {succeeded, failed: failures.length};
   }
 
   function renderBirthdays() {
@@ -288,6 +361,8 @@
   }
 
   document.addEventListener('click', async (e) => {
+    const memoryTab = e.target.closest('[data-memory-view]');
+    if (memoryTab) { memorySubtab = memoryTab.dataset.memoryView; renderMemories(); return; }
     const btn = e.target.closest('[data-act]');
     if (!btn) return;
 
@@ -328,6 +403,38 @@
     btn.disabled = true;
     await setStatus(id, 'Deleted', btn);
   }
+
+  document.addEventListener('change', (event) => {
+    if (event.target.id !== 'bulkMemoryFiles') return;
+    const files = [...(event.target.files || [])], selection = $('#bulkMemorySelection'), button = $('#bulkMemorySubmit');
+    if (!selection || !button) return;
+    selection.textContent = files.length ? `${files.length} photo(s) selected · ${(files.reduce((sum,f)=>sum+f.size,0)/1048576).toFixed(1)} MB before compression` : 'No photos selected.';
+    button.disabled = !files.length || files.length > 100;
+    button.textContent = files.length > 100 ? 'Maximum 100 photos per batch' : 'Upload selected photos';
+  });
+
+  document.addEventListener('submit', async (event) => {
+    if (event.target.id !== 'bulkMemoryForm') return;
+    event.preventDefault();
+    const form = event.target, files = [...($('#bulkMemoryFiles')?.files || [])];
+    const button = $('#bulkMemorySubmit'), progress = $('#bulkMemoryProgress'), results = $('#bulkMemoryResults');
+    if (!files.length || files.length > 100) { toast('Choose between 1 and 100 photos.', 'error'); return; }
+    const formData = new FormData(form), rawYear = String(formData.get('memory_year') || '').trim();
+    const year = rawYear ? Number(rawYear) : null;
+    if (year !== null && (!Number.isInteger(year) || year < 1900 || year > 2100)) { toast('Enter a valid memory year.', 'error'); return; }
+    button.disabled = true; button.textContent = 'Uploading…'; results.hidden = true;
+    try {
+      const outcome = await runBulkMemoryUpload(files, {
+        caption: String(formData.get('caption') || '').trim(), memoryYear: year,
+        status: formData.get('status') === 'Pending' ? 'Pending' : 'Approved'
+      }, progress, results, button);
+      toast(outcome.failed ? `Uploaded ${outcome.succeeded}; ${outcome.failed} failed.` : `Successfully uploaded ${outcome.succeeded} photos.`, outcome.failed ? 'error' : 'success');
+    } catch (error) {
+      progress.textContent = error.message || 'Bulk upload failed.';
+      button.disabled = false; button.textContent = 'Upload selected photos';
+      toast(error.message || 'Bulk upload failed.', 'error');
+    }
+  });
 
   async function setMemoryStatus(id, status, btn) {
     btn.disabled = true;
