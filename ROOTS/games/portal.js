@@ -20,9 +20,45 @@
     'democracy-chess':['ஜனநாயக சதுரங்கம்','அனைவரும் வாக்களித்து அடுத்த நகர்வைத் தீர்மானிக்கலாம்.']
   };
   let language=localStorage.getItem('roots.language')||'en';
-  function applyPreferences(){ language=localStorage.getItem('roots.language')||'en'; if(masterState)renderCards(masterState); $('hub-copy').textContent=language==='ta'?'திறந்திருக்கும் விளையாட்டைத் தேர்ந்தெடுக்கவும் அல்லது மதிப்பெண் பட்டியலைப் பார்க்கவும்.':'Choose an open game or check the live leaderboard.'; $('games-tab').textContent=language==='ta'?'கிடைக்கும் விளையாட்டுகள்':'Available Games'; $('leaderboard-tab').textContent=language==='ta'?'விளையாட்டு மதிப்பெண்கள்':'Arena Scores'; $('progress-tab').textContent=language==='ta'?'புதையல் வேட்டை நேரலை':'Treasure Hunt Live'; $('empty-games').textContent=language==='ta'?'தற்போது விளையாட்டுகள் எதுவும் திறக்கப்படவில்லை. கேம் மாஸ்டர் விரைவில் திறப்பார்.':'No games are open right now. The Game Master will open the lobby shortly.'; }
+  const t = (english, tamil) => language === 'ta' ? tamil : english;
+  function applyPreferences(){
+    language=localStorage.getItem('roots.language')||'en';
+    if(masterState)renderMaster(masterState); else if(latestState)renderCards(latestState);
+    $('hub-copy').textContent=t('Choose an open game or check the live leaderboard.','திறந்திருக்கும் விளையாட்டைத் தேர்ந்தெடுக்கவும் அல்லது நேரலை மதிப்பெண் பட்டியலைப் பார்க்கவும்.');
+    $('games-tab').textContent=t('Available Games','கிடைக்கும் விளையாட்டுகள்');
+    $('leaderboard-tab').textContent=t('Arena Scores','விளையாட்டு மதிப்பெண்கள்');
+    $('progress-tab').textContent=t('Treasure Hunt Live','புதையல் வேட்டை நேரலை');
+    $('empty-games').textContent=t('No games are open right now. The Game Master will open the lobby shortly.','தற்போது விளையாட்டுகள் எதுவும் திறக்கப்படவில்லை. கேம் மாஸ்டர் விரைவில் திறப்பார்.');
+    const staticText={
+      'participant-preview':['Switch to participant view','பங்கேற்பாளர் பார்வைக்கு மாறவும்'],
+      'projector-button':['Open projector','ப்ரொஜெக்டரைத் திறக்கவும்'],
+      'back-to-control':['← Back to control room','← கட்டுப்பாட்டு அறைக்குத் திரும்பு'],
+      'round-details-eyebrow':['ROUND DETAILS','சுற்று விவரங்கள்'],
+      'master-prompt-title':['Person in the Hot Seat','ஹாட் சீட்டில் இருப்பவர்'],
+      'hot-seat-host-help':['Game flow: enter the person’s name, start the round, review anonymous questions, approve and show each question for them to answer aloud.','விளையாட்டு முறை: ஹாட் சீட்டில் இருப்பவரின் பெயரை உள்ளிட்டு தொடங்கவும். கேள்விகளைப் பார்த்து ஒப்புதல் அளித்து அவருக்குக் காட்டுங்கள்; அவர் பதிலளிக்கலாம்.'],
+      'start-game':['Start game','விளையாட்டைத் தொடங்கு'],
+      'stop-game':['End game','விளையாட்டை முடி'],
+      'launch-game':['Open participant view','பங்கேற்பாளர் பக்கத்தைத் திற'],
+      'show-display':['Show projector view','ப்ரொஜெக்டர் காட்சியைக் காட்டு'],
+      'guest-entry-label':['GUEST ENTRY · SCAN TO JOIN','விருந்தினராக இணைய QR குறியீட்டை ஸ்கேன் செய்யவும்'],
+      'copy-guest-link':['Copy guest link','விருந்தினர் இணைப்பை நகலெடு'],
+      'connected-label':['CONNECTED','இணைந்தவர்கள்'],
+      'participants-title':['Participants','பங்கேற்பாளர்கள்'],
+      'hot-seat-moderation-label':['THE HOT SEAT','ஹாட் சீட்'],
+      'question-moderation-title':['Question moderation','கேள்வி பரிசீலனை'],
+      'play-all-games':['All games','அனைத்து விளையாட்டுகள்']
+    };
+    for(const [id,pair] of Object.entries(staticText)){const el=$(id);if(el)el.textContent=t(pair[0],pair[1]);}
+    const gameOptions={'hot-seat':['The Hot Seat','ஹாட் சீட்'],'blind-artist':['Blind Artist','கண்மூடி ஓவியம்'],'60-second':['60-Second Challenge','60 விநாடி சவால்'],'last-attendance':['Treasure Hunt','புதையல் வேட்டை']};
+    for(const option of $('master-game').options){const pair=gameOptions[option.value];if(pair)option.textContent=t(pair[0],pair[1]);}
+    if(me) $('welcome-name').textContent=t(`Welcome, ${me.display_name}`,`வரவேற்கிறோம், ${me.display_name}`);
+    else $('welcome-name').textContent=t('Games for the reunion','மீள்சந்திப்பிற்கான விளையாட்டுகள்');
+    if(!admin){const hero=document.querySelector('#portal-hero .hero-copy');if(hero)hero.textContent=t('Choose an open game or check the live leaderboard.','திறந்திருக்கும் விளையாட்டைத் தேர்ந்தெடுக்கவும் அல்லது நேரலை மதிப்பெண் பட்டியலைப் பார்க்கவும்.');}
+    if(activeGame){$('play-title').textContent=t(gameInfo[activeGame][1],(gameTamil[activeGame]||[])[0]||gameInfo[activeGame][1]);$('play-eyebrow').textContent=t('🎮  ·  PARTICIPANT VIEW','🎮  ·  பங்கேற்பாளர் பக்கம்');}
+    if(latestState&&activeGame){const draft=document.querySelector('.question-form textarea')?.value||'';playRenderKey=null;renderPlay(latestState);const area=document.querySelector('.question-form textarea');if(area)area.value=draft;}
+  }
   window.addEventListener('roots:preferenceschange',applyPreferences);
-  let me = null; let admin = false; let selectedParticipants = new Set(); let activeGame = null; let channel = null; let poll = null; let timerTick = null; let drawing = false; let lastPoint = null; let masterState = null; let playRenderKey = null; let treasurePoll = null;
+  let me = null; let admin = false; let selectedParticipants = new Set(); let activeGame = null; let channel = null; let poll = null; let timerTick = null; let drawing = false; let lastPoint = null; let masterState = null; let latestState = null; let playRenderKey = null; let treasurePoll = null;
   const qs = new URLSearchParams(location.search);
   const msg = (text, error = false) => { const n = $('portal-notice'); n.textContent = text; n.className = `notice${error ? ' error' : ''}`; n.hidden = false; };
   const clearMsg = () => { $('portal-notice').hidden = true; };
@@ -44,6 +80,7 @@
   }
   async function refresh() {
     const state = await rpc('portal_state');
+    latestState=state;
     if (admin) { masterState = state; renderMaster(state); }
     if (activeGame) renderPlay(state);
     if (qs.has('display')) renderDisplay(state);
@@ -54,9 +91,9 @@
     const sessions=state.sessions||[];
     for(const [key,info] of Object.entries(gameInfo)){
       const session=sessions.find(item=>item.game_key===key);
-      const status=session?.status==='live'?'LIVE':session?.status==='paused'?'PAUSED':session?.status==='lobby'?'LOBBY OPEN':'CLOSED';
+      const statusEn=session?.status==='live'?'LIVE':session?.status==='paused'?'PAUSED':session?.status==='lobby'?'LOBBY OPEN':'CLOSED';const status=language==='ta'?({'LIVE':'நேரலை','PAUSED':'இடைநிறுத்தம்','LOBBY OPEN':'பதிவு திறந்துள்ளது','CLOSED':'மூடப்பட்டது'}[statusEn]):statusEn;
       const item=document.createElement('div');item.className='leaderboard-game-status';
-      const name=document.createElement('strong');name.textContent=info[1];
+      const name=document.createElement('strong');name.textContent=language==='ta'?(gameTamil[key]||[info[1]])[0]:info[1];
       const badge=document.createElement('span');badge.className='status-badge status-'+status.toLowerCase().replaceAll(' ','-');badge.textContent=status;
       item.append(name,badge);summary.append(item);
     }
@@ -137,21 +174,21 @@
     $('empty-games').hidden=visible>0;
     renderLeaderboard(state);
   }
-  function openGame(key) { activeGame = key; playRenderKey = null; if (!me) { $('join-panel').hidden=false; $('join-button').hidden=true; if(qs.get('join')==='guest') document.querySelector('#join-form [name="guest"]').checked=true; msg('Join first to take part in this game.'); return; } $('play-panel').hidden = false; $('participant-panel').hidden = true; $('play-title').textContent = gameInfo[key][1]; $('play-eyebrow').textContent = gameInfo[key][0] + '  ·  PARTICIPANT VIEW'; $('play-content').replaceChildren(); refresh().catch((e) => msg(e.message, true)); }
+  function openGame(key) { activeGame = key; playRenderKey = null; if (!me) { $('join-panel').hidden=false; $('join-button').hidden=true; if(qs.get('join')==='guest') document.querySelector('#join-form [name="guest"]').checked=true; msg(t('Join first to take part in this game.','இந்த விளையாட்டில் பங்கேற்க முதலில் இணையவும்.')); return; } $('play-panel').hidden = false; $('participant-panel').hidden = true; $('play-title').textContent = t(gameInfo[key][1],(gameTamil[key]||[])[0]||gameInfo[key][1]); $('play-eyebrow').textContent = t('🎮  ·  PARTICIPANT VIEW','🎮  ·  பங்கேற்பாளர் பக்கம்'); $('play-content').replaceChildren(); refresh().catch((e) => msg(e.message, true)); }
   function renderPlay(state) {
     const session = state.sessions?.find((s) => s.game_key === activeGame && s.status === 'live');
-    $('play-prompt').textContent = session?.prompt || 'Waiting for the Game Master to start this round.';
+    $('play-prompt').textContent = session?.prompt || t('Waiting for the Game Master to start this round.','கேம் மாஸ்டர் இந்தச் சுற்றைத் தொடங்கும் வரை காத்திருக்கவும்.');
     const nextRenderKey = `${activeGame || ''}|${session?.started_at || 'closed'}|${session?.prompt || ''}|${state.display_question?.text || ''}`;
     if (nextRenderKey === playRenderKey) return;
     playRenderKey = nextRenderKey;
     const root = $('play-content'); root.replaceChildren();
     if (activeGame === 'hot-seat') {
       if (!session) {
-        const waiting = document.createElement('p'); waiting.className = 'muted'; waiting.textContent = 'The Hot Seat round is closed. The Game Master will open it when the next person is ready.'; root.append(waiting); return;
+        const waiting = document.createElement('p'); waiting.className = 'muted'; waiting.textContent = t('The Hot Seat round is closed. The Game Master will open it when the next person is ready.','ஹாட் சீட் சுற்று தற்போது மூடப்பட்டுள்ளது. அடுத்த நபர் தயாரானதும் கேம் மாஸ்டர் திறப்பார்.'); root.append(waiting); return;
       }
-      if(state.display_question?.text){const shownLabel=document.createElement('p');shownLabel.className='anonymous-tag';shownLabel.textContent='APPROVED QUESTION · ANSWER ALOUD';const shownQuestion=document.createElement('p');shownQuestion.className='game-prompt';shownQuestion.textContent=state.display_question.text;root.append(shownLabel,shownQuestion);} const instructions = document.createElement('p'); instructions.className = 'muted'; instructions.textContent = `Send a kind, reunion-ready anonymous question for ${session.prompt || 'the person in the Hot Seat'}. Once the host approves and shows a question, answer it aloud.`; root.append(instructions);
-      const form = document.createElement('form'); form.className = 'question-form'; form.innerHTML = '<span class="anonymous-tag">ANONYMOUS QUESTION · MODERATED BY THE HOST</span><textarea name="question" maxlength="500" required placeholder="Ask something kind, funny, and reunion-ready…"></textarea><button class="button" type="submit">Send to the host <span>→</span></button>';
-      form.onsubmit = async (event) => { event.preventDefault(); try { await rpc('portal_submit_question', { p_text: new FormData(form).get('question') }); form.reset(); msg('Your question is with the host for review.'); } catch (e) { msg(e.message, true); } }; root.append(form);
+      if(state.display_question?.text){const shownLabel=document.createElement('p');shownLabel.className='anonymous-tag';shownLabel.textContent=t('APPROVED QUESTION · ANSWER ALOUD','ஒப்புதல் பெற்ற கேள்வி · சத்தமாகப் பதிலளிக்கவும்');const shownQuestion=document.createElement('p');shownQuestion.className='game-prompt';shownQuestion.textContent=state.display_question.text;root.append(shownLabel,shownQuestion);} const instructions = document.createElement('p'); instructions.className = 'muted'; instructions.textContent = language==='ta'?`${session.prompt||'ஹாட் சீட்டில் இருப்பவர்'} அவர்களுக்காக மரியாதையான, மீள்சந்திப்பிற்கு ஏற்ற கேள்வியை ரகசியமாக அனுப்புங்கள். கேள்வியை கேம் மாஸ்டர் ஒப்புதல் அளித்து காட்டியதும் பதிலளிக்கவும்.`:`Send a kind, reunion-ready anonymous question for ${session.prompt || 'the person in the Hot Seat'}. Once the host approves and shows a question, answer it aloud.`; root.append(instructions);
+      const form = document.createElement('form'); form.className = 'question-form'; form.innerHTML = language==='ta'?'<span class="anonymous-tag">ரகசியக் கேள்வி · கேம் மாஸ்டர் பரிசீலிப்பார்</span><textarea name="question" maxlength="500" required placeholder="மரியாதையான கேள்வியை எழுதுங்கள்…"></textarea><button class="button" type="submit">கேம் மாஸ்டருக்கு அனுப்பு <span>→</span></button>':'<span class="anonymous-tag">ANONYMOUS QUESTION · MODERATED BY THE HOST</span><textarea name="question" maxlength="500" required placeholder="Ask something kind, funny, and reunion-ready…"></textarea><button class="button" type="submit">Send to the host <span>→</span></button>';
+      form.onsubmit = async (event) => { event.preventDefault(); try { await rpc('portal_submit_question', { p_text: new FormData(form).get('question') }); form.reset(); msg(t('Your question is with the host for review.','உங்கள் கேள்வி கேம் மாஸ்டரின் பரிசீலனைக்காக அனுப்பப்பட்டது.')); } catch (e) { msg(e.message, true); } }; root.append(form);
     } else if (activeGame === 'blind-artist') {
       const canvas = document.createElement('canvas'); canvas.className = 'drawing-canvas'; canvas.width = 800; canvas.height = 600; canvas.setAttribute('aria-label', 'Drawing canvas');
       const tools = document.createElement('div'); tools.className = 'canvas-tools'; tools.innerHTML = '<button type="button" class="quiet-button" data-clear>Clear drawing</button><button type="button" class="button" data-submit>Submit drawing <span>→</span></button><span class="muted">Draw here while looking away from the screen.</span>'; root.append(canvas, tools); wireCanvas(canvas);
@@ -185,7 +222,7 @@
     canvas.onpointerup = canvas.onpointercancel = () => { drawing = false; };
   }
   function row(name, actions = []) { const div=document.createElement('div'); div.className='live-row'; const p=document.createElement('p'); p.textContent=name; div.append(p); for (const [label,fn] of actions) { const b=document.createElement('button'); b.type='button'; b.className='small-action'; b.textContent=label; b.onclick=fn; div.append(b); } return div; }
-  function list(root, values, empty) { root.replaceChildren(); if (!values?.length) { const d=document.createElement('div'); d.className='live-empty'; d.textContent=empty; root.append(d); } }
+  function list(root, values, empty) { root.replaceChildren(); if (!values?.length) { const d=document.createElement('div'); d.className='live-empty'; if(language==='ta')empty=({'No questions waiting for review.':'பரிசீலனைக்காக கேள்விகள் எதுவும் இல்லை.','Participants appear here as they join.':'பங்கேற்பாளர்கள் இணைந்ததும் இங்கே தோன்றுவார்கள்.'}[empty]||empty); d.textContent=empty; root.append(d); } }
   function renderMaster(state) {
     masterState = state;
     const participants=state.participants||[]; $('participant-count').textContent=String(participants.length); list($('participant-list'), participants, 'Participants appear here as they join.');
@@ -197,14 +234,14 @@
       participants.forEach((p)=>{const label=document.createElement('label');label.className='participant-choice';const cb=document.createElement('input');cb.type='checkbox';cb.value=p.id;cb.checked=selectedParticipants.has(p.id);cb.disabled=currentSession?.status!=='lobby';cb.onchange=()=>{cb.checked?selectedParticipants.add(p.id):selectedParticipants.delete(p.id);$('confirm-participants').disabled=selectedParticipants.size===0;};const name=document.createElement('span');name.textContent=p.display_name;label.append(cb,name);$('participant-list').append(label);});
     }
     const qroot=$('question-list'); list(qroot,state.questions,'No questions waiting for review.');
-    (state.questions||[]).forEach((q)=>{ const text=`${q.display_text}${q.status==='pending'?' · Pending':''}`; const actions=[]; if(q.status==='pending') actions.push(['Approve',()=>moderate(q.id,'approved')],['Remove',()=>moderate(q.id,'rejected')]); if(q.status==='approved') actions.push(['Show',()=>rpc('portal_show_question',{p_question_id:q.id}).then(refresh).catch(e=>msg(e.message,true))]); qroot.append(row(text,actions)); });
+    (state.questions||[]).forEach((q)=>{ const text=`${q.display_text}${q.status==='pending'?' · Pending':''}`; const actions=[]; if(q.status==='pending') actions.push([t('Approve','ஒப்புதல்'),()=>moderate(q.id,'approved')],[t('Remove','நீக்கு'),()=>moderate(q.id,'rejected')]); if(q.status==='approved') actions.push([t('Show','காட்டு'),()=>rpc('portal_show_question',{p_question_id:q.id}).then(refresh).catch(e=>msg(e.message,true))]); qroot.append(row(text,actions)); });
     const scores=state.scores||[]; const sroot=$('score-list'); list(sroot,scores,'Scores will appear after the first point is awarded.'); scores.forEach((s)=>sroot.append(row(`${s.display_name} · ${s.points} pts`)));
     const select=$('score-player'); select.replaceChildren(); participants.forEach((p)=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.display_name;select.append(o);});
     const drawings=state.drawings||[]; const droot=$('drawings-list'); list(droot,drawings,'Drawings appear when a round is live.'); drawings.forEach((d)=>{const wrap=document.createElement('div');wrap.className='live-row';const im=document.createElement('img');im.src=d.image_data;im.alt='Participant drawing';im.style.cssText='max-width:180px;border-radius:8px';wrap.append(im);droot.append(wrap);});
     const submissions=state.submissions||[]; const subroot=$('submission-list'); list(subroot,submissions,'No challenge answers yet.'); submissions.forEach((s)=>subroot.append(row(`${gameInfo[s.game_key]?.[1]||'Challenge'} · ${s.answer}`)));
     renderCards(state); updateRoundControls(); updateWorkflow(state);
   }
-  function updateRoundControls(){const key=$('master-game').value;const session=masterState?.sessions?.find((item)=>item.game_key===key);const live=session?.status==='live';$('game-status').textContent=key==='last-attendance'?'Managed in Treasure Hunt':live?'Round is live':`Round ${session?.status||'idle'}`;$('game-status').classList.toggle('is-live',Boolean(live));$('start-game').disabled=Boolean(live);$('stop-game').disabled=key!=='last-attendance'&&!['live','paused','lobby'].includes(session?.status);}
+  function updateRoundControls(){const key=$('master-game').value;const session=masterState?.sessions?.find((item)=>item.game_key===key);const live=session?.status==='live';$('game-status').textContent=key==='last-attendance'?t('Managed in Treasure Hunt','புதையல் வேட்டையில் நிர்வகிக்கப்படுகிறது'):live?t('Round is live','சுற்று நேரலையில் உள்ளது'):`${t('Round','சுற்று')} ${session?.status||'idle'}`;$('game-status').classList.toggle('is-live',Boolean(live));$('start-game').disabled=Boolean(live);$('stop-game').disabled=key!=='last-attendance'&&!['live','paused','lobby'].includes(session?.status);}
   function updateWorkflow(state){const key=$('master-game').value;const s=state?.sessions?.find(x=>x.game_key===key);const status=s?.status||'idle';const hotSeat=key==='hot-seat';$('workflow-steps').hidden=hotSeat;$('lobby-controls').hidden=hotSeat;$('round-extra-controls').hidden=hotSeat;$('workflow-note').hidden=hotSeat;$('workflow-note').textContent=key==='last-attendance'?'This game has its own separate control room.':status==='lobby'?'Lobby open. Select or deselect participants, then confirm.':status==='live'?'Game is live. You can pause or end the round.':status==='paused'?'Game paused. Resume when ready.':status==='ended'?'Round ended. Review scores and publish results.':'Initiate a lobby to collect participants.';$('initiate-game').disabled=key==='last-attendance'||['lobby','live','paused'].includes(status);$('confirm-participants').disabled=status!=='lobby'||selectedParticipants.size===0;$('pause-game').disabled=!['live','paused'].includes(status);$('pause-game').textContent=status==='paused'?'Resume':'Pause';$('publish-results').disabled=status!=='ended';$('start-game').disabled=hotSeat?['live','paused'].includes(status):status!=='lobby';$('stop-game').disabled=hotSeat?!['live','paused'].includes(status):!['live','paused','lobby'].includes(status);}
   async function moderate(id,status){try{await rpc('portal_moderate_question',{p_question_id:id,p_status:status});await refresh();}catch(e){msg(e.message,true);}}
   function renderDisplay(state) {
@@ -341,7 +378,7 @@
   $('projector-button').onclick=()=>window.open('./?display=1','roots-projector','noopener');
   $('show-display').onclick=()=>window.open('./?display=1','roots-projector','noopener');
   $('launch-game').onclick=()=>{const game=$('master-game').value;window.open(game==='last-attendance'?'../game/':`./?play=${encodeURIComponent(game)}`,'roots-participants','noopener');};
-  function updateHotSeatSetup(){const isHotSeat=$('master-game').value==='hot-seat';$('hot-seat-host-help').hidden=!isHotSeat;$('master-prompt-label').hidden=!isHotSeat;$('master-prompt').required=isHotSeat;$('master-prompt').placeholder="Enter the person's name";}
+  function updateHotSeatSetup(){const isHotSeat=$('master-game').value==='hot-seat';$('hot-seat-host-help').hidden=!isHotSeat;$('master-prompt-label').hidden=!isHotSeat;$('master-prompt').required=isHotSeat;$('master-prompt').placeholder=t("Enter the person's name",'நபரின் பெயரை உள்ளிடவும்');}
   $('master-game').onchange=()=>{selectedParticipants.clear();updateHotSeatSetup();if(masterState)renderMaster(masterState);};
   updateHotSeatSetup();
   $('initiate-game').onclick=async()=>{const game=$('master-game').value;if(game==='last-attendance'){window.open('../game/admin.html','roots-treasure-admin','noopener');return;}try{selectedParticipants.clear();await rpc('portal_initiate',{p_game_key:game,p_prompt:game==='hot-seat'?($('master-prompt').value.trim()||null):null});await refresh();msg('Lobby opened. Participants can now join.');}catch(e){msg(e.message,true);}};
