@@ -17,7 +17,7 @@
   <script defer src="../js/supabase.js?v=4"></script>
   <script defer src="../js/app.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script defer src="./admin.js?v=2"></script>
+  <script defer src="./admin.js?v=3"></script>
   <link rel="stylesheet" href="../css/preferences.css?v=2">
 </head>
 <body class="page page--game page--game-admin">
@@ -30,8 +30,8 @@
       <div class="panel dashboard-only schedule-panel"><h2>Team starts</h2><p class="muted">Use one shared start time for all teams. Assign any of the seven starting stations. Stagger teams from 0 to 20 minutes in 2-minute steps.</p><label>Shared start time<input id="base-start-time" type="datetime-local"></label><label>Maximum team size<select id="max-team-size"><option value="4">4 participants</option><option value="5">5 participants</option><option value="6" selected>6 participants</option><option value="7">7 participants</option><option value="8">8 participants</option><option value="9">9 participants</option><option value="10">10 participants</option><option value="11">11 participants</option><option value="12">12 participants</option></select></label><button id="save-team-capacity" class="quiet-button" type="button">Save team capacity</button><p class="muted">12 teams can share starting stations when their start times are staggered. Each team follows its own circular route.</p></div>
       <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Team</th><th>Members</th><th>Status</th><th>Start station</th><th>Delay</th><th>Starts</th><th>Stations</th><th>Last activity</th><th>Finished</th><th>Actions</th></tr></thead><tbody id="teams"></tbody></table></div>
     </section>
-    <section class="admin-section" id="aux-section"><p class="eyebrow">BACKUP & BONUS STATIONS</p><h2>Flexible stations 08–10</h2><p class="muted">Activate a backup as a replacement station (a new QR is printed with the original route identity) or configure it as an optional bonus challenge available during, after, or throughout the hunt.</p><div id="aux-stations" class="aux-grid"></div><h3>Bonus challenge submissions</h3><div id="bonus-submissions" class="live-list"></div></section>
-    <section class="admin-section" id="qr-section"><p class="eyebrow">FOR CAMPUS SIGNAGE</p><h2>Station QR codes</h2><p class="muted">Each QR sign identifies its station. When a team scans it, ROOTS records the visit and unlocks the next clue automatically. No station PIN is needed.</p><div id="qr-grid" class="qr-grid"></div></section>
+    <section class="admin-section" id="aux-section" hidden><p class="eyebrow">BACKUP & BONUS STATIONS</p><h2>Flexible stations 08–10</h2><p class="muted">Activate a backup as a replacement station (a new QR is printed with the original route identity) or configure it as an optional bonus challenge available during, after, or throughout the hunt.</p><div id="aux-stations" class="aux-grid"></div><h3>Bonus challenge submissions</h3><div id="bonus-submissions" class="live-list"></div></section>
+    <section class="admin-section" id="qr-section" hidden><p class="eyebrow">FOR CAMPUS SIGNAGE</p><h2>Station QR codes</h2><p class="muted">Each QR sign identifies its station. When a team scans it, ROOTS records the visit and unlocks the next clue automatically. No station PIN is needed.</p><div id="qr-grid" class="qr-grid"></div></section>
   </main>
   <script defer src="../js/preferences.js?v=1"></script>
 </body>
