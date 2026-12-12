@@ -95,11 +95,11 @@
   }
   function renderFinalWordLetters(entries=[]){
     const root=byId('word-letters');root.replaceChildren();
-    const letters=entries.slice().sort((a,b)=>Number(a.stage)-Number(b.stage)).map(item=>String(item.letter||'').toUpperCase()).filter(Boolean);
+    const letters=entries.slice().sort((a,b)=>Number(a.stage)-Number(b.stage)).map(item=>String(item.letter||'')).filter(Boolean);
     window.__rootsCollectedLetters=letters;
     letters.forEach(letter=>{const chip=document.createElement('span');chip.className='word-letter';chip.textContent=letter;root.append(chip);});
     if(letters.length!==7){byId('word-feedback').textContent='Collect all seven station letters to unlock this challenge.';byId('word-form').hidden=true;}
-    else {byId('word-feedback').textContent='Hint: a gift — or the state of being here.';byId('word-form').hidden=false;}
+    else {byId('word-feedback').textContent='குறிப்பு: நம் பள்ளி நாட்களை நினைவூட்டும் இடம்!';byId('word-form').hidden=false;}
   }
   function renderPassport(entries=[]){
     const root=byId('route-passport');root.replaceChildren();const letters=new Map(entries.map(item=>[Number(item.stage),item.letter]));
@@ -290,7 +290,7 @@
     try{
       const result=await rpc('game_mark_word_solved');
       if(result?.error)throw new Error(result.error);
-      byId('word-feedback').textContent='Correct! PRESENT — you are ready for the final Sudoku.';
+      byId('word-feedback').textContent='சரியான விடை: பள்ளிக்கூடம்! இறுதி Sudoku-விற்கு தயாராகிவிட்டீர்கள்.';
       byId('word-feedback').classList.remove('error-text');
       byId('sudoku-stage').hidden=false;
       byId('word-form').hidden=true;
