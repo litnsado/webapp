@@ -20,6 +20,7 @@ function apply(){
  bar.querySelector('#roots-language').textContent=labels.lang[state.lang];
  bar.querySelector('#roots-theme').setAttribute('aria-pressed',String(state.theme==='light'));
  bar.querySelector('#roots-language').setAttribute('aria-pressed',String(state.lang==='ta'));
+ window.dispatchEvent(new CustomEvent('roots:preferenceschange',{detail:{...state}}));
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply,{once:true});else apply();
 window.addEventListener('storage',e=>{if(e.key===K.theme||e.key===K.lang){state.theme=localStorage.getItem(K.theme)||'dark';state.lang=localStorage.getItem(K.lang)||'en';apply();}});
