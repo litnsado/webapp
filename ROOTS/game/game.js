@@ -218,21 +218,39 @@
     })().finally(()=>{startPromise=null;});
     return startPromise;
   }
-  byId('access-form').addEventListener('submit',async event=>{
+  // The current verified-email page has no legacy access-code form.
+  const legacyAccessForm=byId('access-form');
+  if(legacyAccessForm) legacyAccessForm.addEventListener('submit',async event=>{
     event.preventDefault();clearMessage();
     const code=String(new FormData(event.currentTarget).get('access_code')||'').trim();
     if(!code){message('Enter the reunion access code.','error');return;}
     const button=event.currentTarget.querySelector('[type="submit"]');button.disabled=true;
     try{
-      let {data:{session},error}=await supabase.auth.getSession();if(error)throw error;
-      if(!session){const signed=await supabase.auth.signInAnonymously();if(signed.error)throw signed.error;session=signed.data.session;}
       const {error:verifyError}=await supabase.rpc('game_verify_event_code',{p_code:code});if(verifyError)throw verifyError;
-      message('Access approved. Choose your team.','success');
-      const status=await refreshStatus();if(!status?.registered){showOnly('team-panel');await loadTeamOptions('team-options');}
-    }catch(error){await supabase.auth.signOut().catch(()=>{});message(error.message||'Could not verify the reunion access code.','error');}
+      const status=await refreshStatus();if(!status?.registered)showOnly('team-panel');
+    }catch(error){message(error.message||'Could not verify the reunion access code.','error');}
     finally{button.disabled=false;}
   });
-  byId('team-form').addEventListener('submit',async event=>{event.preventDefault();clearMessage();const button=event.currentTarget.querySelector('[type=submit]');button.disabled=true;try{await joinSelectedTeam(event.currentTarget);}catch(error){message(error.message||'Could not register the team.','error');}finally{button.disabled=false;}});
+  byId('team-form').addEventListener('submit',async event=>{
+    event.preventDefault();clearMessage();
+    const form=event.currentTarget,data=new FormData(form);
+    const button=form.querySelector('[type="submit"]');button.disabled=true;
+    try{
+      const captain=String(data.get('display_name')||'').trim();
+      const teamName=String(data.get('new_team_name')||'').trim();
+      const teammates=String(data.get('teammate_names')||'').split(/\\r?\\n/).map(name=>name.trim()).filter(Boolean);
+      if(!captain||!teamName)throw new Error('Enter your name and team name.');
+      const result=await rpc('game_register_fresh_account',{
+        p_team_name:teamName,
+        p_captain_name:captain,
+        p_teammate_names:teammates
+      });
+      const status=await refreshStatus();
+      if(!status?.registered)throw new Error(result?.message||'Team registration did not complete. Refresh and check again.');
+      message('Team submitted for Game Master approval.','success');
+    }catch(error){message(error.message||'Could not register the team.','error');}
+    finally{button.disabled=false;}
+  });
   byId('switch-team-form').addEventListener('submit',async event=>{event.preventDefault();clearMessage();try{await joinSelectedTeam(event.currentTarget);}catch(error){message(error.message||'Could not change team.','error');}});
   
   
