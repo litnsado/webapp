@@ -75,12 +75,26 @@
     <section id="final-panel" class="panel final-panel" hidden>
       <p class="eyebrow">FINAL CHALLENGE</p><h2>Bring the pieces together</h2>
       <p id="final-intro" class="tamil-clue final-intro" lang="ta"></p>
-      <p class="muted">Fill each row, column and 2 × 2 box with 1–4 exactly once. Read the four digits on the top-left to bottom-right diagonal, in order, and enter them as your final code.</p>
-      <form id="finish-form" class="stack">
-        <div id="sudoku" class="sudoku" role="group" aria-label="4 by 4 Sudoku puzzle"></div>
-        <label>Final code<input name="final-code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" required></label>
-        <button class="button" type="submit">Submit final answer <span aria-hidden="true">→</span></button>
-      </form>
+      <section class="word-challenge" aria-labelledby="word-challenge-title">
+        <p class="eyebrow">FIRST · UNSCRAMBLE THE 7 LETTERS</p>
+        <h3 id="word-challenge-title">One word brings them together</h3>
+        <p class="muted">Arrange all seven collected letters to find a word that means both <strong>a gift</strong> and <strong>being here on time</strong>.</p>
+        <div id="word-letters" class="word-letters" aria-label="Your seven collected letters"></div>
+        <form id="word-form" class="stack">
+          <label for="final-word">Your seven-letter word</label>
+          <input id="final-word" name="final-word" type="text" maxlength="7" autocomplete="off" autocapitalize="characters" placeholder="Enter the word" required>
+          <button class="button" type="submit">Unlock Sudoku <span aria-hidden="true">→</span></button>
+        </form>
+        <p id="word-feedback" class="muted" aria-live="polite"></p>
+      </section>
+      <section id="sudoku-stage" hidden>
+        <p class="muted">Great! Now fill each row, column and 2 × 2 box with 1–4 exactly once. Read the four digits on the top-left to bottom-right diagonal, in order, and enter them as your final code.</p>
+        <form id="finish-form" class="stack">
+          <div id="sudoku" class="sudoku" role="group" aria-label="4 by 4 Sudoku puzzle"></div>
+          <label>Final code<input name="final-code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" required></label>
+          <button class="button" type="submit">Submit final answer <span aria-hidden="true">→</span></button>
+        </form>
+      </section>
       <div id="finished" class="finished" hidden><span>✦</span><h3>Attendance complete.</h3><p>Your team made it to the end.</p></div>
     </section>
     <footer>ROOTS · REUNION 2026 <span>Made of memories.</span></footer>
