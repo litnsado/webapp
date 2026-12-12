@@ -281,22 +281,25 @@
   byId('word-form').addEventListener('submit',async event=>{
     event.preventDefault();
     const answer=String(byId('final-word').value||'').toUpperCase().replace(/[^A-Z]/g,'');
-    if(answer!=='PRESENT'){
-      byId('word-feedback').textContent='Not quite. Hint: something you may give a friend, or your attendance at an event.';
-      byId('word-feedback').classList.add('error-text');
-      return;
-    }
     const button=event.currentTarget.querySelector('[type="submit"]');if(button)button.disabled=true;
     try{
-      const result=await rpc('game_mark_word_solved');
+      const result=await rpc('game_mark_word_solved',{p_answer:answer});
       if(result?.error)throw new Error(result.error);
-      byId('word-feedback').textContent='சரியான விடை: பள்ளிக்கூடம்! இறுதி Sudoku-விற்கு தயாராகிவிட்டீர்கள்.';
+      if(!result?.success){
+        byId('word-feedback').textContent=result?.message||'Not quite. Hint: think of the person who teaches a class.';
+        byId('word-feedback').classList.add('error-text');
+        if(button)button.disabled=false;
+        return;
+      }
+      byId('word-feedback').textContent='சரியான விடை: ஆசிரியர்! இறுதி Sudoku-விற்கு தயாராகிவிட்டீர்கள்.';
       byId('word-feedback').classList.remove('error-text');
       byId('sudoku-stage').hidden=false;
       byId('word-form').hidden=true;
       buildSudoku();
       byId('sudoku-stage').scrollIntoView({behavior:'smooth',block:'start'});
     }catch(error){
+      byId('word-feedback').textContent=error.message||'Could not save the final word. Please try again.';
+      byId('word-feedback').classList.add('error-text');
       message(error.message||'Could not save the final word. Please try again.','error');
       if(button)button.disabled=false;
     }
