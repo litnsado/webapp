@@ -38,19 +38,42 @@
     if (qs.has('display')) renderDisplay(state);
     return state;
   }
+  function renderLeaderboard(state) {
+    const summary=$('leaderboard-summary'); summary.replaceChildren();
+    const sessions=state.sessions||[];
+    for(const [key,info] of Object.entries(gameInfo)){
+      const session=sessions.find(item=>item.game_key===key);
+      const status=session?.status==='live'?'LIVE':session?.status==='paused'?'PAUSED':session?.status==='lobby'?'LOBBY OPEN':'CLOSED';
+      const item=document.createElement('div');item.className='leaderboard-game-status';
+      const name=document.createElement('strong');name.textContent=info[1];
+      const badge=document.createElement('span');badge.className='status-badge status-'+status.toLowerCase().replaceAll(' ','-');badge.textContent=status;
+      item.append(name,badge);summary.append(item);
+    }
+    const board=$('public-leaderboard');board.replaceChildren();
+    const entries=state.leaderboard||state.scores||[];
+    if(!entries.length){list(board,[],'No points published yet. Scores will appear here after the Game Master publishes results.');return;}
+    entries.slice().sort((x,y)=>(Number(y.points)||0)-(Number(x.points)||0)).forEach((entry,i)=>{
+      const game=gameInfo[entry.game_key]?.[1]||entry.game_key||'Game';
+      board.append(row(`${i+1}. ${entry.display_name||'Participant'} · ${Number(entry.points)||0} pts · ${game}`));
+    });
+  }
   function renderCards(state) {
     const root = $('game-cards'); root.replaceChildren();
+    let visible=0;
     for (const [key, [icon, title, description, url]] of Object.entries(gameInfo)) {
       const session = state.sessions?.find((s) => s.game_key === key);
-      // Real links make every game card reliable in embedded/mobile browsers.
+      const isSpecial=key==='last-attendance'||key==='democracy-chess';
+      const isOpen=isSpecial||['lobby','live','paused'].includes(session?.status);
+      if(!isOpen)continue;
+      visible++;
       const card = document.createElement('a'); card.className = 'game-card';
       card.href = url || `./?play=${encodeURIComponent(key)}`;
       const label = session?.status === 'live' ? ' · LIVE NOW' : session?.status === 'paused' ? ' · PAUSED' : session?.status === 'lobby' ? ' · LOBBY OPEN' : '';
       card.innerHTML = `<span class="game-icon">${icon}</span><h3></h3><p></p><span class="game-arrow" aria-hidden="true">↗</span>`;
       card.querySelector('h3').textContent = title + label; card.querySelector('p').textContent = description; root.append(card);
     }
-
-    const board=$('public-leaderboard'); if(board){const entries=state.leaderboard||[];list(board,entries,'Results will appear here after the Game Master publishes them.');entries.slice(0,10).forEach((entry,i)=>board.append(row(`${i+1}. ${entry.display_name} · ${entry.points} pts · ${gameInfo[entry.game_key]?.[1]||entry.game_key}`)));}
+    $('empty-games').hidden=visible>0;
+    renderLeaderboard(state);
   }
   function openGame(key) { activeGame = key; playRenderKey = null; if (!me) { $('join-panel').hidden=false; $('join-button').hidden=true; if(qs.get('join')==='guest') document.querySelector('#join-form [name="guest"]').checked=true; msg('Join first to take part in this game.'); return; } $('play-panel').hidden = false; $('participant-panel').hidden = true; $('play-title').textContent = gameInfo[key][1]; $('play-eyebrow').textContent = gameInfo[key][0] + '  ·  PARTICIPANT VIEW'; $('play-content').replaceChildren(); refresh().catch((e) => msg(e.message, true)); }
   function renderPlay(state) {
@@ -171,6 +194,14 @@
   function mountDualView(){const layout=$('master-layout');if(layout&&!layout.contains($('master-panel')))layout.append($('master-panel'));}
   function showParticipantPreview(){ if(!admin)return; $('master-layout').hidden=true; $('master-panel').hidden=true; $('participant-panel').hidden=false; $('portal-hero').hidden=true; $('join-button').hidden=true; $('welcome-name').textContent='Participant preview'; $('hub-eyebrow').textContent='PLAYER VIEW · PREVIEW'; $('hub-copy').textContent='This is the view participants see. Game actions still require a participant to join.'; $('back-to-control').hidden=false; renderCards(masterState||{}); }
   function showControlRoom(){ if(!admin)return; $('participant-panel').hidden=true; $('master-panel').hidden=false; $('master-layout').hidden=false; $('back-to-control').hidden=true; }
+  function activateLobbyTab(tab){
+    const games=tab==='games';
+    $('games-view').hidden=!games;$('leaderboard-view').hidden=games;
+    $('games-tab').classList.toggle('is-active',games);$('leaderboard-tab').classList.toggle('is-active',!games);
+    $('games-tab').setAttribute('aria-selected',String(games));$('leaderboard-tab').setAttribute('aria-selected',String(!games));
+  }
+  $('games-tab').onclick=()=>activateLobbyTab('games');
+  $('leaderboard-tab').onclick=()=>activateLobbyTab('leaderboard');
   $('participant-preview').onclick=showParticipantPreview;
   $('back-to-control').onclick=showControlRoom;
   $('master-button').onclick=()=>location.href='./?master=1';
