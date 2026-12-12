@@ -93,6 +93,14 @@
     const grid=byId('sudoku');grid.replaceChildren();
     for(let i=0;i<16;i++){const input=document.createElement('input');input.className=`sudoku-cell${givens[i]?' given':''}`;input.type='text';input.inputMode='numeric';input.pattern='[1-4]';input.maxLength=1;input.name=`cell-${i}`;input.setAttribute('aria-label',`Row ${Math.floor(i/4)+1}, column ${i%4+1}`);if(givens[i]){input.value=givens[i];input.readOnly=true;}else input.addEventListener('input',()=>{input.value=input.value.replace(/[^1-4]/g,'').slice(-1);});grid.append(input);}
   }
+  function renderFinalWordLetters(entries=[]){
+    const root=byId('word-letters');root.replaceChildren();
+    const letters=entries.slice().sort((a,b)=>Number(a.stage)-Number(b.stage)).map(item=>String(item.letter||'').toUpperCase()).filter(Boolean);
+    window.__rootsCollectedLetters=letters;
+    letters.forEach(letter=>{const chip=document.createElement('span');chip.className='word-letter';chip.textContent=letter;root.append(chip);});
+    if(letters.length!==7){byId('word-feedback').textContent='Collect all seven station letters to unlock this challenge.';byId('word-form').hidden=true;}
+    else {byId('word-feedback').textContent='Hint: a gift — or the state of being here.';byId('word-form').hidden=false;}
+  }
   function renderPassport(entries=[]){
     const root=byId('route-passport');root.replaceChildren();const letters=new Map(entries.map(item=>[Number(item.stage),item.letter]));
     for(let stage=1;stage<=7;stage++){const slot=document.createElement('span');slot.className=`passport-slot${letters.has(stage)?' filled':''}`;slot.textContent=letters.get(stage)||'·';slot.setAttribute('aria-label',letters.has(stage)?`Letter ${letters.get(stage)} collected`:'Letter not collected');root.append(slot);}
@@ -174,6 +182,7 @@
     byId('camera-scan-button').hidden=hasQr||status.waiting_to_start||status.route_complete;
     byId('route-complete-note').hidden=!status.route_complete;
     renderPassport(status.letters||[]);
+    renderFinalWordLetters(status.letters||[]);
     renderTeamExtras(status);
     byId('final-panel').hidden=!status.final_unlocked;
     if(status.route_complete&&!status.final_unlocked){byId('route-complete-note').classList.add('awaiting-release');} if(status.final_unlocked){const intro=await rpc('game_final_intro');byId('final-intro').textContent=intro.intro_ta||'';}
@@ -268,6 +277,22 @@
   byId('cancel-team-switch').addEventListener('click',()=>refreshStatus().catch(e=>message(e.message,true)));
   byId('camera-scan-button').addEventListener('click',()=>{clearMessage();startCameraScanner();});
   byId('stop-camera-scan').addEventListener('click',stopCameraScanner);
+  byId('word-form').addEventListener('submit',event=>{
+    event.preventDefault();
+    const answer=String(byId('final-word').value||'').toUpperCase().replace(/[^A-Z]/g,'');
+    const collected=(window.__rootsCollectedLetters||[]).join('');
+    if(answer!=='PRESENT'||answer.split('').sort().join('')!==collected.split('').sort().join('')){
+      byId('word-feedback').textContent='Not quite. Hint: something you may give a friend, or your attendance at an event.';
+      byId('word-feedback').classList.add('error-text');
+      return;
+    }
+    byId('word-feedback').textContent='Correct! PRESENT — you are ready for the final Sudoku.';
+    byId('word-feedback').classList.remove('error-text');
+    byId('sudoku-stage').hidden=false;
+    byId('word-form').hidden=true;
+    buildSudoku();
+    byId('sudoku-stage').scrollIntoView({behavior:'smooth',block:'start'});
+  });
   byId('finish-form').addEventListener('submit',async event=>{
     event.preventDefault();clearMessage();const cells=[...document.querySelectorAll('.sudoku-cell')].map(cell=>Number(cell.value));
     if(cells.some(n=>!Number.isInteger(n)||n<1||n>4)){message('Fill all 16 Sudoku cells with a number from 1 to 4.','error');return;}
