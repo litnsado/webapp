@@ -280,8 +280,7 @@
   byId('word-form').addEventListener('submit',event=>{
     event.preventDefault();
     const answer=String(byId('final-word').value||'').toUpperCase().replace(/[^A-Z]/g,'');
-    const collected=(window.__rootsCollectedLetters||[]).join('');
-    if(answer!=='PRESENT'||answer.split('').sort().join('')!==collected.split('').sort().join('')){
+    if(answer!=='PRESENT'){
       byId('word-feedback').textContent='Not quite. Hint: something you may give a friend, or your attendance at an event.';
       byId('word-feedback').classList.add('error-text');
       return;
