@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0B1020">
-  <title>The Last Attendance — ROOTS</title>
+  <title>Fresh Account — ROOTS</title>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="./game.css">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -17,13 +17,13 @@
 <body class="page page--game">
   <header class="game-topbar"><a class="game-brand" href="../index.html" aria-label="ROOTS home"><img src="../assets/logo/logo.svg" alt="" width="34" height="34">ROOTS</a><span class="event-date">ALUMNI REUNION · 2026</span></header>
   <main class="shell">
-    <section class="hero"><p class="eyebrow">2007 BATCH · TEAM CHALLENGE</p><h1>THE LAST<br><em>ATTENDANCE</em></h1><p class="hero-copy">Find the clue. Follow the trail. Finish the challenge.</p></section>
+    <section class="hero"><p class="eyebrow">2007 BATCH · TEAM CHALLENGE</p><h1>FRESH<br><em>ACCOUNT</em></h1><p class="hero-copy">Seven stations. One team. One final answer.</p></section>
     <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
 
     <section id="loading-panel" class="panel" role="status" aria-live="polite">
       <p class="eyebrow">REUNION PARTICIPANT ACCESS</p>
       <h2>Connecting to the hunt…</h2>
-      <p class="muted">Checking your reunion access and team. This may take a few seconds.</p>
+      <p class="muted">Checking your ROOTS account and team registration.</p>
       <span class="connection-spinner" aria-hidden="true"></span>
     </section>
 
@@ -34,29 +34,9 @@
       <button id="retry-load" class="button" type="button">Try again <span aria-hidden="true">↻</span></button>
     </section>
 
-    <section id="phone-login" class="panel" hidden>
-      <p class="eyebrow">REUNION PARTICIPANT ACCESS</p><h2>Enter the access code</h2>
-      <p class="muted">Enter the common code shared by the reunion organisers. Then choose your name and team.</p>
-      <form id="access-form" class="stack">
-        <label>Reunion access code<input name="access_code" type="password" autocomplete="off" required maxlength="80" placeholder="Enter access code"></label>
-        <button class="button" type="submit">Continue <span aria-hidden="true">→</span></button>
-      </form>
-    </section>
+    <section id="phone-login" class="panel" hidden><p class="eyebrow">ROOTS ACCOUNT REQUIRED</p><h2>Sign in to continue</h2><p class="muted">Fresh Account uses your verified ROOTS email or Google account. No SMS and no common reunion code.</p><a class="button" href="../account.html">Open ROOTS sign in →</a><p class="muted">After signing in, return to this page and refresh.</p></section>
 
-    <section id="team-panel" class="panel" hidden>
-      <p class="eyebrow">CHOOSE YOUR TEAM</p><h2>Join the hunt</h2>
-      <p class="muted">Your name is prefilled from your ROOTS Card or Google account; you can edit it. Join an existing team or create a new one. Team changes are allowed until that team completes its first station.</p>
-      <form id="team-form" class="stack">
-        <label>Your display name<input name="display_name" maxlength="60" required placeholder="Your name"></label>
-        <label>Available teams<select name="team_id" id="team-options"><option value="">Create a new team</option></select></label>
-        <div id="new-team-field" class="team-name-field">
-          <label for="new-team-name">New team name</label>
-          <div class="team-name-row"><input id="new-team-name" name="new_team_name" maxlength="48" minlength="2" placeholder="Your suggested team name"><button class="quiet-button" type="button" data-suggest-team-name>Suggest another</button></div>
-          <small class="team-name-hint">Each suggestion includes a unique code. You can edit the name.</small>
-        </div>
-        <button class="button" type="submit">Join selected team <span aria-hidden="true">→</span></button>
-      </form>
-    </section>
+    <section id="team-panel" class="panel" hidden><p class="eyebrow">TEAM REGISTRATION</p><h2>Create your team</h2><p class="muted">Enter your team name and the names of everyone in your team. Your ROOTS account email and UUID identify the team captain. Submit once; the Game Master will approve your team.</p><form id="team-form" class="stack"><label>Your name<input name="display_name" maxlength="60" required placeholder="Your full name"></label><label>Team name<input name="new_team_name" maxlength="48" minlength="2" required placeholder="Choose a team name"></label><label>Teammates' names<textarea name="teammate_names" maxlength="700" rows="4" placeholder="Enter one teammate name per line"></textarea></label><button class="button" type="submit">Submit for approval →</button></form></section>
 
     <section id="team-switch-panel" class="panel" hidden>
       <p class="eyebrow">TEAM SELECTION</p><h2>Change your team</h2>
@@ -89,7 +69,7 @@
 
     <section id="scan-panel" class="panel" hidden>
       <p class="eyebrow">FOLLOW YOUR CLUE</p><h2>Find the place it describes</h2>
-      <p id="route-instructions" class="muted">Follow your clue, then scan the QR sign at that place. Scanning automatically unlocks your next clue.</p><div id="start-wait-note" class="notice" hidden></div><button id="camera-scan-button" class="button camera-scan-button" type="button" hidden>Scan station QR with camera <span aria-hidden="true">⌗</span></button><div id="qr-scanner" class="qr-scanner" hidden><video id="qr-video" playsinline muted aria-label="Camera view for scanning the station QR code"></video><p class="muted">Point your camera at the station QR code.</p><button id="stop-camera-scan" class="quiet-button" type="button">Close camera</button></div><div id="route-complete-note" class="finished" hidden><span>✓</span><h3>All seven stations complete.</h3><p>Your Sudoku challenge is now open below.</p></div>
+      <p id="route-instructions" class="muted">Follow your clue, then scan the QR sign at that place. Scanning automatically unlocks your next clue.</p><div id="start-wait-note" class="notice" hidden></div><button id="camera-scan-button" class="button camera-scan-button" type="button" hidden>Scan station QR with camera <span aria-hidden="true">⌗</span></button><div id="qr-scanner" class="qr-scanner" hidden><video id="qr-video" playsinline muted aria-label="Camera view for scanning the station QR code"></video><p class="muted">Point your camera at the station QR code.</p><button id="stop-camera-scan" class="quiet-button" type="button">Close camera</button></div><div id="route-complete-note" class="finished" hidden><span>✓</span><h3>All seven stations complete.</h3><p>Please contact the Game Master to unlock your final Sudoku challenge.</p></div>
     </section>
 
     <section id="final-panel" class="panel final-panel" hidden>
