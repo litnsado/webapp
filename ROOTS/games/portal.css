@@ -56,3 +56,6 @@
  .master-layout .button-row{gap:5px}
  .master-layout>#participant-panel{position:sticky;top:6px;max-height:calc(100dvh - 12px);overflow:auto}
 }
+
+.master-layout.participant-only{grid-template-columns:minmax(0,1fr)}
+.master-layout.participant-only>#participant-panel{position:static;max-height:none}
