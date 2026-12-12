@@ -239,10 +239,10 @@
         mountDualView();
       } else {
         $('portal-hero').hidden=false;
-        $('portal-hero').querySelector('.portal-actions').hidden=true;
-        $('portal-hero').querySelector('.hero-copy').textContent='The Games Arena is currently closed. Please check back during the reunion.';
-        $('participant-panel').hidden=true;
-        $('join-button').hidden=true;
+        $('portal-hero').querySelector('.portal-actions').hidden=false;
+        $('portal-hero').querySelector('.hero-copy').textContent='Choose an open game or check the live leaderboard.';
+        $('participant-panel').hidden=false;
+        $('join-button').hidden=Boolean(me);
       }
       if (!admin && !qs.has('master') && !qs.has('display')) {
         const authState=await roots.getAuthState();
