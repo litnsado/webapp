@@ -315,7 +315,7 @@
     catch(e){msg(e.message||'Could not open Google sign-in.',true);button.disabled=false;}
   };
   function mountDualView(){const layout=$('master-layout');if(layout&&!layout.contains($('master-panel')))layout.append($('master-panel'));}
-  function showParticipantPreview(){ if(!admin)return; $('master-layout').hidden=true; $('master-panel').hidden=true; $('participant-panel').hidden=true; $('portal-hero').hidden=false; $('portal-hero').querySelector('.portal-actions').hidden=true; $('portal-hero').querySelector('.hero-copy').textContent='Participant view is currently closed.'; $('back-to-control').hidden=true; }
+  function showParticipantPreview(){ if(!admin)return; $('master-layout').hidden=true; $('master-panel').hidden=true; $('portal-hero').hidden=true; $('participant-panel').hidden=false; $('join-button').hidden=true; $('welcome-name').textContent='Participant preview'; $('hub-eyebrow').textContent='PLAYER VIEW · PREVIEW'; $('hub-copy').textContent='This is the view participants see. Game actions still require a participant to join.'; $('back-to-control').hidden=false; renderCards(masterState||{}); }
   function showControlRoom(){ if(!admin)return; $('portal-hero').hidden=true; $('participant-panel').hidden=true; $('master-panel').hidden=false; $('master-layout').hidden=false; $('back-to-control').hidden=true; }
   function activateLobbyTab(tab){
     const views={games:'games-view',leaderboard:'leaderboard-view',progress:'progress-view'};
