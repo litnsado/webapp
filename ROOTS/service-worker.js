@@ -1,5 +1,5 @@
 /* ROOTS service worker — offline-first shell, fresh data */
-const VERSION = 'roots-v33';
+const VERSION = 'roots-v34';
 const SHELL      = `${VERSION}-shell`;
 const RUNTIME    = `${VERSION}-runtime`;
 const IMAGES     = `${VERSION}-images`;
@@ -7,6 +7,7 @@ const IMAGES     = `${VERSION}-images`;
 const SHELL_ASSETS = [
   './',
   'index.html',
+  'reunion-countdown.html',
   'directory.html',
   'onboard.html',
   'profile.html',
