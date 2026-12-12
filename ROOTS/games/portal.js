@@ -20,9 +20,9 @@
     'democracy-chess':['ஜனநாயக சதுரங்கம்','அனைவரும் வாக்களித்து அடுத்த நகர்வைத் தீர்மானிக்கலாம்.']
   };
   let language=localStorage.getItem('roots.language')||'en';
-  function applyPreferences(){ language=localStorage.getItem('roots.language')||'en'; if(masterState)renderCards(masterState); $('hub-copy').textContent=language==='ta'?'திறந்திருக்கும் விளையாட்டைத் தேர்ந்தெடுக்கவும் அல்லது மதிப்பெண் பட்டியலைப் பார்க்கவும்.':'Choose an open game or check the live leaderboard.'; $('games-tab').textContent=language==='ta'?'கிடைக்கும் விளையாட்டுகள்':'Available Games'; $('leaderboard-tab').textContent=language==='ta'?'மதிப்பெண் பட்டியல்':'Leaderboard'; $('empty-games').textContent=language==='ta'?'தற்போது விளையாட்டுகள் எதுவும் திறக்கப்படவில்லை. கேம் மாஸ்டர் விரைவில் திறப்பார்.':'No games are open right now. The Game Master will open the lobby shortly.'; }
+  function applyPreferences(){ language=localStorage.getItem('roots.language')||'en'; if(masterState)renderCards(masterState); $('hub-copy').textContent=language==='ta'?'திறந்திருக்கும் விளையாட்டைத் தேர்ந்தெடுக்கவும் அல்லது மதிப்பெண் பட்டியலைப் பார்க்கவும்.':'Choose an open game or check the live leaderboard.'; $('games-tab').textContent=language==='ta'?'கிடைக்கும் விளையாட்டுகள்':'Available Games'; $('leaderboard-tab').textContent=language==='ta'?'விளையாட்டு மதிப்பெண்கள்':'Arena Scores'; $('progress-tab').textContent=language==='ta'?'புதையல் வேட்டை நேரலை':'Treasure Hunt Live'; $('empty-games').textContent=language==='ta'?'தற்போது விளையாட்டுகள் எதுவும் திறக்கப்படவில்லை. கேம் மாஸ்டர் விரைவில் திறப்பார்.':'No games are open right now. The Game Master will open the lobby shortly.'; }
   window.addEventListener('roots:preferenceschange',applyPreferences);
-  let me = null; let admin = false; let selectedParticipants = new Set(); let activeGame = null; let channel = null; let poll = null; let timerTick = null; let drawing = false; let lastPoint = null; let masterState = null; let playRenderKey = null;
+  let me = null; let admin = false; let selectedParticipants = new Set(); let activeGame = null; let channel = null; let poll = null; let timerTick = null; let drawing = false; let lastPoint = null; let masterState = null; let playRenderKey = null; let treasurePoll = null;
   const qs = new URLSearchParams(location.search);
   const msg = (text, error = false) => { const n = $('portal-notice'); n.textContent = text; n.className = `notice${error ? ' error' : ''}`; n.hidden = false; };
   const clearMsg = () => { $('portal-notice').hidden = true; };
@@ -67,6 +67,57 @@
       const game=gameInfo[entry.game_key]?.[1]||entry.game_key||'Game';
       board.append(row(`${i+1}. ${entry.display_name||'Participant'} · ${Number(entry.points)||0} pts · ${game}`));
     });
+  }
+  async function refreshTreasureBoard() {
+    const root=$('treasure-progress-board'),meta=$('treasure-scoring');
+    if(!root||!meta)return;
+    const data=await rpc('game_public_leaderboard');
+    const stationCount=Number(data?.station_count)||7;
+    const stationPoints=Number(data?.station_points)||0;
+    meta.replaceChildren();
+    const scoring=[
+      [`${stationCount} active QR stations`,`${stationPoints.toFixed(2)} pts each · 50 pts total`],
+      ['Final word · PRESENT','20 pts'],
+      ['Final Sudoku','30 pts'],
+      ['Maximum score','100 pts']
+    ];
+    scoring.forEach(([label,value])=>{
+      const card=document.createElement('article');card.className='score-rule';
+      const title=document.createElement('span');title.textContent=label;
+      const amount=document.createElement('strong');amount.textContent=value;
+      card.append(title,amount);meta.append(card);
+    });
+    root.replaceChildren();
+    const teams=Array.isArray(data?.teams)?data.teams:[];
+    if(!teams.length){
+      const empty=document.createElement('div');empty.className='live-empty';empty.textContent='No approved Treasure Hunt teams yet. Team progress will appear here once teams are approved.';root.append(empty);
+    } else {
+      teams.forEach((team,index)=>{
+        const card=document.createElement('article');card.className='treasure-team-card';
+        const top=document.createElement('div');top.className='treasure-team-top';
+        const rank=document.createElement('span');rank.className='treasure-rank';rank.textContent='#'+(index+1);
+        const name=document.createElement('strong');name.className='treasure-team-name';name.textContent=team.team_name||'Team';
+        const points=document.createElement('strong');points.className='treasure-points';points.textContent=(Number(team.points)||0).toFixed(2)+' / 100';
+        top.append(rank,name,points);
+        const track=document.createElement('div');track.className='treasure-track';track.setAttribute('role','progressbar');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax',String(stationCount));track.setAttribute('aria-valuenow',String(team.progress_count||0));
+        const fill=document.createElement('span');fill.style.width=Math.min(100,(Number(team.progress_count)||0)/stationCount*100)+'%';track.append(fill);
+        const details=document.createElement('div');details.className='treasure-team-details';
+        const station=document.createElement('span');station.textContent=`QR stations: ${team.progress_count||0}/${stationCount}`;
+        const word=document.createElement('span');word.className=team.word_complete?'is-done':'is-pending';word.textContent=team.word_complete?'✓ PRESENT':'○ PRESENT pending';
+        const sudoku=document.createElement('span');sudoku.className=team.sudoku_complete?'is-done':'is-pending';sudoku.textContent=team.sudoku_complete?'✓ Sudoku complete':'○ Sudoku pending';
+        details.append(station,word,sudoku);
+        const footer=document.createElement('div');footer.className='treasure-team-footer';
+        const finish=document.createElement('span');finish.textContent=team.finished_at?'Finished · '+new Date(team.finished_at).toLocaleString():'In progress';
+        const elapsed=document.createElement('span');elapsed.textContent=team.elapsed_seconds!=null?'Time · '+formatElapsed(team.elapsed_seconds):'';
+        footer.append(finish,elapsed);
+        card.append(top,track,details,footer);root.append(card);
+      });
+    }
+    $('treasure-updated').textContent='Last updated · '+new Date().toLocaleTimeString();
+  }
+  function formatElapsed(seconds){
+    const n=Math.max(0,Number(seconds)||0),h=Math.floor(n/3600),m=Math.floor((n%3600)/60),s=n%60;
+    return h?`${h}h ${m}m ${s}s`:m?`${m}m ${s}s`:`${s}s`;
   }
   function renderCards(state) {
     const root = $('game-cards'); root.replaceChildren();
@@ -207,14 +258,19 @@
   function showParticipantPreview(){ if(!admin)return; $('master-layout').hidden=true; $('master-panel').hidden=true; $('participant-panel').hidden=false; $('portal-hero').hidden=true; $('join-button').hidden=true; $('welcome-name').textContent='Participant preview'; $('hub-eyebrow').textContent='PLAYER VIEW · PREVIEW'; $('hub-copy').textContent='This is the view participants see. Game actions still require a participant to join.'; $('back-to-control').hidden=false; renderCards(masterState||{}); }
   function showControlRoom(){ if(!admin)return; $('participant-panel').hidden=true; $('master-panel').hidden=false; $('master-layout').hidden=false; $('back-to-control').hidden=true; }
   function activateLobbyTab(tab){
-    const games=tab==='games';
-    $('games-view').hidden=!games;$('leaderboard-view').hidden=games;
-    $('games-tab').classList.toggle('is-active',games);$('leaderboard-tab').classList.toggle('is-active',!games);
-    $('games-tab').setAttribute('aria-selected',String(games));$('leaderboard-tab').setAttribute('aria-selected',String(!games));
+    const views={games:'games-view',leaderboard:'leaderboard-view',progress:'progress-view'};
+    Object.entries(views).forEach(([key,id])=>{
+      const active=key===tab;$(id).hidden=!active;
+      const button=$(key==='games'?'games-tab':key==='leaderboard'?'leaderboard-tab':'progress-tab');
+      button.classList.toggle('is-active',active);button.setAttribute('aria-selected',String(active));
+    });
+    if(tab==='progress')refreshTreasureBoard().catch(e=>msg(e.message,true));
   }
   applyPreferences();
   $('games-tab').onclick=()=>activateLobbyTab('games');
   $('leaderboard-tab').onclick=()=>activateLobbyTab('leaderboard');
+  $('progress-tab').onclick=()=>activateLobbyTab('progress');
+  treasurePoll=setInterval(()=>{if(!$('progress-view').hidden)refreshTreasureBoard().catch(()=>{});},10000);
   $('participant-preview').onclick=showParticipantPreview;
   $('back-to-control').onclick=showControlRoom;
   $('master-button').onclick=()=>location.href='./?master=1';
