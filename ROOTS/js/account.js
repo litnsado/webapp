@@ -77,7 +77,7 @@
         if (current.isAnonymous) {
           const profile = await ROOTS.getMyProfile(true).catch(() => null);
           const guestData = profile ? 'your ROOTS card and game activity' : 'any game activity';
-          if (!window.confirm(`This browser has guest access. Signing in with Google will switch away from this guest account, and ${guestData} will stay with it. To keep that data, connect Google from the guest account first. Continue?`)) return;
+          if (!window.confirm(`This browser has guest access. Signing in with your existing Google account will switch to that ROOTS account. ${guestData} will remain attached to this guest account and will not be merged. Continue?`)) return;
         }
         await ROOTS.signInWithGoogle();
       } else {
@@ -86,6 +86,12 @@
       message('Opening Google sign-in…');
     } catch (error) {
       const detail = String(error?.message || 'Could not start Google sign-in.');
+      const identityAlreadyUsed = /identity.*already.*(linked|exists)|already.*linked.*identity/i.test(detail)
+        || error?.code === 'identity_already_exists';
+      if (action === 'link' && identityAlreadyUsed) {
+        message('This Google account is already connected to another ROOTS account. It cannot be attached to this guest account. Use “Sign in with my existing Google account” instead. Your guest card and activity remain separate.', 'error');
+        return;
+      }
       const setupHint = /provider|unsupported|not enabled/i.test(detail)
         ? ' Google sign-in needs to be enabled in the Supabase Auth settings first.'
         : /identity|linking/i.test(detail)
@@ -95,6 +101,7 @@
     } finally { button.disabled = false; }
   }
 
+  $('#signin-google-guest').addEventListener('click', (event) => runGoogle('signin', event.currentTarget));
   $('#connect-google').addEventListener('click', (event) => runGoogle('link', event.currentTarget));
   $('#link-google-member').addEventListener('click', (event) => runGoogle('link', event.currentTarget));
   $('#signin-google').addEventListener('click', (event) => runGoogle('signin', event.currentTarget));
