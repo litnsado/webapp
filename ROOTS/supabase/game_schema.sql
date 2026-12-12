@@ -298,8 +298,8 @@ begin
     if p_grid[v_i + 1] <> v_solution[v_i + 1] then return jsonb_build_object('error', 'Answer not accepted.'); end if;
   end loop;
   -- Independently enforce Sudoku constraints and the printed givens.
-  if p_grid[1] <> 1 or p_grid[4] <> 4 or p_grid[6] <> 4 or p_grid[7] <> 1 or
-     p_grid[10] <> 1 or p_grid[11] <> 4 or p_grid[13] <> 4 or p_grid[16] <> 1 then
+  if p_grid[2] <> 2 or p_grid[3] <> 3 or p_grid[5] <> 3 or p_grid[8] <> 2 or
+     p_grid[10] <> 1 or p_grid[12] <> 3 or p_grid[13] <> 4 or p_grid[15] <> 2 then
     return jsonb_build_object('error', 'Answer not accepted.');
   end if;
   for v_i in 0..3 loop

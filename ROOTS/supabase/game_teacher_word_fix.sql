@@ -29,7 +29,7 @@ begin
   if v_count < 7 then raise exception 'Complete all seven stations first.'; end if;
   v_answer := upper(regexp_replace(coalesce(p_answer,''), '[^A-Za-z]', '', 'g'));
   if v_answer <> 'TEACHER' then
-    return jsonb_build_object('success',false,'message','Not quite. Hint: think of the person who teaches a class.');
+    return jsonb_build_object('success',false,'message','Not quite. Rearrange the seven letters and try again.');
   end if;
   update public.game_teams set word_solved_at=coalesce(word_solved_at,now()) where id=v_team
     returning word_solved_at into v_word_at;

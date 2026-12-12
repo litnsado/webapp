@@ -3,13 +3,16 @@
   const ROOTS = window.ROOTS;
   const supabase = ROOTS && ROOTS.client;
   const byId = (id) => document.getElementById(id);
-  const givens = { 0: '1', 3: '4', 5: '4', 6: '1', 9: '1', 10: '4', 12: '4', 15: '1' };
+  if(byId('final-word'))byId('final-word').value='';
+  const givens = { 1: '2', 2: '3', 4: '3', 7: '2', 9: '1', 11: '3', 12: '4', 14: '2' };
   const qs = new URLSearchParams(location.search);
   let busy = false, qrConsumed = false, cameraStream = null, scannerTimer = null;
   let currentStatus = null;
   let startPromise = null;
   let participantName = '';
   let availableTeamNames = new Set();
+  let scrambledLettersKey = '';
+  let scrambledLetters = [];
 
   function emailName(email) {
     const localPart=String(email||'').split('@')[0];
@@ -96,10 +99,16 @@
   function renderFinalWordLetters(entries=[]){
     const root=byId('word-letters');root.replaceChildren();
     const letters=entries.slice().sort((a,b)=>Number(a.stage)-Number(b.stage)).map(item=>String(item.letter||'')).filter(Boolean);
-    window.__rootsCollectedLetters=letters;
-    letters.forEach(letter=>{const chip=document.createElement('span');chip.className='word-letter';chip.textContent=letter;root.append(chip);});
+    const signature=letters.join('');
+    if(signature!==scrambledLettersKey){
+      scrambledLettersKey=signature;
+      scrambledLetters=letters.slice();
+      for(let i=scrambledLetters.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[scrambledLetters[i],scrambledLetters[j]]=[scrambledLetters[j],scrambledLetters[i]];}
+      if(scrambledLetters.length>1&&scrambledLetters.join('')===signature){[scrambledLetters[0],scrambledLetters[1]]=[scrambledLetters[1],scrambledLetters[0]];}
+    }
+    scrambledLetters.forEach(letter=>{const chip=document.createElement('span');chip.className='word-letter';chip.textContent=letter;root.append(chip);});
     if(letters.length!==7){byId('word-feedback').textContent='Collect all seven station letters to unlock this challenge.';byId('word-form').hidden=true;}
-    else {byId('word-feedback').textContent='குறிப்பு: நம் பள்ளி நாட்களை நினைவூட்டும் இடம்!';byId('word-form').hidden=false;}
+    else {byId('word-feedback').textContent='ஏழு எழுத்துகளையும் கலந்து, சரியான சொல்லைக் கண்டுபிடிக்கவும்.';byId('word-form').hidden=false;}
   }
   function renderPassport(entries=[]){
     const root=byId('route-passport');root.replaceChildren();const letters=new Map(entries.map(item=>[Number(item.stage),item.letter]));
@@ -286,7 +295,7 @@
       const result=await rpc('game_mark_word_solved',{p_answer:answer});
       if(result?.error)throw new Error(result.error);
       if(!result?.success){
-        byId('word-feedback').textContent=result?.message||'Not quite. Hint: think of the person who teaches a class.';
+        byId('word-feedback').textContent=result?.message||'Not quite. Rearrange the seven letters and try again.';
         byId('word-feedback').classList.add('error-text');
         if(button)button.disabled=false;
         return;
