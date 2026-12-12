@@ -9,7 +9,8 @@
     'hot-seat': ['🔥', 'The Hot Seat', 'Send an anonymous question for the classmate in front of the room. The host reviews every question first.'],
     'blind-artist': ['🎨', 'Blind Artist', 'Draw the reunion prompt without looking at your canvas. Your team has one minute to guess.'],
     '60-second': ['⏱️', '60-Second Challenge', 'Take on a quick round, submit your result, and watch the live scoreboard.'],
-    'democracy-chess': ['♟️', 'Democracy Chess · ஜனநாயக சதுரங்கம்', 'The whole team votes directly on the chessboard. Majority decides; the earliest current vote breaks a tie.', './democracy-chess/']
+    'democracy-chess': ['♟️', 'Democracy Chess · ஜனநாயக சதுரங்கம்', 'The whole team votes directly on the chessboard. Majority decides; the earliest current vote breaks a tie.', './democracy-chess/'],
+    'tamil-music-quiz': ['🎵', 'Tamil Music Quiz', 'Listen to the clip and name the song.', './music-quiz/']
   };
 
   const gameTamil={
@@ -17,7 +18,8 @@
     'hot-seat':['ஹாட் சீட்','முன்னால் அமர்ந்திருக்கும் நண்பருக்கான கேள்வியை ரகசியமாக அனுப்புங்கள்.'],
     'blind-artist':['கண்மூடி ஓவியம்','பார்க்காமல் படத்தை வரையுங்கள். உங்கள் குழு அதை ஒரு நிமிடத்தில் கண்டுபிடிக்க வேண்டும்.'],
     '60-second':['60 விநாடி சவால்','விரைவான சவாலில் பங்கேற்று உங்கள் முடிவைப் பதிவு செய்யுங்கள்.'],
-    'democracy-chess':['ஜனநாயக சதுரங்கம்','அனைவரும் வாக்களித்து அடுத்த நகர்வைத் தீர்மானிக்கலாம்.']
+    'democracy-chess':['ஜனநாயக சதுரங்கம்','அனைவரும் வாக்களித்து அடுத்த நகர்வைத் தீர்மானிக்கலாம்.'],
+    'tamil-music-quiz':['தமிழ் இசை வினாடி வினா','பாடல் துணுக்கைக் கேட்டு பாடலைக் கண்டுபிடிக்கவும்.']
   };
   let language=localStorage.getItem('roots.language')||'en';
   const t = (english, tamil) => language === 'ta' ? tamil : english;
@@ -161,7 +163,7 @@
     let visible=0;
     for (const [key, [icon, title, description, url]] of Object.entries(gameInfo)) {
       const session = state.sessions?.find((s) => s.game_key === key);
-      const isOpen=key==='last-attendance'||['lobby','live','paused'].includes(session?.status);
+      const isOpen=key==='last-attendance'||key==='tamil-music-quiz'||['lobby','live','paused'].includes(session?.status);
       if(!isOpen)continue;
       visible++;
       const card = document.createElement('a'); card.className = 'game-card';

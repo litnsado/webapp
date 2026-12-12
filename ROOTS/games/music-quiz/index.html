@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B1020"><title>Tamil Music Quiz — ROOTS</title>
+  <link rel="stylesheet" href="../../css/style.css"><link rel="stylesheet" href="../portal.css?v=20"><link rel="stylesheet" href="./music-quiz.css?v=1">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="../../js/supabase.js"></script><script defer src="../../js/app.js"></script>
+  <script defer src="./music-quiz.js?v=1"></script>
+</head>
+<body class="page page--game portal-page music-page">
+  <header class="game-topbar"><a class="game-brand" href="../../index.html"><img src="../../assets/logo/logo.svg" alt="" width="34" height="34">ROOTS</a><a class="event-date" href="../">GAMES ARENA</a></header>
+  <main class="portal-shell music-shell">
+    <section class="portal-hero"><p class="eyebrow">SSLC BATCH 2006–07 · GAMES ARENA</p><h1>TAMIL MUSIC <em>QUIZ</em></h1><p class="hero-copy">Hear the clip. Name the song. Request a movie clue if you need one.</p><div class="portal-actions"><a class="quiet-button" href="../">Back to Games Arena</a><a id="music-master-link" class="quiet-button" href="?master=1">Game Master</a></div></section>
+    <div id="music-notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <section id="music-join" class="panel" hidden><p class="eyebrow">PARTICIPANT ACCESS</p><h2>Join to play</h2><p class="muted">Use your ROOTS profile name, or join as a reunion guest.</p><form id="music-join-form" class="stack"><label>Your display name<input name="display_name" maxlength="60" required placeholder="How should we call you?"></label><label class="check-label"><input name="guest" type="checkbox"> I’m joining as a reunion guest</label><button class="button" type="submit">Join and play <span>→</span></button></form></section>
+    <section id="music-player" class="panel" hidden><div class="section-head"><div><p id="music-round-label" class="eyebrow">ROUND</p><h2>Listen and identify the song</h2></div><span id="music-progress" class="live-pill">ROUND 1</span></div><div id="music-round-content"></div></section>
+    <section id="music-review" class="panel" hidden><p class="eyebrow">FINAL ANSWERS</p><h2 id="music-score"></h2><p class="muted">Your answer, the actual song title, and your result for every round.</p><div id="music-review-list" class="music-review-list"></div></section>
+    <section id="music-master-login" class="panel" hidden><p class="eyebrow">GAME MASTER</p><h2>Sign in to manage rounds</h2><p class="muted">Use your ROOTS administrator account.</p><form id="music-master-login-form" class="stack"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="button" type="submit">Open round manager <span>→</span></button></form></section>
+    <section id="music-master" hidden>
+      <div class="panel music-admin-intro"><div><p class="eyebrow">CONTROL ROOM · GAME MASTER</p><h2>Tamil Music Quiz rounds</h2><p class="muted">Upload an audio clip, save its song answer, and add four movie choices: one verified answer plus three distractors.</p></div><a class="quiet-button" href="../?master=1">Main Game Central</a></div>
+      <form id="music-round-form" class="panel stack music-round-form">
+        <h3 id="music-form-title">Add a round</h3><input type="hidden" name="id"><input type="hidden" name="audio_path">
+        <label>Round order<input name="sort_order" type="number" min="1" max="999" value="1" required></label>
+        <label>Audio clip (MP3, OGG, WAV, M4A or WebM, up to 50 MB)<input name="audio_file" type="file" accept="audio/mpeg,audio/ogg,audio/wav,audio/mp4,audio/webm,.mp3,.ogg,.wav,.m4a,.webm"></label>
+        <audio id="music-admin-preview" controls hidden></audio>
+        <label>Correct song title<input name="song_answer" maxlength="160" required placeholder="Song name only"></label>
+        <label>Correct movie name<input name="movie_answer" maxlength="160" required placeholder="Verified movie title"></label>
+        <label>Three different distractor movie names<input name="distractors" maxlength="500" required placeholder="Separate with commas"></label>
+        <label class="check-label"><input name="published" type="checkbox" checked> Publish this round for participants</label>
+        <div class="button-row"><button class="button" type="submit">Save round <span>→</span></button><button id="music-form-reset" class="quiet-button" type="button">Clear form</button></div>
+      </form>
+      <section class="panel"><div class="section-head"><div><p class="eyebrow">ROUND LIBRARY</p><h3>Manage rounds</h3></div><button id="music-refresh" class="quiet-button" type="button">Refresh</button></div><div id="music-round-list" class="music-round-list"></div></section>
+    </section>
+    <footer>ROOTS · REUNION 2026 <span>Made of memories.</span></footer>
+  </main>
+</body>
+</html>

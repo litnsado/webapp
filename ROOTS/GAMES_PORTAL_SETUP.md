@@ -5,6 +5,7 @@ The Games Arena is a static module inside the existing ROOTS PWA. It reuses the 
 ## What is included
 
 - Games Hub with The Last Attendance, The Hot Seat, Blind Artist, and 60-Second Challenge.
+- Tamil Music Quiz with participant song-title answers, optional four-movie clues, final answer review, and Game Master audio-round management.
 - Existing ROOTS anonymous session for event guests. ROOTS members can join through their approved profile; guests scan the Game Master QR and enter a display name.
 - Separate Game Master sign-in storage so it does not replace the ROOTS participant session.
 - Game Master dual-screen workspace (control room and the exact participant view side by side), lobby initiation, manual participant selection/deselection, confirmation, start, pause/resume, end, results, and ROOTS leaderboard publishing. The compact two-column workspace is retained on mobile so the desktop control layout can be used on a phone. The existing treasure hunt remains in its own interface and is linked from the hub and control center.
@@ -19,6 +20,8 @@ The Games Arena is a static module inside the existing ROOTS PWA. It reuses the 
 5. No Storage bucket change is needed. Blind Artist drawings are size-limited and stored as event submissions in Postgres. For a bigger or recurring art library, move these images to a private Storage bucket in a separately reviewed migration.
 
 The migrations enable RLS throughout. Browser users get no direct write access: submissions and controls go through scoped RPC functions. Read grants are limited by RLS: participants can read sessions, scores, and the projector's current display state; the Game Master can read participant names, moderated questions, drawings, and challenge submissions. Question author IDs are stored separately in a table with no browser grants and are never included in the state response.
+
+For the Tamil Music Quiz, apply `supabase/tamil_music_quiz.sql` once. Its private `roots-music-quiz` bucket and tables are additive. Only joined participants can fetch audio for published rounds; only ROOTS admins can upload or manage audio and answer keys. The participant RPC never returns song answers until all published rounds have been answered and the final review is requested. The Game Master tools are at `games/music-quiz/?master=1`; rounds and audio can be added without another site deployment.
 
 The existing treasure hunt setup is independent: follow `GAME_BUILD_PLAN.md`, including its separate schema and seed steps. Existing placeholder clues/codes still need the original event copy before that game can run.
 
