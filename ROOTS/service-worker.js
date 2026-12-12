@@ -1,5 +1,5 @@
 /* ROOTS service worker — offline-first shell, fresh data */
-const VERSION = 'roots-v34';
+const VERSION = 'roots-v35';
 const SHELL      = `${VERSION}-shell`;
 const RUNTIME    = `${VERSION}-runtime`;
 const IMAGES     = `${VERSION}-images`;
@@ -27,6 +27,8 @@ const SHELL_ASSETS = [
   'games/democracy-chess/chess.css',
   'games/democracy-chess/chess.js',
   'css/style.css',
+  'css/preferences.css',
+  'js/preferences.js',
   'css/account.css',
   'js/app.js',
   'js/directory.js',
