@@ -124,12 +124,12 @@
     let visible=0;
     for (const [key, [icon, title, description, url]] of Object.entries(gameInfo)) {
       const session = state.sessions?.find((s) => s.game_key === key);
-      const isOpen=['lobby','live','paused'].includes(session?.status);
+      const isOpen=key==='last-attendance'||['lobby','live','paused'].includes(session?.status);
       if(!isOpen)continue;
       visible++;
       const card = document.createElement('a'); card.className = 'game-card';
       card.href = url || `./?play=${encodeURIComponent(key)}`;
-      const label = session?.status === 'live' ? (language==='ta'?' · நேரலை':' · LIVE NOW') : session?.status === 'paused' ? (language==='ta'?' · இடைநிறுத்தம்':' · PAUSED') : session?.status === 'lobby' ? (language==='ta'?' · திறந்துள்ளது':' · LOBBY OPEN') : '';
+      const label = session?.status === 'live' ? (language==='ta'?' · நேரலை':' · LIVE NOW') : session?.status === 'paused' ? (language==='ta'?' · இடைநிறுத்தம்':' · PAUSED') : session?.status === 'lobby' ? (language==='ta'?' · திறந்துள்ளது':' · LOBBY OPEN') : key==='last-attendance' ? (language==='ta'?' · அணிப் பதிவு':' · TEAM REGISTRATION') : '';
       card.innerHTML = `<span class="game-icon">${icon}</span><h3></h3><p></p><span class="game-arrow" aria-hidden="true">↗</span>`;
       const localized=language==='ta'?(gameTamil[key]||[title,description]):[title,description];
       card.querySelector('h3').textContent = localized[0] + label; card.querySelector('p').textContent = localized[1]; root.append(card);
