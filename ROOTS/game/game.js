@@ -46,7 +46,7 @@
   function message(text, kind = 'info') { const node=byId('notice'); node.textContent=text; node.className=`notice ${kind}`; node.hidden=false; }
   function clearMessage() { byId('notice').hidden=true; }
   function showOnly(id) {
-    ['loading-panel','load-error-panel','phone-login','team-panel','team-switch-panel','approval-pending','welcome','scan-panel','final-panel'].forEach((key)=>{byId(key).hidden=key!==id;});
+    ['loading-panel','load-error-panel','phone-login','team-panel','team-switch-panel','approval-pending','welcome','final-panel'].forEach((key)=>{byId(key).hidden=key!==id;});
   }
   function stopCameraScanner() {
     if(scannerTimer) window.clearTimeout(scannerTimer); scannerTimer=null;
