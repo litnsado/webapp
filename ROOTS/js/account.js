@@ -208,6 +208,18 @@
         if (providers.has('google')) message(state.isAnonymous ? 'Google is connected. Your guest ROOTS account and card are preserved.' : 'You’re signed in with Google. Your ROOTS account is ready.');
         else message('Google returned to ROOTS, but no Google identity is linked to this account. If Supabase showed an error, use that message to fix the provider setup; otherwise try again from this same guest/member account.', 'error');
         const clean = new URL(location.href); clean.searchParams.delete('google'); history.replaceState(history.state, '', clean);
+        const returnTo = sessionStorage.getItem('roots.auth.returnTo');
+        if (!state.isAnonymous && returnTo) {
+          sessionStorage.removeItem('roots.auth.returnTo');
+          try {
+            const target = new URL(returnTo, location.href);
+            const base = new URL('./', location.href);
+            if (target.origin === base.origin && target.pathname.startsWith(base.pathname)) {
+              location.replace(target.href);
+              return;
+            }
+          } catch (_) {}
+        }
       }
       if (params.has('email-confirmed')) {
         message('Email confirmed. Set a password below so you can sign in on another device.');
