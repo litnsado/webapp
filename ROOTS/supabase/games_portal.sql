@@ -137,12 +137,28 @@ grant execute on function public.portal_state() to authenticated;
 
 create or replace function public.portal_start(p_game_key text,p_prompt text default '') returns jsonb
 language plpgsql security definer set search_path=pg_catalog,auth,public
-as $$ begin
+as $
+declare v_started text;
+begin
   if not public.portal_is_admin() then raise exception 'Game Master access required.'; end if;
   if p_game_key not in ('hot-seat','blind-artist','60-second') then raise exception 'Unknown game.'; end if;
-  update public.portal_sessions set status='live',prompt=left(btrim(coalesce(p_prompt,'')),180),started_at=now(),ended_at=null,updated_at=now() where game_key=p_game_key;
+  if p_game_key='hot-seat' then
+    if char_length(btrim(coalesce(p_prompt,''))) not between 1 and 180 then
+      raise exception 'Enter the participant name before starting.';
+    end if;
+    update public.portal_sessions set status='live',prompt=btrim(p_prompt),started_at=now(),ended_at=null,updated_at=now()
+      where game_key='hot-seat' and status not in ('live','paused') returning game_key into v_started;
+    if v_started is null then raise exception 'End the current Hot Seat round before starting another.'; end if;
+    update public.portal_display set question_id=null,updated_at=now() where singleton;
+    return jsonb_build_object('started',true);
+  end if;
+  if not exists(select 1 from public.portal_sessions where game_key=p_game_key and status='lobby' and participants_confirmed) then
+    raise exception 'Initiate the lobby and confirm participants first.';
+  end if;
+  update public.portal_sessions set status='live',prompt=coalesce(nullif(left(btrim(coalesce(p_prompt,'')),180),''),prompt),started_at=now(),ended_at=null,updated_at=now()
+    where game_key=p_game_key;
   return jsonb_build_object('started',true);
-end $$;
+end $;
 create or replace function public.portal_end(p_game_key text) returns jsonb
 language plpgsql security definer set search_path=pg_catalog,auth,public
 as $$ begin
