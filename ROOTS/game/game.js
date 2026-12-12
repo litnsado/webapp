@@ -153,7 +153,7 @@
 
   async function refreshStatus(){
     const status=await rpc('game_status');currentStatus=status;
-    if(!status?.registered){showOnly('team-panel');await loadTeamOptions('team-options');return status;}
+    if(!status?.registered){showOnly('team-panel');const name=await getRootsParticipantName();const input=byId('team-form').querySelector('[name="display_name"]');if(input&&!input.value)input.value=name;return status;}
     if(!status.approved){
       showOnly('approval-pending');byId('pending-team-name').textContent=status.team_name;
       byId('change-team-pending').hidden=!status.can_switch_team;
