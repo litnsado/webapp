@@ -318,7 +318,7 @@
     await Promise.all(Array.from({length: Math.min(3, files.length)}, worker));
     results.hidden = false;
     results.innerHTML = `<strong>${succeeded} uploaded successfully.</strong>${failures.length ? `<ul>${failures.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>` : '<p>All selected photos were uploaded.</p>'}`;
-    if (succeeded) { await load(); memorySubtab = 'manage'; renderMemories(); }
+    if (succeeded) await load();
     button.disabled = false; button.textContent = 'Upload selected photos';
     return {succeeded, failed: failures.length};
   }
