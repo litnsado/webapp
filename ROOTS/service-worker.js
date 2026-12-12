@@ -12,6 +12,7 @@ const SHELL_ASSETS = [
   'onboard.html',
   'profile.html',
   'account.html',
+  'admin.html',
   'game/',
   'game/index.html',
   'game/game.css',
@@ -33,6 +34,7 @@ const SHELL_ASSETS = [
   'js/app.js',
   'js/directory.js',
   'js/account.js',
+  'js/admin.js',
   'js/supabase.js',
   'assets/logo/logo.svg',
   'manifest.json'
