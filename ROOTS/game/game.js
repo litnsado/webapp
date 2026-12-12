@@ -210,9 +210,11 @@
     startPromise=(async()=>{
     buildSudoku();
     try{
-      const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;
-      if(!session){showOnly('phone-login');return;}
-      if(session.user?.is_anonymous){const allowed=await rpc('game_has_event_access');if(!allowed){showOnly('phone-login');return;}}
+      await ROOTS.ready;
+      const authState=await ROOTS.getAuthState();
+      const user=authState?.user;
+      const hasVerifiedAccount=Boolean(user&&!authState.isAnonymous&&user.email&&user.email_confirmed_at);
+      if(!hasVerifiedAccount){showOnly('phone-login');return;}
       await processScannedQr(await refreshStatus());
     }catch(error){const detail=error.message||'';const missing=/game_status|schema cache|could not find the function|does not exist/i.test(detail);showOnly('load-error-panel');byId('load-error-message').textContent=missing?'The Last Attendance database setup is incomplete. Ask the ROOTS administrator to apply the participant migration.':`${detail||'Something went wrong.'} Check your connection, then try again.`;}
     })().finally(()=>{startPromise=null;});
