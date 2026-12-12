@@ -26,3 +26,9 @@ html{background-color:var(--midnight)}
 .page--game .team-name-row input{min-width:0;flex:1}
 .page--game .team-name-row .quiet-button{flex:none;white-space:nowrap;min-height:46px;padding:10px 12px}
 .page--game .team-name-hint{display:block;margin-top:6px;color:var(--text-faint);font-size:12px;line-height:1.4}
+
+/* Fresh Account finale animation */
+#route-complete-note.awaiting-release{animation:finalePulse 1.8s ease-in-out infinite alternate;border:1px solid rgba(230,190,110,.55);padding:22px;border-radius:16px;text-align:center}
+#route-complete-note.awaiting-release h3{font-size:clamp(22px,4vw,32px);letter-spacing:.04em}
+@keyframes finalePulse{from{transform:scale(1);box-shadow:0 0 0 rgba(230,190,110,0)}to{transform:scale(1.015);box-shadow:0 0 28px rgba(230,190,110,.22)}}
+@media(prefers-reduced-motion:reduce){#route-complete-note.awaiting-release{animation:none}}
