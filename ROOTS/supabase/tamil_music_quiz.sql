@@ -6,15 +6,16 @@ create table if not exists public.portal_music_rounds (
   sort_order integer not null default 1,
   audio_path text not null,
   song_answer text not null check (char_length(btrim(song_answer)) between 1 and 160),
-  movie_answer text not null check (char_length(btrim(movie_answer)) between 1 and 160),
+  movie_answer text check (movie_answer is null or char_length(btrim(movie_answer)) between 1 and 160),
   clue_distractors text[] not null default '{}',
   published boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint portal_music_clue_choices_valid check (
-    cardinality(clue_distractors) = 3
+    ((movie_answer is null and cardinality(clue_distractors) = 0)
+    or (movie_answer is not null and cardinality(clue_distractors) = 3
     and array_position(clue_distractors, null) is null
-    and not (movie_answer = any(clue_distractors))
+    and not (movie_answer = any(clue_distractors))))
   ),
   constraint portal_music_audio_path_valid check (audio_path like 'music/%')
 );
@@ -33,6 +34,16 @@ create table if not exists public.portal_music_answers (
 );
 create index if not exists portal_music_answers_participant_idx
   on public.portal_music_answers(participant_id, round_id);
+
+-- Allow rounds imported from source material that has no verified movie clue.
+alter table public.portal_music_rounds alter column movie_answer drop not null;
+alter table public.portal_music_rounds drop constraint if exists portal_music_clue_choices_valid;
+alter table public.portal_music_rounds add constraint portal_music_clue_choices_valid check (
+  (movie_answer is null and cardinality(clue_distractors) = 0)
+  or (movie_answer is not null and cardinality(clue_distractors) = 3
+      and array_position(clue_distractors, null) is null
+      and not (movie_answer = any(clue_distractors)))
+);
 alter table public.portal_music_rounds enable row level security;
 alter table public.portal_music_answers enable row level security;
 revoke all on public.portal_music_rounds, public.portal_music_answers from public, anon, authenticated;
@@ -114,7 +125,8 @@ as $$ declare v_participant uuid; begin
   if v_participant is null then raise exception 'Join the Games Arena before playing.'; end if;
   return coalesce((select jsonb_agg(jsonb_build_object(
     'id',r.id,'sort_order',r.sort_order,'audio_path',r.audio_path,
-    'answered',exists(select 1 from public.portal_music_answers a where a.round_id=r.id and a.participant_id=v_participant)
+    'answered',exists(select 1 from public.portal_music_answers a where a.round_id=r.id and a.participant_id=v_participant),
+    'has_clue',r.movie_answer is not null
   ) order by r.sort_order,r.created_at) from public.portal_music_rounds r where r.published),'[]'::jsonb);
 end $$;
 
@@ -128,7 +140,7 @@ as $$ declare v_participant uuid; v_choices jsonb; begin
     union all
     select unnest(r.clue_distractors) from public.portal_music_rounds r where r.id=p_round_id and r.published
   ) options;
-  if v_choices is null or jsonb_array_length(v_choices)<>4 then raise exception 'Clue choices are not available for this round.'; end if;
+  if v_choices is null or jsonb_array_length(v_choices)<>4 then raise exception 'No verified movie clue is available for this round.'; end if;
   return v_choices;
 end $$;
 
@@ -185,12 +197,13 @@ as $$ declare v_id uuid; begin
   if not public.portal_is_admin() then raise exception 'Game Master access required.'; end if;
   if p_sort_order not between 1 and 999 or p_audio_path not like 'music/%'
     or char_length(btrim(coalesce(p_song_answer,''))) not between 1 and 160
-    or char_length(btrim(coalesce(p_movie_answer,''))) not between 1 and 160
-    or coalesce(cardinality(p_distractors),0)<>3
+    or (p_movie_answer is not null and char_length(btrim(p_movie_answer)) not between 1 and 160)
+    or (p_movie_answer is null and coalesce(cardinality(p_distractors),0)<>0)
+    or (p_movie_answer is not null and coalesce(cardinality(p_distractors),0)<>3)
     or exists(select 1 from unnest(p_distractors) d where char_length(btrim(d)) not between 1 and 160)
     or array_position(p_distractors,null) is not null
     or exists(select d from unnest(p_distractors) d group by d having count(*)>1)
-    or p_movie_answer=any(p_distractors) then raise exception 'Enter a song, a movie answer, and three different movie clue choices.'; end if;
+    or (p_movie_answer is not null and p_movie_answer=any(p_distractors)) then raise exception 'Enter a song answer and either no clue, or a movie answer with three different distractors.'; end if;
   if p_id is null then
     insert into public.portal_music_rounds(sort_order,audio_path,song_answer,movie_answer,clue_distractors,published)
       values(p_sort_order,p_audio_path,btrim(p_song_answer),btrim(p_movie_answer),p_distractors,p_published) returning id into v_id;
