@@ -162,7 +162,17 @@
     return data;
   }
 
-  async function signInWithGoogle() {
+  async function signInWithGoogle(returnTo = '') {
+    // Preserve the initiating game route in this tab during Google OAuth.
+    if (returnTo) {
+      try {
+        const target = new URL(returnTo, location.href);
+        const base = new URL(APP_BASE_URL.href);
+        if (target.origin === base.origin && target.pathname.startsWith(base.pathname)) {
+          sessionStorage.setItem('roots.auth.returnTo', target.href);
+        }
+      } catch (_) {}
+    }
     const { data, error } = await client.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: GOOGLE_REDIRECT_URL }
