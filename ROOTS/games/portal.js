@@ -262,7 +262,13 @@
       else if (qs.has('display')) { $('display-panel').hidden=false; displayGameView(); }
       else if (qs.has('play') && gameInfo[qs.get('play')]) openGame(qs.get('play'));
       else if (me && admin) { $('master-layout').hidden=false; $('master-panel').hidden=false; $('participant-panel').hidden=true; }
-      else if (me) { $('participant-panel').hidden=true; }
+      else if (me) {
+        $('participant-panel').hidden=false;
+        $('join-button').hidden=true;
+        $('welcome-name').textContent=`Welcome, ${me.display_name}`;
+        $('hub-eyebrow').textContent='YOU’RE IN';
+        $('hub-copy').textContent=language==='ta'?'திறந்திருக்கும் விளையாட்டைத் தேர்ந்தெடுக்கவும் அல்லது மதிப்பெண் பட்டியலைப் பார்க்கவும்.':'Choose an open game or check the live leaderboard.';
+      }
       renderCards(data||{}); if (admin || qs.has('display')) await refresh();
       setupRealtime();
       if (!poll) poll = setInterval(() => refresh().catch(() => {
