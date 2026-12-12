@@ -19,3 +19,40 @@
 
 .portal-view-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
 @media(max-width:650px){.portal-view-actions{justify-content:flex-start}}
+
+/* Game Master dual-screen workspace: control room + the real participant screen */
+.master-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.master-layout>#master-panel,.master-layout>#participant-panel{min-width:0}
+.master-layout>#participant-panel{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;margin-bottom:0}
+.master-layout>#master-panel .master-grid{grid-template-columns:1fr}
+.master-layout>#master-panel .master-grid>.panel{padding:18px}
+.master-layout>#master-panel .master-grid>.panel:first-child{border-color:rgba(245,196,81,.35)}
+.workflow-steps{list-style:none;counter-reset:steps;padding:0;margin:16px 0;display:grid;gap:7px}
+.workflow-steps li{counter-increment:steps;display:flex;align-items:center;gap:9px;color:var(--text-dim);font-size:12px}
+.workflow-steps li:before{content:counter(steps);display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--glass-border);font-size:10px;color:var(--gold)}
+.participant-choice{display:flex!important;grid-template-columns:auto 1fr;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--glass-border);border-radius:10px;background:rgba(255,255,255,.035);margin:0!important;cursor:pointer}
+.participant-choice input{width:18px;height:18px;min-height:18px;accent-color:var(--gold)}
+.participant-choice span{font-size:13px}
+@media(max-width:760px){
+ .portal-shell{width:calc(100% - 16px);margin:12px auto 28px}
+ .master-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
+ .master-layout>#master-panel .master-grid{grid-template-columns:1fr}
+ .master-layout>#master-panel .master-grid>.panel,.master-layout>#participant-panel{padding:12px 10px}
+ .master-layout .section-head{align-items:flex-start;flex-direction:column}
+ .master-layout .portal-view-actions{gap:5px}
+ .master-layout .quiet-button,.master-layout .button{font-size:11px;padding:8px 9px;min-height:36px}
+ .master-layout h2{font-size:18px}
+ .master-layout h3{font-size:16px}
+ .master-layout .eyebrow{font-size:9px}
+ .master-layout .game-grid{grid-template-columns:1fr;gap:7px}
+ .master-layout .game-card{padding:11px;min-height:128px}
+ .master-layout .game-card h3{font-size:15px;margin:7px 0 4px}
+ .master-layout .game-card p{font-size:10px}
+ .master-layout .game-card .game-icon{font-size:22px}
+ .master-layout .live-row{padding:7px;font-size:10px}
+ .master-layout .live-list{max-height:210px}
+ .master-layout .workflow-steps li{font-size:10px}
+ .master-layout .portal-page input:not([type=checkbox]),.master-layout select{font-size:12px;min-height:38px;padding:7px}
+ .master-layout .button-row{gap:5px}
+ .master-layout>#participant-panel{position:sticky;top:6px;max-height:calc(100dvh - 12px);overflow:auto}
+}
