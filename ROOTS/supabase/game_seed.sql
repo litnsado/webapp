@@ -144,5 +144,14 @@ begin
   insert into public.game_final_settings(singleton, intro_ta)
   values (true, v_final_intro)
   on conflict (singleton) do update set intro_ta = excluded.intro_ta;
+  -- Ensure every possible starting station has an opening clue.
+  -- Stage 5 (Flag Post) is reached by the previous stage's tricolour clue;
+  -- Stage 6 (Water Tank) is reached by the previous stage's water clue.
+  update public.game_stages as target
+  set opening_clue_ta = source.clue_ta
+  from public.game_stages as source
+  where (target.stage = 5 and source.stage = 4)
+     or (target.stage = 6 and source.stage = 5);
+
 end
 $seed$;
