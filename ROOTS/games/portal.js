@@ -103,7 +103,10 @@
   function renderMaster(state) {
     masterState = state;
     const participants=state.participants||[]; $('participant-count').textContent=String(participants.length); list($('participant-list'), participants, 'Participants appear here as they join.');
-    participants.forEach((p)=>$('participant-list').append(row(p.display_name)));
+    const currentKey=$('master-game').value; const currentSession=state.sessions?.find(x=>x.game_key===currentKey);
+    const saved=(state.session_roster||[]).filter(x=>x.game_key===currentKey&&x.selected).map(x=>x.participant_id);
+    if(!selectedParticipants.size&&saved.length) selectedParticipants=new Set(saved);
+    participants.forEach((p)=>{const label=document.createElement('label');label.className='participant-choice';const cb=document.createElement('input');cb.type='checkbox';cb.value=p.id;cb.checked=selectedParticipants.has(p.id);cb.disabled=currentSession?.status!=='lobby';cb.onchange=()=>{cb.checked?selectedParticipants.add(p.id):selectedParticipants.delete(p.id);$('confirm-participants').disabled=selectedParticipants.size===0;};const name=document.createElement('span');name.textContent=p.display_name;label.append(cb,name);$('participant-list').append(label);});
     const qroot=$('question-list'); list(qroot,state.questions,'No questions waiting for review.');
     (state.questions||[]).forEach((q)=>{ const text=`${q.display_text}${q.status==='pending'?' · Pending':''}`; const actions=[]; if(q.status==='pending') actions.push(['Approve',()=>moderate(q.id,'approved')],['Remove',()=>moderate(q.id,'rejected')]); if(q.status==='approved') actions.push(['Show',()=>rpc('portal_show_question',{p_question_id:q.id}).then(refresh).catch(e=>msg(e.message,true))]); qroot.append(row(text,actions)); });
     const scores=state.scores||[]; const sroot=$('score-list'); list(sroot,scores,'Scores will appear after the first point is awarded.'); scores.forEach((s)=>sroot.append(row(`${s.display_name} · ${s.points} pts`)));
