@@ -12,7 +12,7 @@
   <script defer src="../js/app.js"></script>
   <!-- jsQR is an Apache-2.0 fallback for browsers without BarcodeDetector. -->
   <script defer src="./vendor/jsQR.js"></script>
-  <script defer src="./game.js?v=4"></script>
+  <script defer src="./game.js?v=5"></script>
   <link rel="stylesheet" href="../css/preferences.css?v=1">
 </head>
 <body class="page page--game">
@@ -35,7 +35,7 @@
       <button id="retry-load" class="button" type="button">Try again <span aria-hidden="true">↻</span></button>
     </section>
 
-    <section id="phone-login" class="panel" hidden><p class="eyebrow">ROOTS ACCOUNT REQUIRED</p><h2>Sign in to continue</h2><p class="muted">Treasure Hunt uses your verified ROOTS email or Google account. No SMS and no common reunion code.</p><a class="button" href="../account.html">Open ROOTS sign in →</a><p class="muted">After signing in, return to this page and refresh.</p></section>
+    <section id="phone-login" class="panel" hidden><p class="eyebrow">ROOTS ACCOUNT REQUIRED</p><h2>Sign in to continue</h2><p class="muted">Treasure Hunt uses your verified ROOTS email or Google account. No SMS and no common reunion code.</p><button class="button" id="game-google-signin" type="button">Continue with Google →</button><p class="muted">Your ROOTS session will be reused here and across the other games.</p><a class="quiet-button" href="../account.html">Other sign-in options</a></section>
 
     <section id="team-panel" class="panel" hidden><p class="eyebrow">TEAM REGISTRATION</p><h2>Create your team</h2><p class="muted">Enter your team name and the names of everyone in your team. Your ROOTS account email and UUID identify the team captain. Submit once; the Game Master will approve your team.</p><form id="team-form" class="stack"><label>Your name<input name="display_name" maxlength="60" required placeholder="Your full name"></label><label>Team name<input name="new_team_name" maxlength="48" minlength="2" required placeholder="Choose a team name"></label><label>Teammates' names<textarea name="teammate_names" maxlength="700" rows="4" placeholder="Enter one teammate name per line"></textarea></label><button class="button" type="submit">Submit for approval →</button></form></section>
 
