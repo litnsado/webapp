@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const ROOTS = window.ROOTS;
-  const supabase = ROOTS && ROOTS.createGameParticipantClient();
+  const supabase = ROOTS && ROOTS.client;
   const byId = (id) => document.getElementById(id);
   const givens = { 0: '1', 3: '4', 5: '4', 6: '1', 9: '1', 10: '4', 12: '4', 15: '1' };
   const qs = new URLSearchParams(location.search);
@@ -173,7 +173,7 @@
     renderPassport(status.letters||[]);
     renderTeamExtras(status);
     byId('final-panel').hidden=!status.final_unlocked;
-    if(status.final_unlocked){const intro=await rpc('game_final_intro');byId('final-intro').textContent=intro.intro_ta||'';}
+    if(status.route_complete&&!status.final_unlocked){byId('route-complete-note').classList.add('awaiting-release');} if(status.final_unlocked){const intro=await rpc('game_final_intro');byId('final-intro').textContent=intro.intro_ta||'';}
     if(status.finished_at){byId('finished').hidden=false;byId('finish-form').hidden=true;}
     return status;
   }
@@ -181,7 +181,7 @@
     if(busy)return;const stage=Number(qs.get('s')),token=qs.get('t');
     if(!(stage>=1&&stage<=7)||!token)throw new Error('Scan the QR sign at your next station first.');
     busy=true;qrConsumed=true;history.replaceState(null,'',location.pathname);
-    try{const data=await rpc('game_scan_qr',{p_stage:stage,p_token:token});if(data?.error)throw new Error(data.error);await refreshStatus();message(data.route_complete?'All seven stations complete. Sudoku is open.':`Letter ${data.letter} collected. Follow your new clue.`,'success');}
+    try{const data=await rpc('game_scan_qr',{p_stage:stage,p_token:token});if(data?.error)throw new Error(data.error);await refreshStatus();message(data.route_complete?'All seven stations complete. Contact the Game Master for the final challenge.':`Letter ${data.letter} collected. Follow your new clue.`,'success');}
     catch(error){await refreshStatus();throw error;}finally{busy=false;}
   }
   async function processScannedQr(status){
@@ -232,10 +232,10 @@
     }catch(error){await supabase.auth.signOut().catch(()=>{});message(error.message||'Could not verify the reunion access code.','error');}
     finally{button.disabled=false;}
   });
-  byId('team-form').addEventListener('submit',async event=>{event.preventDefault();clearMessage();try{await joinSelectedTeam(event.currentTarget);}catch(error){message(error.message||'Could not join the team.','error');}});
+  byId('team-form').addEventListener('submit',async event=>{event.preventDefault();clearMessage();const button=event.currentTarget.querySelector('[type=submit]');button.disabled=true;try{await joinSelectedTeam(event.currentTarget);}catch(error){message(error.message||'Could not register the team.','error');}finally{button.disabled=false;}});
   byId('switch-team-form').addEventListener('submit',async event=>{event.preventDefault();clearMessage();try{await joinSelectedTeam(event.currentTarget);}catch(error){message(error.message||'Could not change team.','error');}});
-  byId('change-team').addEventListener('click',()=>renderTeamForm(true).catch(e=>message(e.message,true)));
-  byId('change-team-pending').addEventListener('click',()=>renderTeamForm(true).catch(e=>message(e.message,true)));
+  
+  
   byId('cancel-team-switch').addEventListener('click',()=>refreshStatus().catch(e=>message(e.message,true)));
   byId('camera-scan-button').addEventListener('click',()=>{clearMessage();startCameraScanner();});
   byId('stop-camera-scan').addEventListener('click',stopCameraScanner);
