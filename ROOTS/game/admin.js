@@ -110,10 +110,10 @@
 
   async function boot() {
     await ROOTS.ready; const { data: { session } } = await client.auth.getSession();
-    if (!session || session.user.is_anonymous) { el('login').hidden = false; return; }
-    try { initializeStartTime(); await loadDashboard(); await loadQr(); await loadAuxStations(); }
+    if (!session || session.user.is_anonymous) { el('dashboard').hidden=true; el('aux-section').hidden=true; el('qr-section').hidden=true; el('login').hidden = false; return; }
+    try { await client.rpc('admin_game_dashboard').then(({error})=>{if(error)throw error;}); initializeStartTime(); await loadDashboard(); await loadQr(); await loadAuxStations(); el('aux-section').hidden=false; el('qr-section').hidden=false; }
     catch (error) {
-      el('login').hidden = false; const detail = error.message || '';
+      el('dashboard').hidden = true; el('aux-section').hidden = true; el('qr-section').hidden = true; el('login').hidden = false; const detail = error.message || '';
       const setupMissing = /admin_game_dashboard|schema cache|could not find the function|does not exist/i.test(detail);
       notice(setupMissing ? 'Game database setup is incomplete. Apply the updated game_schema.sql and game_seed.sql.' : detail || 'Could not load admin data.', true);
     }
