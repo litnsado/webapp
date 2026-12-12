@@ -97,3 +97,17 @@
 .status-live,.status-lobby-open{color:#5ee0a0;background:rgba(45,190,120,.12)}
 .status-paused{color:#f5c451;background:rgba(245,196,81,.12)}
 @media(max-width:520px){.lobby-tab{flex:1;padding:10px 8px;font-size:13px}}
+
+.arena-preferences{display:flex;align-items:center;gap:7px;margin-left:auto}
+.preference-toggle{border:1px solid var(--glass-border);background:rgba(255,255,255,.07);color:var(--white);border-radius:999px;padding:8px 12px;font:600 12px var(--font-body);cursor:pointer;white-space:nowrap}
+.preference-toggle:hover{border-color:var(--gold)}
+html[data-theme="light"] body.portal-page{background:#f4f6fb!important;color:#172033!important;color-scheme:light}
+html[data-theme="light"] .portal-page .panel{background:#fff!important;color:#172033!important;border-color:#dce2ee!important;box-shadow:0 12px 34px rgba(20,35,65,.08)}
+html[data-theme="light"] .portal-page .muted,html[data-theme="light"] .portal-page .game-card p{color:#5c667a!important}
+html[data-theme="light"] .portal-page .game-card,html[data-theme="light"] .portal-page .live-row,html[data-theme="light"] .portal-page .leaderboard-game-status{background:#fff!important;color:#172033!important;border-color:#dce2ee!important}
+html[data-theme="light"] .portal-page .game-card h3,html[data-theme="light"] .portal-page .leaderboard-game-status strong{color:#172033!important}
+html[data-theme="light"] .portal-page .lobby-tab{color:#5c667a}
+html[data-theme="light"] .portal-page .preference-toggle{background:#fff;color:#172033;border-color:#dce2ee}
+html[data-theme="light"] .portal-page input,html[data-theme="light"] .portal-page textarea,html[data-theme="light"] .portal-page select{background:#fff!important;color:#172033!important;border-color:#cbd3e1!important}
+html[data-theme="light"] .portal-page .live-empty{color:#657087}
+@media(max-width:560px){.arena-preferences{gap:5px}.preference-toggle{padding:7px 9px;font-size:11px}.event-date{display:none}}
