@@ -1,13 +1,52 @@
-.roots-preferences{position:fixed;z-index:99999;top:max(12px,env(safe-area-inset-top));right:12px;display:flex;gap:6px;padding:5px;border:1px solid rgba(150,160,180,.35);border-radius:999px;background:rgba(10,16,31,.88);backdrop-filter:blur(14px);box-shadow:0 5px 22px #0003}
-.roots-preferences button{min-width:58px;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:7px 11px;background:#202b40;color:#fff;font:600 12px/1.2 system-ui,sans-serif;cursor:pointer}
+/* ROOTS global display preferences — accessible light/dark palette and shared chrome */
+.roots-preferences{
+  position:fixed;z-index:1000;
+  top:calc(var(--roots-userbar-height,42px) + env(safe-area-inset-top) + 8px);
+  right:max(12px,env(safe-area-inset-right));
+  display:flex;gap:6px;padding:5px;
+  border:1px solid rgba(150,160,180,.35);border-radius:999px;
+  background:rgba(10,16,31,.92);backdrop-filter:blur(14px);
+  box-shadow:0 5px 22px #0003
+}
+.roots-preferences button{min-width:58px;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:7px 11px;background:#202b40;color:#fff;font:600 12px/1.2 system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .roots-preferences button:focus-visible{outline:2px solid #d9a76b;outline-offset:2px}
-html[data-theme="light"]{color-scheme:light!important;--bg:#f4f6fa;--background:#f4f6fa;--surface:#fff;--panel:#fff;--panel2:#edf1f7;--ink:#172033;--text:#172033;--muted:#596579;--white:#172033;--glass-bg:rgba(255,255,255,.88);--glass-bg-hi:rgba(245,247,251,.96);--glass-border:rgba(30,45,70,.16);--line:#d8deea}
+
+/* Light palette: override the complete token family used by the original dark design. */
+html[data-theme="light"]{
+ color-scheme:light!important;
+ --bg:#f4f6fa;--background:#f4f6fa;--surface:#fff;--panel:#fff;--panel2:#edf1f7;
+ --ink:#172033;--text:#172033;--white:#172033;
+ --text-dim:#536176;--text-faint:#66738a;
+ --muted:#596579;--glass-bg:rgba(255,255,255,.90);--glass-bg-hi:rgba(245,247,251,.98);
+ --glass-border:rgba(30,45,70,.16);--glass-border-hi:rgba(30,45,70,.28);
+ --line:#d8deea;--midnight:#f4f6fa;--navy:#e9edf4
+}
 html[data-theme="light"] body{background-color:#f4f6fa!important;color:#172033!important}
 html[data-theme="light"] .page,html[data-theme="light"] .portal-page,html[data-theme="light"] .democracy-page{background-color:#f4f6fa!important;color:#172033!important}
 html[data-theme="light"] .panel,html[data-theme="light"] .glass,html[data-theme="light"] .account-card,html[data-theme="light"] .portal-panel,html[data-theme="light"] .game-card,html[data-theme="light"] .turn-panel{background:#fff!important;color:#172033!important;border-color:#d8deea!important}
-html[data-theme="light"] h1,html[data-theme="light"] h2,html[data-theme="light"] h3,html[data-theme="light"] p,html[data-theme="light"] label,html[data-theme="light"] .muted{color:inherit}
-html[data-theme="light"] input,html[data-theme="light"] textarea,html[data-theme="light"] select{background:#fff!important;color:#172033!important;border-color:#cbd3e1!important}
-html[data-theme="light"] .roots-preferences{background:rgba(255,255,255,.92);border-color:#cbd3e1}
+html[data-theme="light"] h1,html[data-theme="light"] h2,html[data-theme="light"] h3,html[data-theme="light"] h4,
+html[data-theme="light"] p,html[data-theme="light"] label,html[data-theme="light"] legend,
+html[data-theme="light"] .muted,html[data-theme="light"] .field__label,
+html[data-theme="light"] .step__title,html[data-theme="light"] .step__sub{color:#172033}
+html[data-theme="light"] .step__sub,html[data-theme="light"] .field__label,
+html[data-theme="light"] .account-hint,html[data-theme="light"] .muted{color:#596579}
+html[data-theme="light"] input,html[data-theme="light"] textarea,html[data-theme="light"] select,
+html[data-theme="light"] .field__input{background:#fff!important;color:#172033!important;border-color:#cbd3e1!important}
+html[data-theme="light"] input::placeholder,html[data-theme="light"] textarea::placeholder{color:#7a8699!important;opacity:1}
+html[data-theme="light"] .roots-preferences{background:rgba(255,255,255,.96);border-color:#cbd3e1}
 html[data-theme="light"] .roots-preferences button{background:#edf1f7;color:#172033;border-color:#cbd3e1}
+html[data-theme="light"] .roots-userbar{background:rgba(255,255,255,.94);border-bottom-color:#d8deea}
+html[data-theme="light"] .roots-userbar__link{background:#f4f6fa;border-color:#cbd3e1;color:#172033}
+html[data-theme="light"] .roots-userbar__name{color:#172033}
+html[data-theme="light"] .roots-userbar__prefix{color:#66738a}
 html[data-theme="light"] .hero,html[data-theme="light"] .hero__content{color:#172033}
 html[data-theme="light"] .chess-app{background:#f4f6fa;color:#172033}
+html[data-theme="light"] .btn--primary,html[data-theme="light"] .btn--primary *,
+html[data-theme="light"] .dock__item--cta{color:#fff}
+html[data-theme="light"] .onboard__head{background:rgba(244,246,250,.96);border-bottom:1px solid #d8deea}
+html[data-theme="light"] .onboard__step-label{color:#66738a}
+html[data-theme="light"] .onboard__footer{background:linear-gradient(180deg,rgba(244,246,250,0),#f4f6fa 28%)}
+@media(max-width:600px){
+ .roots-preferences{top:calc(var(--roots-userbar-height,42px) + env(safe-area-inset-top) + 6px);right:8px;gap:4px;padding:4px}
+ .roots-preferences button{min-width:52px;padding:7px 9px;font-size:11px}
+}
