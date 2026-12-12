@@ -11,7 +11,7 @@
     '60-second': ['⏱️', '60-Second Challenge', 'Take on a quick round, submit your result, and watch the live scoreboard.'],
     'democracy-chess': ['♟️', 'Democracy Chess · ஜனநாயக சதுரங்கம்', 'The whole team votes directly on the chessboard. Majority decides; the earliest current vote breaks a tie.', './democracy-chess/']
   };
-  let me = null; let admin = false; let activeGame = null; let channel = null; let poll = null; let timerTick = null; let drawing = false; let lastPoint = null; let masterState = null; let playRenderKey = null;
+  let me = null; let admin = false; let selectedParticipants = new Set(); let activeGame = null; let channel = null; let poll = null; let timerTick = null; let drawing = false; let lastPoint = null; let masterState = null; let playRenderKey = null;
   const qs = new URLSearchParams(location.search);
   const msg = (text, error = false) => { const n = $('portal-notice'); n.textContent = text; n.className = `notice${error ? ' error' : ''}`; n.hidden = false; };
   const clearMsg = () => { $('portal-notice').hidden = true; };
@@ -44,7 +44,7 @@
       const session = state.sessions?.find((s) => s.game_key === key);
       const card = document.createElement(url ? 'a' : 'button'); card.className = 'game-card';
       if (url) card.href = url; else { card.type = 'button'; card.dataset.game = key; }
-      const label = session?.status === 'live' ? ' · LIVE NOW' : '';
+      const label = session?.status === 'live' ? ' · LIVE NOW' : session?.status === 'paused' ? ' · PAUSED' : session?.status === 'lobby' ? ' · LOBBY OPEN' : '';
       card.innerHTML = `<span class="game-icon">${icon}</span><h3></h3><p></p><span class="game-arrow" aria-hidden="true">↗</span>`;
       card.querySelector('h3').textContent = title + label; card.querySelector('p').textContent = description; root.append(card);
     }
@@ -109,9 +109,10 @@
     const select=$('score-player'); select.replaceChildren(); participants.forEach((p)=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.display_name;select.append(o);});
     const drawings=state.drawings||[]; const droot=$('drawings-list'); list(droot,drawings,'Drawings appear when a round is live.'); drawings.forEach((d)=>{const wrap=document.createElement('div');wrap.className='live-row';const im=document.createElement('img');im.src=d.image_data;im.alt='Participant drawing';im.style.cssText='max-width:180px;border-radius:8px';wrap.append(im);droot.append(wrap);});
     const submissions=state.submissions||[]; const subroot=$('submission-list'); list(subroot,submissions,'No challenge answers yet.'); submissions.forEach((s)=>subroot.append(row(`${gameInfo[s.game_key]?.[1]||'Challenge'} · ${s.answer}`)));
-    renderCards(state); updateRoundControls();
+    renderCards(state); updateRoundControls(); updateWorkflow(state);
   }
-  function updateRoundControls(){const key=$('master-game').value;const session=masterState?.sessions?.find((item)=>item.game_key===key);const live=session?.status==='live';$('game-status').textContent=key==='last-attendance'?'Managed in The Last Attendance':live?'Round is live':`Round ${session?.status||'idle'}`;$('game-status').classList.toggle('is-live',Boolean(live));$('start-game').disabled=Boolean(live);$('stop-game').disabled=key!=='last-attendance'&&!live;}
+  function updateRoundControls(){const key=$('master-game').value;const session=masterState?.sessions?.find((item)=>item.game_key===key);const live=session?.status==='live';$('game-status').textContent=key==='last-attendance'?'Managed in The Last Attendance':live?'Round is live':`Round ${session?.status||'idle'}`;$('game-status').classList.toggle('is-live',Boolean(live));$('start-game').disabled=Boolean(live);$('stop-game').disabled=key!=='last-attendance'&&!['live','paused','lobby'].includes(session?.status);}
+  function updateWorkflow(state){const key=$('master-game').value;const s=state?.sessions?.find(x=>x.game_key===key);const status=s?.status||'idle';$('workflow-note').textContent=key==='last-attendance'?'This game has its own separate control room.':status==='lobby'?'Lobby open. Select or deselect participants, then confirm.':status==='live'?'Game is live. You can pause or end the round.':status==='paused'?'Game paused. Resume when ready.':status==='ended'?'Round ended. Review scores and publish results.':'Initiate a lobby to collect participants.';$('initiate-game').disabled=key==='last-attendance'||['lobby','live','paused'].includes(status);$('confirm-participants').disabled=status!=='lobby'||selectedParticipants.size===0;$('pause-game').disabled=!['live','paused'].includes(status);$('pause-game').textContent=status==='paused'?'Resume':'Pause';$('publish-results').disabled=status!=='ended';$('start-game').disabled=status!=='lobby';$('stop-game').disabled=!['live','paused','lobby'].includes(status);}
   async function moderate(id,status){try{await rpc('portal_moderate_question',{p_question_id:id,p_status:status});await refresh();}catch(e){msg(e.message,true);}}
   function renderDisplay(state) {
     $('display-panel').hidden=false; displayGameView(); const live=state.sessions?.find((s)=>s.status==='live');
@@ -140,7 +141,7 @@
         if (session) { const checked=await adminClient.rpc('portal_state'); admin=checked.data?.is_admin===true; if(!admin) await adminClient.auth.signOut(); }
         $('participant-panel').hidden=true;
         if(!admin) { $('master-login').hidden=false; $('join-button').hidden=true; }
-        else { $('master-panel').hidden=false; $('master-button').hidden=true; initGuestQr(); }
+        else { $('master-panel').hidden=false; $('master-layout').hidden=false; $('participant-panel').hidden=false; $('master-button').hidden=true; $('portal-hero').hidden=true; $('join-button').hidden=true; initGuestQr(); }
       }
       else if (qs.has('display')) { $('display-panel').hidden=false; displayGameView(); }
       else if (qs.has('play') && me) openGame(qs.get('play'));
@@ -161,18 +162,22 @@
   $('join-button').onclick=()=>{ $('join-panel').hidden=false; $('join-button').hidden=true; };
   $('close-join').onclick=()=>{ $('join-panel').hidden=true; $('join-button').hidden=false; };
   $('join-form').onsubmit=async(event)=>{event.preventDefault();clearMsg();const f=new FormData(event.currentTarget);try{const data=await rpc('portal_join',{p_display_name:f.get('display_name'),p_guest:f.get('guest')==='on'});me=data;$('join-panel').hidden=true;$('participant-panel').hidden=false;$('welcome-name').textContent=`Welcome, ${me.display_name}`;$('hub-eyebrow').textContent='YOU’RE IN';$('hub-copy').textContent='Choose a game below. Your name appears on the live player list; Hot Seat questions stay anonymous.';$('join-button').hidden=true;if(activeGame){$('participant-panel').hidden=true;$('play-panel').hidden=false;$('play-title').textContent=gameInfo[activeGame][1];}await refresh();}catch(e){msg(e.message,true);}};
-  function showParticipantPreview(){ if(!admin)return; $('master-panel').hidden=true; $('participant-panel').hidden=false; $('portal-hero').hidden=true; $('join-button').hidden=true; $('welcome-name').textContent='Participant preview'; $('hub-eyebrow').textContent='PLAYER VIEW · PREVIEW'; $('hub-copy').textContent='This is the Games Arena view participants see. Game actions still require a participant to join.'; $('back-to-control').hidden=false; renderCards(masterState||{}); }
-  function showControlRoom(){ if(!admin)return; $('participant-panel').hidden=true; $('master-panel').hidden=false; $('back-to-control').hidden=true; }
+  function showParticipantPreview(){ if(!admin)return; $('master-panel').hidden=true; $('master-layout').hidden=true; $('participant-panel').hidden=false; $('portal-hero').hidden=true; $('join-button').hidden=true; $('welcome-name').textContent='Participant preview'; $('hub-eyebrow').textContent='PLAYER VIEW · PREVIEW'; $('hub-copy').textContent='This is the Games Arena view participants see. Game actions still require a participant to join.'; $('back-to-control').hidden=false; renderCards(masterState||{}); }
+  function showControlRoom(){ if(!admin)return; $('participant-panel').hidden=false; $('master-panel').hidden=false; $('master-layout').hidden=false; $('back-to-control').hidden=true; }
   $('participant-preview').onclick=showParticipantPreview;
   $('back-to-control').onclick=showControlRoom;
   $('master-button').onclick=()=>location.href='./?master=1';
-  $('master-login-form').onsubmit=async(event)=>{event.preventDefault();const f=new FormData(event.currentTarget);try{const {error}=await adminClient.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error)throw error;const checked=await adminClient.rpc('portal_state');if(checked.error)throw checked.error;if(!checked.data?.is_admin){await adminClient.auth.signOut();throw new Error('This ROOTS account does not have Game Master access.');}admin=true;$('master-login').hidden=true;$('participant-panel').hidden=true;$('master-panel').hidden=false;initGuestQr();setupRealtime();await refresh();}catch(e){msg(e.message,true);}};
+  $('master-login-form').onsubmit=async(event)=>{event.preventDefault();const f=new FormData(event.currentTarget);try{const {error}=await adminClient.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error)throw error;const checked=await adminClient.rpc('portal_state');if(checked.error)throw checked.error;if(!checked.data?.is_admin){await adminClient.auth.signOut();throw new Error('This ROOTS account does not have Game Master access.');}admin=true;$('master-login').hidden=true;$('participant-panel').hidden=true;$('master-panel').hidden=false;$('master-layout').hidden=false;$('participant-panel').hidden=false;$('portal-hero').hidden=true;$('join-button').hidden=true;initGuestQr();setupRealtime();await refresh();}catch(e){msg(e.message,true);}};
   $('projector-button').onclick=()=>window.open('./?display=1','roots-projector','noopener');
   $('show-display').onclick=()=>window.open('./?display=1','roots-projector','noopener');
   $('launch-game').onclick=()=>{const game=$('master-game').value;window.open(game==='last-attendance'?'../game/':`./?play=${encodeURIComponent(game)}`,'roots-participants','noopener');};
   function updateHotSeatSetup(){const isHotSeat=$('master-game').value==='hot-seat';$('hot-seat-host-help').hidden=!isHotSeat;$('master-prompt').placeholder=isHotSeat?"Enter the person's name":"Enter a prompt or round name";$('master-prompt-label').firstChild.textContent=isHotSeat?'Person in the Hot Seat':'Round or prompt';}
-  $('master-game').onchange=()=>{updateHotSeatSetup();updateRoundControls();};
+  $('master-game').onchange=()=>{selectedParticipants.clear();updateHotSeatSetup();if(masterState)renderMaster(masterState);};
   updateHotSeatSetup();
+  $('initiate-game').onclick=async()=>{const game=$('master-game').value;if(game==='last-attendance'){window.open('../game/admin.html','roots-treasure-admin','noopener');return;}try{selectedParticipants.clear();await rpc('portal_initiate',{p_game_key:game,p_prompt:$('master-prompt').value.trim()});await refresh();msg('Lobby opened. Participants can now join.');}catch(e){msg(e.message,true);}};
+  $('confirm-participants').onclick=async()=>{try{await rpc('portal_confirm_participants',{p_game_key:$('master-game').value,p_participant_ids:[...selectedParticipants]});await refresh();msg('Participant list confirmed. Ready to start.');}catch(e){msg(e.message,true);}};
+  $('pause-game').onclick=async()=>{try{const s=masterState?.sessions?.find(x=>x.game_key===$('master-game').value);await rpc('portal_pause',{p_game_key:$('master-game').value,p_pause:s?.status==='live'});await refresh();msg(s?.status==='live'?'Game paused.':'Game resumed.');}catch(e){msg(e.message,true);}};
+  $('publish-results').onclick=async()=>{try{await rpc('portal_publish_results',{p_game_key:$('master-game').value});await refresh();msg('Results sent to the ROOTS leaderboard.');}catch(e){msg(e.message,true);}};
   $('start-game').onclick=async()=>{const game=$('master-game').value;if(game==='last-attendance'){window.open('../game/admin.html','roots-treasure-admin','noopener');return;}const prompt=$('master-prompt').value.trim();if(game==='hot-seat'&&!prompt){msg('Enter the name of the person in the Hot Seat before starting.',true);$('master-prompt').focus();return;}try{await rpc('portal_start',{p_game_key:game,p_prompt:prompt});await refresh();msg('Game is live.');}catch(e){msg(e.message,true);}};
   $('stop-game').onclick=async()=>{if($('master-game').value==='last-attendance'){window.open('../game/admin.html','roots-treasure-admin','noopener');return;}try{await rpc('portal_end',{p_game_key:$('master-game').value});await refresh();msg('Game ended.');}catch(e){msg(e.message,true);}};
   $('score-form').onsubmit=async(event)=>{event.preventDefault();try{await rpc('portal_add_score',{p_participant_id:$('score-player').value,p_points:Number($('score-value').value)});await refresh();}catch(e){msg(e.message,true);}};
