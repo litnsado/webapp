@@ -64,7 +64,9 @@
       const action = document.createElement('td');
       if (team.status === 'Pending' || (Number(team.stages_completed) === 0 && !team.finished_at)) {
         const approve = document.createElement('button'); approve.type = 'button'; approve.className = 'approve-team'; approve.dataset.action = 'approve'; approve.dataset.teamId = team.id; approve.textContent = team.status === 'Pending' ? 'Assign & approve' : 'Update start'; action.append(approve);
-      } else action.textContent = Number(team.stages_completed) === 7 ? 'Sudoku unlocked' : 'In progress';
+      } else if(Number(team.stages_completed)===7 && !team.final_released_at && !team.finished_at) {
+        const release=document.createElement('button');release.type='button';release.className='approve-team';release.dataset.action='release-sudoku';release.dataset.teamId=team.id;release.textContent='Release Sudoku';action.append(release);
+      } else action.textContent = team.finished_at ? 'Completed' : (team.final_released_at ? 'Sudoku released' : 'In progress');
       const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'delete-team'; remove.dataset.action = 'delete'; remove.dataset.teamId = team.id; remove.dataset.teamName = team.name; remove.textContent = 'Delete'; remove.setAttribute('aria-label', `Delete team ${team.name}`); action.append(remove);
       row.append(action); body.append(row);
     }); el('dashboard').hidden = false;
@@ -126,7 +128,8 @@
   el('teams').addEventListener('click', async (event) => {
     const button = event.target.closest('button[data-action]'); if (!button) return; button.disabled = true;
     try {
-      if (button.dataset.action === 'approve') {
+      if (button.dataset.action === 'release-sudoku') { const {error}=await client.rpc('admin_game_release_final',{p_team_id:button.dataset.teamId}); if(error)throw error; await loadDashboard(); notice('Sudoku released for this team.');
+      } else if (button.dataset.action === 'approve') {
         const row = button.closest('tr'); const baseText = el('base-start-time').value;
         if (!baseText) throw new Error('Set the shared team start time first.');
         const { error } = await client.rpc('admin_game_approve_team', {
