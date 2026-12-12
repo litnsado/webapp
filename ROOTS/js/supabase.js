@@ -71,17 +71,8 @@
         || url.searchParams.has('error')
         || url.searchParams.has('error_description');
 
-      // Exchange the OAuth PKCE code explicitly before reading any existing
-      // (possibly anonymous) session. This is essential because detectSessionInUrl
-      // is disabled on this shared client.
-      const oauthCode = url.searchParams.get('code');
-      if (oauthCode) {
-        const { data, error } = await client.auth.exchangeCodeForSession(oauthCode);
-        if (error) throw error;
-        url.searchParams.delete('code');
-        history.replaceState(history.state, '', url);
-        return data.session;
-      }
+      // Supabase-js processes the PKCE callback during client initialization.
+      // getSession() below waits for that exchange before returning the session.
 
       const tokenHash = url.searchParams.get('token_hash');
       const tokenType = url.searchParams.get('type');
