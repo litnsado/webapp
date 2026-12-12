@@ -42,13 +42,14 @@
     const root = $('game-cards'); root.replaceChildren();
     for (const [key, [icon, title, description, url]] of Object.entries(gameInfo)) {
       const session = state.sessions?.find((s) => s.game_key === key);
-      const card = document.createElement(url ? 'a' : 'button'); card.className = 'game-card';
-      if (url) card.href = url; else { card.type = 'button'; card.dataset.game = key; }
+      // Real links make every game card reliable in embedded/mobile browsers.
+      const card = document.createElement('a'); card.className = 'game-card';
+      card.href = url || `./?play=${encodeURIComponent(key)}`;
       const label = session?.status === 'live' ? ' · LIVE NOW' : session?.status === 'paused' ? ' · PAUSED' : session?.status === 'lobby' ? ' · LOBBY OPEN' : '';
       card.innerHTML = `<span class="game-icon">${icon}</span><h3></h3><p></p><span class="game-arrow" aria-hidden="true">↗</span>`;
       card.querySelector('h3').textContent = title + label; card.querySelector('p').textContent = description; root.append(card);
     }
-    root.onclick = (event) => { const card = event.target.closest('[data-game]'); if (card) openGame(card.dataset.game); };
+
     const board=$('public-leaderboard'); if(board){const entries=state.leaderboard||[];list(board,entries,'Results will appear here after the Game Master publishes them.');entries.slice(0,10).forEach((entry,i)=>board.append(row(`${i+1}. ${entry.display_name} · ${entry.points} pts · ${gameInfo[entry.game_key]?.[1]||entry.game_key}`)));}
   }
   function openGame(key) { activeGame = key; playRenderKey = null; if (!me) { $('join-panel').hidden=false; $('join-button').hidden=true; if(qs.get('join')==='guest') document.querySelector('#join-form [name="guest"]').checked=true; msg('Join first to take part in this game.'); return; } $('play-panel').hidden = false; $('participant-panel').hidden = true; $('play-title').textContent = gameInfo[key][1]; $('play-eyebrow').textContent = gameInfo[key][0] + '  ·  PARTICIPANT VIEW'; $('play-content').replaceChildren(); refresh().catch((e) => msg(e.message, true)); }
@@ -149,7 +150,7 @@
         else { mountDualView(); $('master-panel').hidden=false; $('master-layout').hidden=false; $('participant-panel').hidden=true; $('master-button').hidden=true; $('portal-hero').hidden=true; $('join-button').hidden=true; initGuestQr(); }
       }
       else if (qs.has('display')) { $('display-panel').hidden=false; displayGameView(); }
-      else if (qs.has('play') && me) openGame(qs.get('play'));
+      else if (qs.has('play') && gameInfo[qs.get('play')]) openGame(qs.get('play'));
       else if (me) { $('participant-panel').hidden=false; $('welcome-name').textContent=`Welcome, ${me.display_name}`; $('hub-eyebrow').textContent='YOU’RE IN'; $('hub-copy').textContent='Choose a game below. Your name appears on the live player list; Hot Seat questions stay anonymous.'; }
       renderCards(data||{}); if (admin || me || qs.has('display')) await refresh();
       setupRealtime();
