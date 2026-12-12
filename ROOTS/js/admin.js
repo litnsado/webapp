@@ -318,7 +318,18 @@
     await Promise.all(Array.from({length: Math.min(3, files.length)}, worker));
     results.hidden = false;
     results.innerHTML = `<strong>${succeeded} uploaded successfully.</strong>${failures.length ? `<ul>${failures.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>` : '<p>All selected photos were uploaded.</p>'}`;
-    if (succeeded) await load();
+    if (succeeded) {
+      // Refresh memory data without rebuilding the admin panels.
+      // This keeps the bulk-upload view mounted after the batch completes.
+      const { data: latestMemories, error: refreshError } = await client
+        .from('memory_wall')
+        .select('id, uploaded_by, caption, image_url, status, created_at')
+        .order('created_at', { ascending: false });
+      if (!refreshError && latestMemories) {
+        memories = latestMemories;
+        $('#memCount').textContent = memories.filter((x) => x.status === 'Pending').length;
+      }
+    }
     button.disabled = false; button.textContent = 'Upload selected photos';
     return {succeeded, failed: failures.length};
   }
