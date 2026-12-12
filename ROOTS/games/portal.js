@@ -227,6 +227,13 @@
     }
     try { await roots.ready; await roots.ensureAuth(); const {data,error}=await client.rpc('portal_state'); if(error) throw error; if (data) { me=data.me||null; admin=data.is_admin===true; }
       if (admin) $('master-button').hidden=false;
+      if (!admin && !qs.has('master') && !qs.has('display')) {
+        const authState=await roots.getAuthState();
+        if (!me && authState?.user && !authState.isAnonymous && authState.user.email) {
+          me=await rpc('portal_join',{p_display_name:'',p_guest:false});
+          data.me=me;
+        }
+      }
       if (qs.has('master')) {
         adminClient=roots.createGameAdminClient();
         const {data:{session}}=await adminClient.auth.getSession();
@@ -251,9 +258,38 @@
       }
     }
   }
+  async function joinArena(){
+    clearMsg();
+    try{
+      const authState=await roots.getAuthState();
+      if(!authState?.user||authState.isAnonymous||!authState.user.email){
+        $('join-panel').hidden=false;$('join-button').hidden=true;
+        msg('Sign in with your ROOTS email account or Google account to join the Games Arena.');
+        return;
+      }
+      me=await rpc('portal_join',{p_display_name:'',p_guest:false});
+      $('join-panel').hidden=true;$('participant-panel').hidden=false;
+      $('welcome-name').textContent=`Welcome, ${me.display_name}`;
+      $('hub-eyebrow').textContent='YOU’RE IN';
+      $('hub-copy').textContent='Choose a game below. Your ROOTS account identifies you on the player list; Hot Seat questions stay anonymous.';
+      $('join-button').hidden=true;
+      if(activeGame){$('participant-panel').hidden=true;$('play-panel').hidden=false;$('play-title').textContent=gameInfo[activeGame][1];}
+      await refresh();
+    }catch(e){msg(e.message||'Could not join the Games Arena.',true);}
+  }
   $('join-button').onclick=()=>{ $('join-panel').hidden=false; $('join-button').hidden=true; };
   $('close-join').onclick=()=>{ $('join-panel').hidden=true; $('join-button').hidden=false; };
-  $('join-form').onsubmit=async(event)=>{event.preventDefault();clearMsg();const f=new FormData(event.currentTarget);try{const data=await rpc('portal_join',{p_display_name:f.get('display_name'),p_guest:f.get('guest')==='on'});me=data;$('join-panel').hidden=true;$('participant-panel').hidden=false;$('welcome-name').textContent=`Welcome, ${me.display_name}`;$('hub-eyebrow').textContent='YOU’RE IN';$('hub-copy').textContent='Choose a game below. Your name appears on the live player list; Hot Seat questions stay anonymous.';$('join-button').hidden=true;if(activeGame){$('participant-panel').hidden=true;$('play-panel').hidden=false;$('play-title').textContent=gameInfo[activeGame][1];}await refresh();}catch(e){msg(e.message,true);}};
+  $('arena-email-form').onsubmit=async(event)=>{
+    event.preventDefault();clearMsg();const form=event.currentTarget;const button=form.querySelector('button[type="submit"]');button.disabled=true;
+    try{const values=new FormData(form);await roots.signInWithEmail(String(values.get('email')||'').trim(),String(values.get('password')||''));await roots.ensureAuth();await joinArena();}
+    catch(e){msg(e.message||'Sign-in failed. Check your email and password.',true);}
+    finally{button.disabled=false;}
+  };
+  $('arena-google-signin').onclick=async(event)=>{
+    const button=event.currentTarget;button.disabled=true;clearMsg();
+    try{await roots.signInWithGoogle(location.href);}
+    catch(e){msg(e.message||'Could not open Google sign-in.',true);button.disabled=false;}
+  };
   function mountDualView(){const layout=$('master-layout');if(layout&&!layout.contains($('master-panel')))layout.append($('master-panel'));}
   function showParticipantPreview(){ if(!admin)return; $('master-layout').hidden=true; $('master-panel').hidden=true; $('participant-panel').hidden=false; $('portal-hero').hidden=true; $('join-button').hidden=true; $('welcome-name').textContent='Participant preview'; $('hub-eyebrow').textContent='PLAYER VIEW · PREVIEW'; $('hub-copy').textContent='This is the view participants see. Game actions still require a participant to join.'; $('back-to-control').hidden=false; renderCards(masterState||{}); }
   function showControlRoom(){ if(!admin)return; $('participant-panel').hidden=true; $('master-panel').hidden=false; $('master-layout').hidden=false; $('back-to-control').hidden=true; }
