@@ -32,3 +32,11 @@ html{background-color:var(--midnight)}
 #route-complete-note.awaiting-release h3{font-size:clamp(22px,4vw,32px);letter-spacing:.04em}
 @keyframes finalePulse{from{transform:scale(1);box-shadow:0 0 0 rgba(230,190,110,0)}to{transform:scale(1.015);box-shadow:0 0 28px rgba(230,190,110,.22)}}
 @media(prefers-reduced-motion:reduce){#route-complete-note.awaiting-release{animation:none}}
+
+/* Final seven-letter word puzzle */
+.word-challenge{margin:1.25rem 0;padding:1rem;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.word-challenge h3{margin:.25rem 0 .5rem}
+.word-letters{display:flex;justify-content:center;gap:.45rem;flex-wrap:wrap;margin:1rem 0}
+.word-letter{display:grid;place-items:center;width:clamp(34px,8vw,46px);height:clamp(40px,9vw,52px);border:1px solid var(--line);border-radius:10px;background:var(--panel);font-weight:800;font-size:1.15rem;color:var(--accent)}
+#sudoku-stage{margin-top:1rem;padding-top:1rem;border-top:1px solid var(--line)}
+.error-text{color:#d85b5b}
