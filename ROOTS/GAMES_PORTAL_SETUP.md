@@ -7,13 +7,13 @@ The Games Arena is a static module inside the existing ROOTS PWA. It reuses the 
 - Games Hub with The Last Attendance, The Hot Seat, Blind Artist, and 60-Second Challenge.
 - Existing ROOTS anonymous session for event guests. ROOTS members can join through their approved profile; guests scan the Game Master QR and enter a display name.
 - Separate Game Master sign-in storage so it does not replace the ROOTS participant session.
-- Game Master start/end controls, live participants, anonymous question moderation, projector view, and score controls. The existing treasure hunt remains in its own interface and is linked from the hub and control center.
+- Game Master dual-screen workspace (control room and the exact participant view side by side), lobby initiation, manual participant selection/deselection, confirmation, start, pause/resume, end, results, and ROOTS leaderboard publishing. The compact two-column workspace is retained on mobile so the desktop control layout can be used on a phone. The existing treasure hunt remains in its own interface and is linked from the hub and control center.
 - Projector URL: `games/?display=1`. Game Master URL: `games/?master=1`. Guest QR target: `games/?join=guest`.
 
 ## Supabase setup
 
 1. Anonymous sign-ins and new signups are enabled in the connected ROOTS project. Before deploying, confirm the published GitHub Pages URL is allowed in Supabase Auth URL configuration; that URL allowlist was not available through the connected project settings.
-2. For a new setup, apply `supabase/games_portal.sql` after its base profile schema is installed. The already-connected ROOTS project has had that migration applied; its follow-up `supabase/games_portal_realtime.sql` also enables scoped Realtime reads and keeps question submitter IDs in a private rate-limit table. Both migrations are additive and leave existing `game_*` treasure-hunt tables untouched.
+2. For a new setup, apply `supabase/games_portal.sql` after its base profile schema is installed, then apply `supabase/games_portal_workflow_v2.sql`. The already-connected ROOTS project has had that migration applied; its follow-up `supabase/games_portal_realtime.sql` also enables scoped Realtime reads and keeps question submitter IDs in a private rate-limit table. Both migrations are additive and leave existing `game_*` treasure-hunt tables untouched.
 3. The portal checks the existing `public.admins` table through ROOTS’ `public.is_admin()` function. Keep Game Master membership managed through the same trusted admin process as the ROOTS application; never grant it from browser-editable user metadata.
 4. For a ROOTS member, the portal resolves the display name from their approved `profiles` row. QR guests can choose their reunion display name.
 5. No Storage bucket change is needed. Blind Artist drawings are size-limited and stored as event submissions in Postgres. For a bigger or recurring art library, move these images to a private Storage bucket in a separately reviewed migration.
@@ -30,7 +30,7 @@ Deploy the contents of the `ROOTS/` site directory at the intended Pages site pa
 
 - Join once as a ROOTS member and once with the guest QR; verify the display names and the Game Master participant list.
 - Sign in at `games/?master=1` with a Game Master account and check unauthorized accounts are rejected.
-- Start The Hot Seat, send a question from another device, verify it appears anonymously in moderation, approve it, then display it on a projector device.
+- Initiate a round lobby, join from multiple devices, select/deselect participants in the Game Master list, confirm the roster, start, pause/resume, end, and publish results to the ROOTS leaderboard. Verify an unselected participant cannot submit.\n- Start The Hot Seat, send a question from another device, verify it appears anonymously in moderation, approve it, then display it on a projector device.
 - Start Blind Artist, draw and submit from a phone, and confirm the drawing appears only in the Game Master view.
 - Start the 60-Second Challenge, submit from a participant device, award points, and verify the projector scoreboard updates.
 - Confirm The Last Attendance opens the existing treasure hunt participant and admin interfaces.
