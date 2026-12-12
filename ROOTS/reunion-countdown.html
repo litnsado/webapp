@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="School Reunion 2026 — Batch 2006–07. Live countdown and reunion day schedule.">
+<title>Reunion Countdown · ROOTS</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c30;--panel2:#1b2740;--ink:#f4f0e8;--muted:#aab4c6;--gold:#d9a76b;--line:#34415a;--green:#91c7a2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#27344e 0,transparent 55%),var(--bg);color:var(--ink);font-family:'Anek Tamil',system-ui,sans-serif;min-height:100vh}
+a{color:inherit}.wrap{width:min(760px,100%);margin:auto;padding:22px 16px 48px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.brand{font:600 13px system-ui;letter-spacing:.22em;color:var(--gold)}.back{font-size:13px;text-decoration:none;color:var(--muted);border:1px solid var(--line);padding:8px 12px;border-radius:99px}
+.hero{text-align:center;padding:28px 18px 24px;border:1px solid #46516a;border-radius:26px;background:linear-gradient(145deg,#1b2942,#111a2d 70%);box-shadow:0 20px 55px #0005;position:relative;overflow:hidden}
+.eyebrow{font:600 11px system-ui;letter-spacing:.28em;color:var(--gold);text-transform:uppercase}.hero h1{font:600 clamp(36px,9vw,62px)/1.02 'Playfair Display',serif;margin:14px 0 8px}.hero h1 span{color:var(--gold)}.tamil{font-size:clamp(17px,4vw,21px);margin:0;color:#e4dfd5}.batch{font:500 12px system-ui;letter-spacing:.2em;color:var(--muted);margin:12px 0 0}
+.date{margin:24px auto 0;display:inline-flex;gap:8px;align-items:center;padding:9px 15px;border:1px solid #59647a;border-radius:99px;font:600 13px system-ui;color:#f0d1a9}
+.timer{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:24px 0 16px}.unit{background:#0d1526b8;border:1px solid #3b4963;border-radius:15px;padding:15px 4px 12px}.num{display:block;font:700 clamp(30px,8vw,46px)/1 system-ui;font-variant-numeric:tabular-nums;color:#fff}.unit small{display:block;margin-top:8px;color:var(--muted);font:600 10px system-ui;letter-spacing:.14em}
+.status{color:var(--muted);font-size:14px;margin:10px 0 0}.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}.btn{border:0;border-radius:99px;padding:12px 18px;font:600 14px system-ui;cursor:pointer;text-decoration:none}.primary{background:var(--gold);color:#1b1b1b}.secondary{background:transparent;color:var(--ink);border:1px solid #56627a}
+.section{margin-top:28px}.section-head{display:flex;justify-content:space-between;align-items:end;margin:0 2px 13px}.section h2{font:600 24px 'Playfair Display',serif;margin:0}.section-head p{font-size:12px;color:var(--muted);margin:0}
+.events{display:grid;gap:9px}.event{display:grid;grid-template-columns:112px 1fr;gap:13px;align-items:center;padding:13px 14px;border:1px solid var(--line);border-radius:15px;background:#121b2d}.time{font:600 12px system-ui;color:var(--gold);line-height:1.5}.event-title{font-size:16px;font-weight:600;line-height:1.25}.event-sub{font-size:12px;color:var(--muted);font-style:italic;margin-top:3px}.event.is-current{border-color:var(--green);background:linear-gradient(90deg,#19342d,#142236)}.event.is-done{opacity:.55}.event-tag{display:inline-block;font:600 9px system-ui;letter-spacing:.1em;color:var(--green);margin-top:5px}
+.quote{text-align:center;margin:28px 0 0;color:#d8c9b4;font:italic 17px 'Playfair Display',serif}.foot{text-align:center;color:#78859b;font:11px system-ui;margin-top:12px}
+@media(max-width:390px){.event{grid-template-columns:96px 1fr;gap:8px;padding:12px}.time{font-size:11px}.event-title{font-size:15px}.timer{gap:6px}.unit{padding:13px 2px 10px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top"><span class="brand">ROOTS · BATCH 2006–07</span><a class="back" href="./index.html">← ROOTS Home</a></header>
+  <section class="hero">
+    <div class="eyebrow">The day we've been waiting for</div>
+    <h1>School Reunion <span>2026</span></h1>
+    <p class="tamil">பள்ளி நண்பர்கள் மீளிணை விழா</p>
+    <p class="batch">ONE SCHOOL · MANY MEMORIES · FOREVER FRIENDS</p>
+    <div class="date">13 DECEMBER 2026 <span>·</span> 9:00 AM</div>
+    <div class="timer" aria-live="off">
+      <div class="unit"><span class="num" id="days">--</span><small>DAYS</small></div>
+      <div class="unit"><span class="num" id="hours">--</span><small>HOURS</small></div>
+      <div class="unit"><span class="num" id="minutes">--</span><small>MINUTES</small></div>
+      <div class="unit"><span class="num" id="seconds">--</span><small>SECONDS</small></div>
+    </div>
+    <p class="status" id="countdownStatus">Counting down to our first hello…</p>
+    <div class="actions">
+      <button class="btn primary" id="shareBtn">Share with friends ↗</button>
+      <button class="btn secondary" id="copyBtn">Copy reunion link</button>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="agendaTitle">
+    <div class="section-head"><h2 id="agendaTitle">The Reunion Agenda</h2><p>Sunday · School Campus</p></div>
+    <div class="events" id="events">
+      <article class="event" data-start="09:00" data-end="09:30"><div class="time">9:00 – 9:30 AM</div><div><div class="event-title">நண்பர்கள் வருகை மற்றும் சந்திப்பு</div><div class="event-sub">Arrival &amp; Get-together</div></div></article>
+      <article class="event" data-start="09:30" data-end="10:00"><div class="time">9:30 – 10:00 AM</div><div><div class="event-title">வரவேற்பு மற்றும் தொடக்க நிகழ்வு</div><div class="event-sub">Welcome &amp; Opening</div></div></article>
+      <article class="event" data-start="10:00" data-end="11:15"><div class="time">10:00 – 11:15 AM</div><div><div class="event-title">அறிமுகம் மற்றும் நட்புறவு விளையாட்டுகள்</div><div class="event-sub">Introductions &amp; Icebreaker Activities</div></div></article>
+      <article class="event" data-start="11:15" data-end="11:45"><div class="time">11:15 – 11:45 AM</div><div><div class="event-title">குழுப் புகைப்படம்</div><div class="event-sub">Group Photograph</div></div></article>
+      <article class="event" data-start="11:45" data-end="13:15"><div class="time">11:45 AM – 1:15 PM</div><div><div class="event-title">விளையாட்டுகள் மற்றும் கேளிக்கை நிகழ்ச்சிகள்</div><div class="event-sub">Games &amp; Fun Activities</div></div></article>
+      <article class="event" data-start="13:15" data-end="14:00"><div class="time">1:15 – 2:00 PM</div><div><div class="event-title">மதிய உணவு</div><div class="event-sub">Lunch</div></div></article>
+      <article class="event" data-start="14:00" data-end="15:15"><div class="time">2:00 – 3:15 PM</div><div><div class="event-title">நினைவலைகள், அனுபவப் பகிர்வு மற்றும் நினைவுச் சுவர்</div><div class="event-sub">Memories, Sharing &amp; Memory Wall</div></div></article>
+      <article class="event" data-start="15:15" data-end="15:45"><div class="time">3:15 – 3:45 PM</div><div><div class="event-title">நன்றியுரை மற்றும் நட்பு நினைவுகள்</div><div class="event-sub">Vote of Thanks &amp; Friendship Memories</div></div></article>
+      <article class="event" data-start="15:45" data-end="16:00"><div class="time">3:45 – 4:00 PM</div><div><div class="event-title">நிறைவு மற்றும் விடைபெறுதல்</div><div class="event-sub">Closing &amp; Farewell</div></div></article>
+    </div>
+  </section>
+  <p class="quote">“One School. Many Memories. Forever Friends.”</p>
+  <p class="foot">GHSS Dhalavaipettai · SSLC Batch 2006–07</p>
+</main>
+<script>
+(() => {
+  const target = new Date('2026-12-13T09:00:00+05:30').getTime();
+  const endOfDay = new Date('2026-12-13T16:00:00+05:30').getTime();
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2,'0');
+  const events = [...document.querySelectorAll('.event')];
+  const base = new Date('2026-12-13T00:00:00+05:30');
+  function tick(){
+    const now = Date.now(), diff = target - now;
+    if(diff > 0){
+      const d=Math.floor(diff/86400000), h=Math.floor(diff%86400000/3600000), m=Math.floor(diff%3600000/60000), s=Math.floor(diff%60000/1000);
+      $('days').textContent=pad(d); $('hours').textContent=pad(h); $('minutes').textContent=pad(m); $('seconds').textContent=pad(s);
+      $('countdownStatus').textContent = d ? 'Every moment brings us closer.' : 'Almost time to meet again!';
+    } else {
+      $('days').textContent='00'; $('hours').textContent='00'; $('minutes').textContent='00'; $('seconds').textContent='00';
+      $('countdownStatus').textContent = now < endOfDay ? 'The reunion is on! Find your friends and enjoy every moment.' : 'What a day! Thank you for making these memories.';
+    }
+    const todayStart = new Date('2026-12-13T00:00:00+05:30').getTime();
+    const minutesNow = now >= todayStart ? Math.floor((now-todayStart)/60000) : -1;
+    events.forEach(el=>{
+      const [sh,sm]=el.dataset.start.split(':').map(Number), [eh,em]=el.dataset.end.split(':').map(Number);
+      const start=sh*60+sm, end=eh*60+em;
+      el.classList.toggle('is-current', minutesNow>=start && minutesNow<end);
+      el.classList.toggle('is-done', minutesNow>=end);
+      let tag=el.querySelector('.event-tag'); if(tag) tag.remove();
+      if(minutesNow>=start && minutesNow<end){tag=document.createElement('div');tag.className='event-tag';tag.textContent='HAPPENING NOW';el.querySelector('div:last-child').append(tag);}
+    });
+  }
+  tick(); setInterval(tick,1000);
+  const url=location.href;
+  const message='School Reunion 2026 🎉\nபள்ளி நண்பர்கள் மீளிணை விழா\n📅 Sunday, 13 December 2026 | 9:00 AM\n📍 School Campus\n\nOne School. Many Memories. Forever Friends.\n\nCountdown & full agenda: '+url;
+  $('shareBtn').addEventListener('click',()=>{
+    if(navigator.share) navigator.share({title:'School Reunion 2026',text:message,url}).catch(()=>{});
+    else window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank','noopener');
+  });
+  $('copyBtn').addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(url);$('copyBtn').textContent='Link copied ✓';}
+    catch(e){window.prompt('Copy this reunion link',url);}
+  });
+})();
+</script>
+</body>
+</html>
