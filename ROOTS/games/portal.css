@@ -59,3 +59,29 @@
 
 .master-layout.participant-only{grid-template-columns:minmax(0,1fr)}
 .master-layout.participant-only>#participant-panel{position:static;max-height:none}
+
+/* Game Master clarity pass: single workspace, no persistent participant sidebar. */
+.master-layout{display:block;max-width:1100px;margin:0 auto}
+.master-layout>#master-panel{min-width:0}
+.master-layout>#master-panel .master-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.master-layout>#master-panel .workflow-card{grid-column:1/-1}
+.master-layout>#master-panel .master-grid>.panel{padding:20px}
+#participant-panel{max-width:1100px;margin:16px auto}
+#participant-list{min-height:44px}
+#participant-list .participant-choice{position:relative;z-index:1;pointer-events:auto;cursor:pointer;display:flex!important;align-items:center;gap:12px;padding:12px 14px;margin:0!important}
+#participant-list .participant-choice input[type=checkbox]{width:22px!important;height:22px!important;min-width:22px;min-height:22px!important;margin:0;accent-color:var(--gold);pointer-events:auto;cursor:pointer;opacity:1}
+#participant-list .participant-choice span{pointer-events:none}
+#participant-list .participant-choice:has(input:checked){border-color:rgba(245,196,81,.65);background:rgba(245,196,81,.09)}
+#master-prompt-label{margin-top:12px}
+#master-prompt-label[hidden]{display:none!important}
+#master-panel .workflow-steps{display:flex;flex-wrap:wrap;gap:8px 16px}
+#master-panel .workflow-steps li{white-space:nowrap}
+@media(max-width:760px){
+ .master-layout>#master-panel .master-grid{grid-template-columns:1fr}
+ .master-layout>#master-panel .master-grid>.workflow-card{grid-column:auto}
+ .master-layout>#master-panel .master-grid>.panel{padding:16px}
+ #master-panel .section-head{align-items:flex-start;flex-direction:column}
+ #master-panel .portal-view-actions{justify-content:flex-start}
+ #master-panel .workflow-steps{display:grid;grid-template-columns:1fr 1fr}
+ #participant-panel{margin:12px auto}
+}
