@@ -63,49 +63,45 @@
     if (authPromise) return authPromise;
 
     authPromise = (async () => {
-      // The auth client deliberately disables automatic URL handling. Process
-      // Supabase's one-time PKCE code here, before falling back to guest auth.
+      // Supabase-js handles the OAuth PKCE callback during client initialization.
+      // getSession waits for that initialization and returns the persisted member session.
       const url = new URL(location.href);
-      const code = url.searchParams.get('code');
-      if (code) {
-        try {
-          const { data, error } = await client.auth.exchangeCodeForSession(code);
-          if (error) throw error;
-          url.searchParams.delete('code');
-          history.replaceState(history.state, '', url);
-          return data.session;
-        } catch (error) {
-          url.searchParams.delete('code');
-          history.replaceState(history.state, '', url);
-          throw error;
-        }
-      }
+      const isOAuthReturn = url.searchParams.has('code')
+        || url.searchParams.has('google')
+        || url.searchParams.has('error')
+        || url.searchParams.has('error_description');
 
       const tokenHash = url.searchParams.get('token_hash');
       const tokenType = url.searchParams.get('type');
       const allowedTypes = ['email', 'signup', 'invite', 'magiclink', 'recovery', 'email_change'];
       if (tokenHash && allowedTypes.includes(tokenType)) {
-        try {
-          const { data, error } = await client.auth.verifyOtp({ token_hash: tokenHash, type: tokenType });
-          if (error) throw error;
-          url.searchParams.delete('token_hash');
-          url.searchParams.delete('type');
-          history.replaceState(history.state, '', url);
-          return data.session;
-        } catch (error) {
-          url.searchParams.delete('token_hash');
-          url.searchParams.delete('type');
-          history.replaceState(history.state, '', url);
-          throw error;
-        }
+        const { data, error } = await client.auth.verifyOtp({ token_hash: tokenHash, type: tokenType });
+        if (error) throw error;
+        url.searchParams.delete('token_hash');
+        url.searchParams.delete('type');
+        history.replaceState(history.state, '', url);
+        return data.session;
       }
 
-      const { data: { session } } = await client.auth.getSession();
-      if (session) return session;
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const session = sessionData?.session || null;
+      if (session) {
+        if (url.searchParams.has('code')) {
+          url.searchParams.delete('code');
+          history.replaceState(history.state, '', url);
+        }
+        return session;
+      }
 
-      const { data, error } = await client.auth.signInAnonymously();
-      if (error) throw error;
-      return data.session;
+      // Do not mask a failed OAuth callback by creating a fresh guest session.
+      if (isOAuthReturn) {
+        throw new Error('Google sign-in returned to ROOTS, but the member session could not be restored. Please retry Google sign-in.');
+      }
+
+      const { data: guestData, error: guestError } = await client.auth.signInAnonymously();
+      if (guestError) throw guestError;
+      return guestData.session;
     })();
 
     // Cache only concurrent requests. Keeping a completed session promise
