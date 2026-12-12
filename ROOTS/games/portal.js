@@ -50,7 +50,7 @@
       item.append(name,badge);summary.append(item);
     }
     const board=$('public-leaderboard');board.replaceChildren();
-    const entries=state.leaderboard||state.scores||[];
+    const entries=(state.leaderboard?.length?state.leaderboard:(state.scores||[]));
     if(!entries.length){list(board,[],'No points published yet. Scores will appear here after the Game Master publishes results.');return;}
     entries.slice().sort((x,y)=>(Number(y.points)||0)-(Number(x.points)||0)).forEach((entry,i)=>{
       const game=gameInfo[entry.game_key]?.[1]||entry.game_key||'Game';
