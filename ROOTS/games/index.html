@@ -12,9 +12,10 @@
   <script defer src="../js/supabase.js"></script>
   <script defer src="../js/app.js"></script>
   <script defer src="./portal.js?v=32"></script>
+  <link rel="stylesheet" href="../css/preferences.css?v=1">
 </head>
 <body class="page page--game portal-page">
-  <header class="game-topbar"><a class="game-brand" href="../index.html"><img src="../assets/logo/logo.svg" alt="" width="34" height="34">ROOTS</a><div class="arena-preferences"><button id="theme-toggle" class="preference-toggle" type="button">☀️ Light</button><button id="language-toggle" class="preference-toggle" type="button">தமிழ்</button></div></header>
+  <header class="game-topbar"><a class="game-brand" href="../index.html"><img src="../assets/logo/logo.svg" alt="" width="34" height="34">ROOTS</a></header>
   <main class="portal-shell">
     <section class="portal-hero" id="portal-hero"><p class="eyebrow">SSLC BATCH 2006–07</p><h1>GAMES <em>ARENA</em></h1><p class="hero-copy">Same roots. One unforgettable day.</p><div class="portal-actions"><button class="button" id="join-button">Join the reunion <span>→</span></button><a class="quiet-button" id="master-button" href="./?master=1">Game Master</a><a class="quiet-button" href="../game/">Open Treasure Hunt</a></div></section>
     <div id="portal-notice" class="notice" role="status" aria-live="polite" hidden></div>
@@ -34,6 +35,7 @@
     <section id="display-panel" class="display-panel" hidden><p class="eyebrow">ROOTS · DECEMBER 13</p><h1 id="display-title">GAMES ARENA</h1><p id="display-prompt">Welcome back, batch 2007.</p><div id="display-question" class="display-question" hidden></div><div id="display-scores" class="display-scores"></div><p class="display-footer">SAME ROOTS · FOREVER CONNECTED</p></section>
     <footer>ROOTS · REUNION 2026 <span>Made of memories.</span></footer>
   </main>
+  <script defer src="../js/preferences.js?v=1"></script>
 </body>
 </html>
 
