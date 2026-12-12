@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0B1020">
-  <title>Fresh Account — ROOTS</title>
+  <title>Treasure Hunt — ROOTS</title>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="./game.css">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -17,7 +17,7 @@
 <body class="page page--game">
   <header class="game-topbar"><a class="game-brand" href="../index.html" aria-label="ROOTS home"><img src="../assets/logo/logo.svg" alt="" width="34" height="34">ROOTS</a><span class="event-date">ALUMNI REUNION · 2026</span></header>
   <main class="shell">
-    <section class="hero"><p class="eyebrow">2007 BATCH · TEAM CHALLENGE</p><h1>FRESH<br><em>ACCOUNT</em></h1><p class="hero-copy">Seven stations. One team. One final answer.</p></section>
+    <section class="hero"><p class="eyebrow">2007 BATCH · TEAM CHALLENGE</p><h1>TREASURE<br><em>HUNT</em></h1><p class="hero-copy">Seven stations. One team. One final answer.</p></section>
     <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
 
     <section id="loading-panel" class="panel" role="status" aria-live="polite">
@@ -34,7 +34,7 @@
       <button id="retry-load" class="button" type="button">Try again <span aria-hidden="true">↻</span></button>
     </section>
 
-    <section id="phone-login" class="panel" hidden><p class="eyebrow">ROOTS ACCOUNT REQUIRED</p><h2>Sign in to continue</h2><p class="muted">Fresh Account uses your verified ROOTS email or Google account. No SMS and no common reunion code.</p><a class="button" href="../account.html">Open ROOTS sign in →</a><p class="muted">After signing in, return to this page and refresh.</p></section>
+    <section id="phone-login" class="panel" hidden><p class="eyebrow">ROOTS ACCOUNT REQUIRED</p><h2>Sign in to continue</h2><p class="muted">Treasure Hunt uses your verified ROOTS email or Google account. No SMS and no common reunion code.</p><a class="button" href="../account.html">Open ROOTS sign in →</a><p class="muted">After signing in, return to this page and refresh.</p></section>
 
     <section id="team-panel" class="panel" hidden><p class="eyebrow">TEAM REGISTRATION</p><h2>Create your team</h2><p class="muted">Enter your team name and the names of everyone in your team. Your ROOTS account email and UUID identify the team captain. Submit once; the Game Master will approve your team.</p><form id="team-form" class="stack"><label>Your name<input name="display_name" maxlength="60" required placeholder="Your full name"></label><label>Team name<input name="new_team_name" maxlength="48" minlength="2" required placeholder="Choose a team name"></label><label>Teammates' names<textarea name="teammate_names" maxlength="700" rows="4" placeholder="Enter one teammate name per line"></textarea></label><button class="button" type="submit">Submit for approval →</button></form></section>
 
