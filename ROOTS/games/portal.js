@@ -5,7 +5,7 @@
   let adminClient = null;
   const $ = (id) => document.getElementById(id);
   const gameInfo = {
-    'last-attendance': ['🗝️', 'The Last Attendance', 'Follow the campus trail together. Scan each sign to reveal your next clue.', '../game/'],
+    'last-attendance': ['🗝️', 'Fresh Account', 'Follow the campus trail together. Scan each sign to reveal your next clue.', '../game/'],
     'hot-seat': ['🔥', 'The Hot Seat', 'Send an anonymous question for the classmate in front of the room. The host reviews every question first.'],
     'blind-artist': ['🎨', 'Blind Artist', 'Draw the reunion prompt without looking at your canvas. Your team has one minute to guess.'],
     '60-second': ['⏱️', '60-Second Challenge', 'Take on a quick round, submit your result, and watch the live scoreboard.'],
@@ -115,7 +115,7 @@
     const submissions=state.submissions||[]; const subroot=$('submission-list'); list(subroot,submissions,'No challenge answers yet.'); submissions.forEach((s)=>subroot.append(row(`${gameInfo[s.game_key]?.[1]||'Challenge'} · ${s.answer}`)));
     renderCards(state); updateRoundControls(); updateWorkflow(state);
   }
-  function updateRoundControls(){const key=$('master-game').value;const session=masterState?.sessions?.find((item)=>item.game_key===key);const live=session?.status==='live';$('game-status').textContent=key==='last-attendance'?'Managed in The Last Attendance':live?'Round is live':`Round ${session?.status||'idle'}`;$('game-status').classList.toggle('is-live',Boolean(live));$('start-game').disabled=Boolean(live);$('stop-game').disabled=key!=='last-attendance'&&!['live','paused','lobby'].includes(session?.status);}
+  function updateRoundControls(){const key=$('master-game').value;const session=masterState?.sessions?.find((item)=>item.game_key===key);const live=session?.status==='live';$('game-status').textContent=key==='last-attendance'?'Managed in Fresh Account':live?'Round is live':`Round ${session?.status||'idle'}`;$('game-status').classList.toggle('is-live',Boolean(live));$('start-game').disabled=Boolean(live);$('stop-game').disabled=key!=='last-attendance'&&!['live','paused','lobby'].includes(session?.status);}
   function updateWorkflow(state){const key=$('master-game').value;const s=state?.sessions?.find(x=>x.game_key===key);const status=s?.status||'idle';$('workflow-note').textContent=key==='last-attendance'?'This game has its own separate control room.':status==='lobby'?'Lobby open. Select or deselect participants, then confirm.':status==='live'?'Game is live. You can pause or end the round.':status==='paused'?'Game paused. Resume when ready.':status==='ended'?'Round ended. Review scores and publish results.':'Initiate a lobby to collect participants.';$('initiate-game').disabled=key==='last-attendance'||['lobby','live','paused'].includes(status);$('confirm-participants').disabled=status!=='lobby'||selectedParticipants.size===0;$('pause-game').disabled=!['live','paused'].includes(status);$('pause-game').textContent=status==='paused'?'Resume':'Pause';$('publish-results').disabled=status!=='ended';$('start-game').disabled=status!=='lobby';$('stop-game').disabled=!['live','paused','lobby'].includes(status);}
   async function moderate(id,status){try{await rpc('portal_moderate_question',{p_question_id:id,p_status:status});await refresh();}catch(e){msg(e.message,true);}}
   function renderDisplay(state) {
