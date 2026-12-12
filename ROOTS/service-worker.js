@@ -1,5 +1,5 @@
 /* ROOTS service worker — offline-first shell, fresh data */
-const VERSION = 'roots-v61';
+const VERSION = 'roots-v62';
 const SHELL      = `${VERSION}-shell`;
 const RUNTIME    = `${VERSION}-runtime`;
 const IMAGES     = `${VERSION}-images`;
