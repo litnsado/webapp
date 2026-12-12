@@ -19,21 +19,8 @@
     '60-second':['60 விநாடி சவால்','விரைவான சவாலில் பங்கேற்று உங்கள் முடிவைப் பதிவு செய்யுங்கள்.'],
     'democracy-chess':['ஜனநாயக சதுரங்கம்','அனைவரும் வாக்களித்து அடுத்த நகர்வைத் தீர்மானிக்கலாம்.']
   };
-  let language=localStorage.getItem('roots.games.language')||'en';
-  let theme=localStorage.getItem('roots.games.theme')||'dark';
-  function applyPreferences(){
-    document.documentElement.dataset.theme=theme;
-    document.documentElement.lang=language==='ta'?'ta':'en';
-    $('theme-toggle').textContent=theme==='dark'?'☀️ Light':'🌙 Dark';
-    $('language-toggle').textContent=language==='en'?'தமிழ்':'English';
-    $('hub-copy').textContent=language==='ta'?'திறந்திருக்கும் விளையாட்டைத் தேர்ந்தெடுக்கவும் அல்லது மதிப்பெண் பட்டியலைப் பார்க்கவும்.':'Choose an open game or check the live leaderboard.';
-    $('games-tab').textContent=language==='ta'?'கிடைக்கும் விளையாட்டுகள்':'Available Games';
-    $('leaderboard-tab').textContent=language==='ta'?'மதிப்பெண் பட்டியல்':'Leaderboard';
-    $('empty-games').textContent=language==='ta'?'தற்போது விளையாட்டுகள் எதுவும் திறக்கப்படவில்லை. கேம் மாஸ்டர் விரைவில் திறப்பார்.':'No games are open right now. The Game Master will open the lobby shortly.';
-    if(masterState)renderCards(masterState);
-  }
-  $('theme-toggle').onclick=()=>{theme=theme==='dark'?'light':'dark';localStorage.setItem('roots.games.theme',theme);applyPreferences();};
-  $('language-toggle').onclick=()=>{language=language==='en'?'ta':'en';localStorage.setItem('roots.games.language',language);applyPreferences();};
+  let language=localStorage.getItem('roots.language')||'en';
+  function applyPreferences(){ language=localStorage.getItem('roots.language')||'en'; if(masterState)renderCards(masterState); }
   let me = null; let admin = false; let selectedParticipants = new Set(); let activeGame = null; let channel = null; let poll = null; let timerTick = null; let drawing = false; let lastPoint = null; let masterState = null; let playRenderKey = null;
   const qs = new URLSearchParams(location.search);
   const msg = (text, error = false) => { const n = $('portal-notice'); n.textContent = text; n.className = `notice${error ? ' error' : ''}`; n.hidden = false; };
