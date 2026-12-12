@@ -11,6 +11,29 @@
     '60-second': ['⏱️', '60-Second Challenge', 'Take on a quick round, submit your result, and watch the live scoreboard.'],
     'democracy-chess': ['♟️', 'Democracy Chess · ஜனநாயக சதுரங்கம்', 'The whole team votes directly on the chessboard. Majority decides; the earliest current vote breaks a tie.', './democracy-chess/']
   };
+
+  const gameTamil={
+    'last-attendance':['புதையல் வேட்டை','பள்ளி வளாகத்தில் உள்ள QR குறியீடுகளை ஸ்கேன் செய்து தடயங்களைக் கண்டுபிடிக்கவும்.'],
+    'hot-seat':['ஹாட் சீட்','முன்னால் அமர்ந்திருக்கும் நண்பருக்கான கேள்வியை ரகசியமாக அனுப்புங்கள்.'],
+    'blind-artist':['கண்மூடி ஓவியம்','பார்க்காமல் படத்தை வரையுங்கள். உங்கள் குழு அதை ஒரு நிமிடத்தில் கண்டுபிடிக்க வேண்டும்.'],
+    '60-second':['60 விநாடி சவால்','விரைவான சவாலில் பங்கேற்று உங்கள் முடிவைப் பதிவு செய்யுங்கள்.'],
+    'democracy-chess':['ஜனநாயக சதுரங்கம்','அனைவரும் வாக்களித்து அடுத்த நகர்வைத் தீர்மானிக்கலாம்.']
+  };
+  let language=localStorage.getItem('roots.games.language')||'en';
+  let theme=localStorage.getItem('roots.games.theme')||'dark';
+  function applyPreferences(){
+    document.documentElement.dataset.theme=theme;
+    document.documentElement.lang=language==='ta'?'ta':'en';
+    $('theme-toggle').textContent=theme==='dark'?'☀️ Light':'🌙 Dark';
+    $('language-toggle').textContent=language==='en'?'தமிழ்':'English';
+    $('hub-copy').textContent=language==='ta'?'திறந்திருக்கும் விளையாட்டைத் தேர்ந்தெடுக்கவும் அல்லது மதிப்பெண் பட்டியலைப் பார்க்கவும்.':'Choose an open game or check the live leaderboard.';
+    $('games-tab').textContent=language==='ta'?'கிடைக்கும் விளையாட்டுகள்':'Available Games';
+    $('leaderboard-tab').textContent=language==='ta'?'மதிப்பெண் பட்டியல்':'Leaderboard';
+    $('empty-games').textContent=language==='ta'?'தற்போது விளையாட்டுகள் எதுவும் திறக்கப்படவில்லை. கேம் மாஸ்டர் விரைவில் திறப்பார்.':'No games are open right now. The Game Master will open the lobby shortly.';
+    if(masterState)renderCards(masterState);
+  }
+  $('theme-toggle').onclick=()=>{theme=theme==='dark'?'light':'dark';localStorage.setItem('roots.games.theme',theme);applyPreferences();};
+  $('language-toggle').onclick=()=>{language=language==='en'?'ta':'en';localStorage.setItem('roots.games.language',language);applyPreferences();};
   let me = null; let admin = false; let selectedParticipants = new Set(); let activeGame = null; let channel = null; let poll = null; let timerTick = null; let drawing = false; let lastPoint = null; let masterState = null; let playRenderKey = null;
   const qs = new URLSearchParams(location.search);
   const msg = (text, error = false) => { const n = $('portal-notice'); n.textContent = text; n.className = `notice${error ? ' error' : ''}`; n.hidden = false; };
@@ -68,9 +91,10 @@
       visible++;
       const card = document.createElement('a'); card.className = 'game-card';
       card.href = url || `./?play=${encodeURIComponent(key)}`;
-      const label = session?.status === 'live' ? ' · LIVE NOW' : session?.status === 'paused' ? ' · PAUSED' : session?.status === 'lobby' ? ' · LOBBY OPEN' : '';
+      const label = session?.status === 'live' ? (language==='ta'?' · நேரலை':' · LIVE NOW') : session?.status === 'paused' ? (language==='ta'?' · இடைநிறுத்தம்':' · PAUSED') : session?.status === 'lobby' ? (language==='ta'?' · திறந்துள்ளது':' · LOBBY OPEN') : '';
       card.innerHTML = `<span class="game-icon">${icon}</span><h3></h3><p></p><span class="game-arrow" aria-hidden="true">↗</span>`;
-      card.querySelector('h3').textContent = title + label; card.querySelector('p').textContent = description; root.append(card);
+      const localized=language==='ta'?(gameTamil[key]||[title,description]):[title,description];
+      card.querySelector('h3').textContent = localized[0] + label; card.querySelector('p').textContent = localized[1]; root.append(card);
     }
     $('empty-games').hidden=visible>0;
     renderLeaderboard(state);
@@ -200,6 +224,7 @@
     $('games-tab').classList.toggle('is-active',games);$('leaderboard-tab').classList.toggle('is-active',!games);
     $('games-tab').setAttribute('aria-selected',String(games));$('leaderboard-tab').setAttribute('aria-selected',String(!games));
   }
+  applyPreferences();
   $('games-tab').onclick=()=>activateLobbyTab('games');
   $('leaderboard-tab').onclick=()=>activateLobbyTab('leaderboard');
   $('participant-preview').onclick=showParticipantPreview;
