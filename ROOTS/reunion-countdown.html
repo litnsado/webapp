@@ -1,141 +1,395 @@
-<!doctype html>
-<html lang="ta">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1020">
-<meta name="description" content="School Reunion 2026 — Batch 2006–07. Live countdown and reunion day schedule.">
-<title>Reunion Countdown · ROOTS</title>
-<link rel="manifest" href="./manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="School Reunion 2026 countdown and agenda alerts — Batch 2006-07, Sunday 13 December 2026.">
+<meta name="claude:search" content="Countdown timer and live agenda alerts for the School Reunion 2026 for Batch 2006-07, held Sunday 13 December 2026 at the school campus. Shows days, hours, minutes and seconds to the event, the current session, and reminders before each agenda item. Includes a WhatsApp share button. Tamil and English.">
+<title>School Reunion 2026 — Countdown</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
 <style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#141c30;--panel2:#1b2740;--ink:#f4f0e8;--muted:#aab4c6;--gold:#d9a76b;--line:#34415a;--green:#91c7a2}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#27344e 0,transparent 55%),var(--bg);color:var(--ink);font-family:'Anek Tamil',system-ui,sans-serif;min-height:100vh}
-a{color:inherit}.wrap{width:min(760px,100%);margin:auto;padding:22px 16px 48px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.brand{font:600 13px system-ui;letter-spacing:.22em;color:var(--gold)}.back{font-size:13px;text-decoration:none;color:var(--muted);border:1px solid var(--line);padding:8px 12px;border-radius:99px}
-.hero{text-align:center;padding:28px 18px 24px;border:1px solid #46516a;border-radius:26px;background:linear-gradient(145deg,#1b2942,#111a2d 70%);box-shadow:0 20px 55px #0005;position:relative;overflow:hidden}
-.eyebrow{font:600 11px system-ui;letter-spacing:.28em;color:var(--gold);text-transform:uppercase}.hero h1{font:600 clamp(36px,9vw,62px)/1.02 'Playfair Display',serif;margin:14px 0 8px}.hero h1 span{color:var(--gold)}.tamil{font-size:clamp(17px,4vw,21px);margin:0;color:#e4dfd5}.batch{font:500 12px system-ui;letter-spacing:.2em;color:var(--muted);margin:12px 0 0}
-.date{margin:24px auto 0;display:inline-flex;gap:8px;align-items:center;padding:9px 15px;border:1px solid #59647a;border-radius:99px;font:600 13px system-ui;color:#f0d1a9}
-.timer{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:24px 0 16px}.unit{background:#0d1526b8;border:1px solid #3b4963;border-radius:15px;padding:15px 4px 12px}.num{display:block;font:700 clamp(30px,8vw,46px)/1 system-ui;font-variant-numeric:tabular-nums;color:#fff}.unit small{display:block;margin-top:8px;color:var(--muted);font:600 10px system-ui;letter-spacing:.14em}
-.status{color:var(--muted);font-size:14px;margin:10px 0 0}.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}.btn{border:0;border-radius:99px;padding:12px 18px;font:600 14px system-ui;cursor:pointer;text-decoration:none}.primary{background:var(--gold);color:#1b1b1b}.secondary{background:transparent;color:var(--ink);border:1px solid #56627a}
-.section{margin-top:28px}.section-head{display:flex;justify-content:space-between;align-items:end;margin:0 2px 13px}.section h2{font:600 24px 'Playfair Display',serif;margin:0}.section-head p{font-size:12px;color:var(--muted);margin:0}
-.events{display:grid;gap:9px}.event{display:grid;grid-template-columns:112px 1fr;gap:13px;align-items:center;padding:13px 14px;border:1px solid var(--line);border-radius:15px;background:#121b2d}.time{font:600 12px system-ui;color:var(--gold);line-height:1.5}.event-title{font-size:16px;font-weight:600;line-height:1.25}.event-sub{font-size:12px;color:var(--muted);font-style:italic;margin-top:3px}.event.is-current{border-color:var(--green);background:linear-gradient(90deg,#19342d,#142236)}.event.is-done{opacity:.55}.event-tag{display:inline-block;font:600 9px system-ui;letter-spacing:.1em;color:var(--green);margin-top:5px}
-.quote{text-align:center;margin:28px 0 0;color:#d8c9b4;font:italic 17px 'Playfair Display',serif}.foot{text-align:center;color:#78859b;font:11px system-ui;margin-top:12px}
-@media(max-width:390px){.event{grid-template-columns:96px 1fr;gap:8px;padding:12px}.time{font-size:11px}.event-title{font-size:15px}.timer{gap:6px}.unit{padding:13px 2px 10px}}
+  :root {
+    --bg: #fff3e0;
+    --surface: #ffe0c2;
+    --ink: #0a2463;
+    --muted: #3d4a6b;
+    --accent: #e8511c;
+    --leaf: #2e9e5b;
+    --line: #ffc79a;
+    --now: #fff;
+    --shadow: 0 6px 24px rgba(15,29,58,.08);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141a2a;
+      --surface: #1d2538;
+      --ink: #f4ece4;
+      --muted: #aab1c3;
+      --accent: #e08a5c;
+      --leaf: #9fae80;
+      --line: #2c3650;
+      --now: #1d2538;
+      --shadow: none;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #fff3e0; --surface: #ffe0c2; --ink: #0a2463; --muted: #3d4a6b;
+    --accent: #e8511c; --leaf: #2e9e5b; --line: #ffc79a; --now: #fff;
+    --shadow: 0 6px 24px rgba(15,29,58,.08); color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --bg: #141a2a; --surface: #1d2538; --ink: #f4ece4; --muted: #aab1c3;
+    --accent: #e08a5c; --leaf: #9fae80; --line: #2c3650; --now: #1d2538; --shadow: none;
+    color-scheme: dark;
+  }
 
-/* Shared ROOTS theme: the selected preference controls every counter surface. */
-:root{
- --bg:#0b1020;--surface:#141c30;--panel:#1b2942;--ink:#f4f0e8;
- --muted:#aab4c6;--accent:#d9a76b;--leaf:#91c7a2;--line:#34415a;
- --now:#141c30;--countdown-mid:#273b5a;color-scheme:dark
-}
-:root[data-theme="dark"]{
- --bg:#0b1020;--surface:#141c30;--panel:#1b2942;--ink:#f4f0e8;
- --muted:#aab4c6;--accent:#d9a76b;--leaf:#91c7a2;--line:#34415a;
- --now:#141c30;--countdown-mid:#273b5a;color-scheme:dark
-}
-:root[data-theme="light"]{
- --bg:#f4f6fa;--surface:#fff;--panel:#e9edf4;--ink:#172033;
- --muted:#596579;--accent:#b87535;--leaf:#38845a;--line:#d8deea;
- --now:#fff;--countdown-mid:#dce4ef;color-scheme:light
-}
-body{background:radial-gradient(ellipse at 50% -15%,var(--panel) 0,transparent 55%),var(--bg)!important;color:var(--ink)}
-.hero{background:linear-gradient(145deg,var(--surface),var(--bg) 70%);border-color:var(--line)}
-.hero h1 span,.eyebrow,.time{color:var(--accent)}
-.date{border-color:var(--line);color:var(--ink)}
-.timer .unit{background:var(--bg);border-color:var(--line)}
-.num{color:var(--ink)}
-.unit small,.status,.section-head p,.event-sub{color:var(--muted)}
-.primary{background:var(--accent);color:#fff}
-.secondary,.back{color:var(--ink);border-color:var(--line)}
-.event{background:var(--surface);border-color:var(--line)}
-.event.is-current{border-color:var(--leaf);background:linear-gradient(90deg,color-mix(in srgb,var(--leaf) 18%,var(--surface)),var(--surface))}
-.event-tag{color:var(--leaf)}
-.quote{color:var(--muted)}
-:root[data-theme="light"] .num{color:#172033}
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Georgia", "Noto Serif Tamil", "Latha", serif;
+    min-height: 100vh;
+    padding: env(safe-area-inset-top, 0px) 16px env(safe-area-inset-bottom, 0px);
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 24px 0 40px; }
 
+  header { position: relative; padding: 8px 0 4px; }
+  .eyebrow { letter-spacing: .3em; text-transform: uppercase; font-size: 12px; color: #fff; background: var(--accent); display: inline-block; padding: 4px 10px; border-radius: 99px; }
+  h1 { font-size: clamp(36px, 9vw, 56px); line-height: 1; margin: 8px 0 6px; font-weight: 700; }
+  h1 em { color: var(--accent); font-style: italic; font-weight: 400; }
+  .tamil { font-family: "Noto Sans Tamil", "Latha", sans-serif; color: var(--muted); font-size: 17px; margin: 0; }
+  .leaf { position: absolute; right: -6px; top: -6px; width: 110px; opacity: .7; }
+
+  .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 22px 0; }
+  .card { background: var(--surface); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); border-top: 4px solid var(--leaf); }
+  .card .k { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+  .card .v { font-size: 18px; margin-top: 6px; line-height: 1.3; }
+
+  .countdown-box { background: linear-gradient(135deg, #0a2463 0%, #1e56a0 55%, #e8511c 130%); color: #fff; border-radius: 20px; padding: 22px 16px; text-align: center; box-shadow: var(--shadow); }
+  .countdown-box .label { font-size: 12px; letter-spacing: .25em; text-transform: uppercase; opacity: .75; }
+  .units { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  .unit .n { font-size: clamp(30px, 9vw, 48px); font-variant-numeric: tabular-nums; font-weight: 700; color: #fff; }
+  :root[data-theme="dark"] .countdown-box .unit .n, .countdown-box .unit .n { color: #fff; }
+  .unit .l { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; opacity: .7; margin-top: 2px; }
+  .state { margin-top: 14px; font-size: 16px; color: #ffd9c4; min-height: 1.4em; }
+  .countdown-box.live { background: var(--accent); }
+  .countdown-box.live .state { color: #fff; }
+
+  .now-panel { margin-top: 0; padding: 16px 18px; border-left: 4px solid var(--accent); background: var(--now); border-radius: 12px; box-shadow: var(--shadow); display: none; }
+  .now-panel.show { display: block; }
+  .now-panel .k { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); }
+  .now-panel .t { font-size: 19px; margin-top: 4px; }
+  .now-panel .e { color: var(--muted); font-size: 14px; margin-top: 2px; }
+
+  .section-title { display: flex; align-items: center; gap: 12px; margin: 30px 0 14px; letter-spacing: .4em; text-transform: uppercase; font-size: 15px; }
+  .section-title::before, .section-title::after { content: ""; flex: 1; height: 1px; background: var(--accent); opacity: .5; }
+
+  ol.agenda { list-style: none; padding: 0; margin: 0; position: relative; }
+  ol.agenda::before { content: ""; position: absolute; left: 11px; top: 14px; bottom: 14px; width: 2px; background: var(--accent); opacity: .35; }
+  ol.agenda li { position: relative; padding: 12px 0 12px 40px; border-bottom: 1px solid var(--line); }
+  ol.agenda li:last-child { border-bottom: 0; }
+  ol.agenda li::before { content: ""; position: absolute; left: 6px; top: 20px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); }
+  ol.agenda li.done { opacity: .5; }
+  ol.agenda li.done::before { background: var(--accent); }
+  ol.agenda li.now { background: var(--now); border-radius: 12px; padding-left: 40px; box-shadow: var(--shadow); border-bottom: 0; margin-bottom: 6px; }
+  ol.agenda li.now::before { background: var(--accent); box-shadow: 0 0 0 5px rgba(181,88,45,.2); }
+  .time { font-size: 14px; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .title { font-size: 17px; margin-top: 2px; }
+  .title small { display: block; font-style: italic; color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .badge { display: inline-block; font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: var(--bg); background: var(--accent); padding: 2px 8px; border-radius: 99px; margin-left: 8px; vertical-align: middle; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  button, .btn {
+    flex: 1 1 180px; font: inherit; font-size: 15px; cursor: pointer; text-align: center; text-decoration: none;
+    padding: 13px 16px; border-radius: 14px; border: 1px solid var(--accent);
+    background: transparent; color: var(--ink);
+  }
+  .btn.primary { background: #25d366; border-color: #25d366; color: #fff; font-weight: 700; box-shadow: 0 6px 18px rgba(37,211,102,.35); }
+  .btn:hover, button:hover { filter: brightness(1.05); }
+  .toggle { font-size: 14px; color: var(--muted); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(140%);
+    background: var(--ink); color: var(--bg); padding: 14px 18px; border-radius: 14px; max-width: calc(100% - 32px);
+    box-shadow: 0 10px 30px rgba(0,0,0,.25); transition: transform .35s ease; z-index: 10; font-size: 15px;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast strong { color: #ffd9c4; }
+
+  footer { text-align: center; color: var(--muted); font-size: 14px; margin-top: 34px; font-style: italic; }
+  footer b { font-style: normal; color: var(--ink); letter-spacing: .2em; }
+
+  .duo { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; align-items: stretch; margin-top: 6px; }
+  .duo .now-panel { display: none; align-self: stretch; }
+  .duo .now-panel.show { display: flex; flex-direction: column; justify-content: center; }
+  .section-title, ol.agenda { display: none !important; }
+  @media (max-width: 520px) { .duo { grid-template-columns: 1fr; } }
+  .pulse { animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+  @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
+  @media (max-width: 420px) { .meta { grid-template-columns: 1fr; } .leaf { width: 80px; } }
 </style>
-  <link rel="stylesheet" href="./css/preferences.css?v=2">
 </head>
 <body>
-<main class="wrap">
-  <header class="top"><span class="brand">ROOTS · BATCH 2006–07</span><a class="back" href="./index.html">← ROOTS Home</a></header>
-  <section class="hero">
-    <div class="eyebrow">The day we've been waiting for</div>
-    <h1>School Reunion <span>2026</span></h1>
-    <p class="tamil">பள்ளி நண்பர்கள் மீளிணை விழா</p>
-    <p class="batch">ONE SCHOOL · MANY MEMORIES · FOREVER FRIENDS</p>
-    <div class="date">13 DECEMBER 2026 <span>·</span> 9:00 AM</div>
-    <div class="timer" aria-live="off">
-      <div class="unit"><span class="num" id="days">--</span><small>DAYS</small></div>
-      <div class="unit"><span class="num" id="hours">--</span><small>HOURS</small></div>
-      <div class="unit"><span class="num" id="minutes">--</span><small>MINUTES</small></div>
-      <div class="unit"><span class="num" id="seconds">--</span><small>SECONDS</small></div>
+<div class="wrap">
+
+  <header>
+    <svg class="leaf" viewBox="0 0 200 200" aria-hidden="true">
+      <path d="M190 10 C140 40 110 70 80 120 C60 150 50 170 40 190" stroke="#7d8a64" stroke-width="3" fill="none"/>
+      <g fill="#9fae80" opacity=".85">
+        <ellipse cx="150" cy="40" rx="22" ry="9" transform="rotate(-30 150 40)"/>
+        <ellipse cx="120" cy="75" rx="24" ry="10" transform="rotate(-45 120 75)"/>
+        <ellipse cx="95" cy="110" rx="22" ry="9" transform="rotate(-60 95 110)"/>
+        <ellipse cx="170" cy="85" rx="18" ry="8" transform="rotate(-10 170 85)"/>
+        <ellipse cx="80" cy="150" rx="20" ry="8" transform="rotate(-70 80 150)"/>
+      </g>
+    </svg>
+    <div class="eyebrow">Batch 2006 – 07</div>
+    <h1>School <em>Reunion</em> 2026</h1>
+    <p class="tamil">பள்ளி நண்பர்கள் மீளிணை விழா – 2026</p>
+  </header>
+
+  <section class="meta">
+    <div class="card">
+      <div class="k">Date</div>
+      <div class="v">Sunday, 13 December 2026</div>
+      <div class="v tamil" style="font-size:14px;margin-top:4px">ஞாயிற்றுக்கிழமை, 13 டிசம்பர் 2026</div>
     </div>
-    <p class="status" id="countdownStatus">Counting down to our first hello…</p>
-    <div class="actions">
-      <button class="btn primary" id="shareBtn">Share with friends ↗</button>
-      <button class="btn secondary" id="copyBtn">Copy reunion link</button>
-    </div>
-  </section>
-  <section class="section" aria-labelledby="agendaTitle">
-    <div class="section-head"><h2 id="agendaTitle">The Reunion Agenda</h2><p>Sunday · School Campus</p></div>
-    <div class="events" id="events">
-      <article class="event" data-start="09:00" data-end="09:30"><div class="time">9:00 – 9:30 AM</div><div><div class="event-title">நண்பர்கள் வருகை மற்றும் சந்திப்பு</div><div class="event-sub">Arrival &amp; Get-together</div></div></article>
-      <article class="event" data-start="09:30" data-end="10:00"><div class="time">9:30 – 10:00 AM</div><div><div class="event-title">வரவேற்பு மற்றும் தொடக்க நிகழ்வு</div><div class="event-sub">Welcome &amp; Opening</div></div></article>
-      <article class="event" data-start="10:00" data-end="11:15"><div class="time">10:00 – 11:15 AM</div><div><div class="event-title">அறிமுகம் மற்றும் நட்புறவு விளையாட்டுகள்</div><div class="event-sub">Introductions &amp; Icebreaker Activities</div></div></article>
-      <article class="event" data-start="11:15" data-end="11:45"><div class="time">11:15 – 11:45 AM</div><div><div class="event-title">குழுப் புகைப்படம்</div><div class="event-sub">Group Photograph</div></div></article>
-      <article class="event" data-start="11:45" data-end="13:15"><div class="time">11:45 AM – 1:15 PM</div><div><div class="event-title">விளையாட்டுகள் மற்றும் கேளிக்கை நிகழ்ச்சிகள்</div><div class="event-sub">Games &amp; Fun Activities</div></div></article>
-      <article class="event" data-start="13:15" data-end="14:00"><div class="time">1:15 – 2:00 PM</div><div><div class="event-title">மதிய உணவு</div><div class="event-sub">Lunch</div></div></article>
-      <article class="event" data-start="14:00" data-end="15:15"><div class="time">2:00 – 3:15 PM</div><div><div class="event-title">நினைவலைகள், அனுபவப் பகிர்வு மற்றும் நினைவுச் சுவர்</div><div class="event-sub">Memories, Sharing &amp; Memory Wall</div></div></article>
-      <article class="event" data-start="15:15" data-end="15:45"><div class="time">3:15 – 3:45 PM</div><div><div class="event-title">நன்றியுரை மற்றும் நட்பு நினைவுகள்</div><div class="event-sub">Vote of Thanks &amp; Friendship Memories</div></div></article>
-      <article class="event" data-start="15:45" data-end="16:00"><div class="time">3:45 – 4:00 PM</div><div><div class="event-title">நிறைவு மற்றும் விடைபெறுதல்</div><div class="event-sub">Closing &amp; Farewell</div></div></article>
+    <div class="card">
+      <div class="k">Venue</div>
+      <div class="v">School Campus</div>
+      <div class="v tamil" style="font-size:14px;margin-top:4px">பள்ளி வளாகம்</div>
     </div>
   </section>
-  <p class="quote">“One School. Many Memories. Forever Friends.”</p>
-  <p class="foot">GHSS Dhalavaipettai · SSLC Batch 2006–07</p>
-</main>
+
+  <div class="duo">
+  <section class="countdown-box" id="box" aria-live="polite">
+    <div class="label" id="label">Countdown to the reunion</div>
+    <div class="units">
+      <div class="unit"><div class="n" id="d">--</div><div class="l">Days</div></div>
+      <div class="unit"><div class="n" id="h">--</div><div class="l">Hours</div></div>
+      <div class="unit"><div class="n" id="m">--</div><div class="l">Mins</div></div>
+      <div class="unit"><div class="n" id="s">--</div><div class="l">Secs</div></div>
+    </div>
+    <div class="state" id="state"></div>
+  </section>
+
+  <div class="now-panel" id="nowPanel">
+    <div class="k" id="nowK">Happening now</div>
+    <div class="t" id="nowT"></div>
+    <div class="e" id="nowE"></div>
+  </div>
+  </div>
+
+  <div class="section-title">Agenda</div>
+
+  <ol class="agenda" id="agenda"></ol>
+
+  <div class="controls">
+    <a class="btn primary" id="wa" target="_blank" rel="noopener">Share on WhatsApp</a>
+    <button id="notifyBtn" type="button">Enable alerts</button>
+  </div>
+  <p class="toggle" id="notifyNote" style="margin-top:10px"></p>
+
+  <footer>
+    One School. Many Memories. Forever Friends.<br>
+    <b>BATCH 2006 – 07</b>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
 <script>
-(() => {
-  const target = new Date('2026-12-13T09:00:00+05:30').getTime();
-  const endOfDay = new Date('2026-12-13T16:00:00+05:30').getTime();
+(function () {
+  // Event in India Standard Time (UTC+05:30)
+  const DATE = "2026-12-13";
+  const TZ = "+05:30";
+  const END = new Date(DATE + "T16:00:00" + TZ);
+  const START = new Date(DATE + "T09:00:00" + TZ);
+
+  const agenda = [
+    { t: "09:00", end: "09:30", ta: "நண்பர்கள் வருகை மற்றும் சந்திப்பு", en: "Arrival & Get-together" },
+    { t: "09:30", end: "10:00", ta: "வரவேற்பு மற்றும் தொடக்க நிகழ்வு", en: "Welcome & Opening" },
+    { t: "10:00", end: "11:15", ta: "அறிமுகம் மற்றும் நட்புறவு விளையாட்டுகள்", en: "Introductions & Icebreaker Activities" },
+    { t: "11:15", end: "11:45", ta: "குழுப் புகைப்படம்", en: "Group Photograph" },
+    { t: "11:45", end: "13:15", ta: "விளையாட்டுகள் மற்றும் கேளிக்கை நிகழ்ச்சிகள்", en: "Games & Fun Activities" },
+    { t: "13:15", end: "14:00", ta: "மதிய உணவு", en: "Lunch" },
+    { t: "14:00", end: "15:15", ta: "நினைவலைகள், அனுபவப் பகிர்வு மற்றும் நினைவுச் சுவர்", en: "Memories, Sharing & Memory Wall" },
+    { t: "15:15", end: "15:45", ta: "நன்றியுரை மற்றும் நட்பு நினைவுகள்", en: "Vote of Thanks & Friendship Memories" },
+    { t: "15:45", end: "16:00", ta: "நிறைவு மற்றும் விடைபெறுதல்", en: "Closing & Farewell" }
+  ].map(e => ({
+    ...e,
+    start: new Date(DATE + "T" + e.t + ":00" + TZ),
+    stop: new Date(DATE + "T" + e.end + ":00" + TZ)
+  }));
+
   const $ = id => document.getElementById(id);
-  const pad = n => String(n).padStart(2,'0');
-  const events = [...document.querySelectorAll('.event')];
-  const base = new Date('2026-12-13T00:00:00+05:30');
-  function tick(){
-    const now = Date.now(), diff = target - now;
-    if(diff > 0){
-      const d=Math.floor(diff/86400000), h=Math.floor(diff%86400000/3600000), m=Math.floor(diff%3600000/60000), s=Math.floor(diff%60000/1000);
-      $('days').textContent=pad(d); $('hours').textContent=pad(h); $('minutes').textContent=pad(m); $('seconds').textContent=pad(s);
-      $('countdownStatus').textContent = d ? 'Every moment brings us closer.' : 'Almost time to meet again!';
-    } else {
-      $('days').textContent='00'; $('hours').textContent='00'; $('minutes').textContent='00'; $('seconds').textContent='00';
-      $('countdownStatus').textContent = now < endOfDay ? 'The reunion is on! Find your friends and enjoy every moment.' : 'What a day! Thank you for making these memories.';
-    }
-    const todayStart = new Date('2026-12-13T00:00:00+05:30').getTime();
-    const minutesNow = now >= todayStart ? Math.floor((now-todayStart)/60000) : -1;
-    events.forEach(el=>{
-      const [sh,sm]=el.dataset.start.split(':').map(Number), [eh,em]=el.dataset.end.split(':').map(Number);
-      const start=sh*60+sm, end=eh*60+em;
-      el.classList.toggle('is-current', minutesNow>=start && minutesNow<end);
-      el.classList.toggle('is-done', minutesNow>=end);
-      let tag=el.querySelector('.event-tag'); if(tag) tag.remove();
-      if(minutesNow>=start && minutesNow<end){tag=document.createElement('div');tag.className='event-tag';tag.textContent='HAPPENING NOW';el.querySelector('div:last-child').append(tag);}
-    });
+  const pad = n => String(n).padStart(2, "0");
+
+  // Build agenda list
+  const list = $("agenda");
+  agenda.forEach((e, i) => {
+    const li = document.createElement("li");
+    li.dataset.i = i;
+    li.innerHTML =
+      '<div class="time">' + e.t + " – " + e.end + '<span class="badge" hidden>Now</span></div>' +
+      '<div class="title">' + e.ta + "<small>" + e.en + "</small></div>";
+    list.appendChild(li);
+  });
+
+  // Share link
+  const shareText = "School Reunion 2026 — Batch 2006-07\nSunday, 13 December 2026, 9:00 AM onwards at the school campus.\nCountdown & agenda: ";
+  $("wa").href = "https://wa.me/?text=" + encodeURIComponent(shareText + location.href);
+
+  // Audio beep (no external files)
+  let audioCtx = null;
+  function beep() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.25, 0.5].forEach(off => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "sine"; o.frequency.value = 880;
+        g.gain.setValueAtTime(0.0001, audioCtx.currentTime + off);
+        g.gain.exponentialRampToValueAtTime(0.2, audioCtx.currentTime + off + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + off + 0.2);
+        o.connect(g).connect(audioCtx.destination);
+        o.start(audioCtx.currentTime + off); o.stop(audioCtx.currentTime + off + 0.22);
+      });
+    } catch (_) {}
   }
-  tick(); setInterval(tick,1000);
-  const url=location.href;
-  const message='School Reunion 2026 🎉\nபள்ளி நண்பர்கள் மீளிணை விழா\n📅 Sunday, 13 December 2026 | 9:00 AM\n📍 School Campus\n\nOne School. Many Memories. Forever Friends.\n\nCountdown & full agenda: '+url;
-  $('shareBtn').addEventListener('click',()=>{
-    if(navigator.share) navigator.share({title:'School Reunion 2026',text:message,url}).catch(()=>{});
-    else window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank','noopener');
+
+  // Alerts
+  const fired = new Set();
+  let toastTimer = null;
+  function toast(html) {
+    const t = $("toast");
+    t.innerHTML = html;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 9000);
+  }
+  function notify(title, body) {
+    beep();
+    toast("<strong>" + title + "</strong><br>" + body);
+    if ("Notification" in window && Notification.permission === "granted") {
+      try { new Notification(title, { body, tag: "reunion-" + title }); } catch (_) {}
+    }
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  }
+
+  // Notification permission button
+  const nb = $("notifyBtn");
+  function refreshNotifyUI() {
+    if (!("Notification" in window)) { nb.textContent = "Alerts (in-page)"; $("notifyNote").textContent = "Alerts show on this page while it is open."; return; }
+    if (Notification.permission === "granted") { nb.textContent = "Alerts enabled ✓"; nb.disabled = true; $("notifyNote").textContent = "You will get a reminder 5 minutes before each agenda item."; }
+    else if (Notification.permission === "denied") { nb.textContent = "Alerts blocked"; nb.disabled = true; $("notifyNote").textContent = "Enable notifications for this site in your browser settings."; }
+    else { $("notifyNote").textContent = "Turn on alerts for 5 minutes before each agenda item."; }
+  }
+  nb.addEventListener("click", async () => {
+    if ("Notification" in window) await Notification.requestPermission();
+    refreshNotifyUI();
+    beep();
   });
-  $('copyBtn').addEventListener('click',async()=>{
-    try{await navigator.clipboard.writeText(url);$('copyBtn').textContent='Link copied ✓';}
-    catch(e){window.prompt('Copy this reunion link',url);}
-  });
+  refreshNotifyUI();
+
+  function fmtAgo(ms) { return ms; }
+
+  let lastNowIdx = -2;
+
+  function tick() {
+    const now = new Date();
+    const diff = START - now;
+    const box = $("box");
+
+    // Countdown before event
+    if (now < START) {
+      const total = Math.floor(diff / 1000);
+      const d = Math.floor(total / 86400);
+      const h = Math.floor((total % 86400) / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      $("d").textContent = d; $("h").textContent = pad(h); $("m").textContent = pad(m); $("s").textContent = pad(s);
+      $("label").textContent = "Countdown to the reunion";
+      $("state").textContent = "Starts Sunday, 13 Dec · 9:00 AM";
+      box.classList.remove("live");
+      box.classList.toggle("pulse", total <= 60);
+    } else if (now < END) {
+      $("d").textContent = "0"; $("h").textContent = "00"; $("m").textContent = "00"; $("s").textContent = "00";
+      $("label").textContent = "The reunion is live";
+      $("state").textContent = "Welcome back, batchmates!";
+      box.classList.add("live");
+      box.classList.remove("pulse");
+    } else {
+      $("d").textContent = "0"; $("h").textContent = "00"; $("m").textContent = "00"; $("s").textContent = "00";
+      $("label").textContent = "Thank you for coming";
+      $("state").textContent = "See you next time — One School, Forever Friends.";
+      box.classList.remove("live", "pulse");
+    }
+
+    // Agenda state and alerts
+    let currentIdx = -1;
+    agenda.forEach((e, i) => {
+      if (now >= e.start && now < e.stop) currentIdx = i;
+    });
+
+    agenda.forEach((e, i) => {
+      const li = list.children[i];
+      const isNow = i === currentIdx;
+      const isDone = now >= e.stop;
+      li.classList.toggle("now", isNow);
+      li.classList.toggle("done", isDone);
+      const badge = li.querySelector(".badge");
+      badge.hidden = !isNow;
+      badge.textContent = "Now";
+
+      // 5-minute warning
+      const warnKey = "warn-" + i;
+      const warnAt = new Date(e.start.getTime() - 5 * 60000);
+      if (!fired.has(warnKey) && now >= warnAt && now < e.start) {
+        fired.add(warnKey);
+        notify("Up next in 5 minutes", e.t + " · " + e.en + "<br>" + e.ta);
+      }
+      // Start alert
+      const startKey = "start-" + i;
+      if (!fired.has(startKey) && now >= e.start && now < e.stop) {
+        fired.add(startKey);
+        notify("Now starting", e.t + " · " + e.en + "<br>" + e.ta);
+      }
+    });
+
+    // Happening now panel
+    const panel = $("nowPanel");
+    if (currentIdx >= 0) {
+      const e = agenda[currentIdx];
+      panel.classList.add("show");
+      $("nowK").textContent = "Happening now · " + e.t + " – " + e.end;
+      $("nowT").textContent = e.en;
+      $("nowE").textContent = e.ta;
+      if (currentIdx !== lastNowIdx) {
+        const el = list.children[currentIdx];
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    } else {
+      const nextIdx = agenda.findIndex(e => e.start > now);
+      if (nextIdx >= 0) {
+        const e = agenda[nextIdx];
+        panel.classList.add("show");
+        $("nowK").textContent = "Up next · " + e.t + " – " + e.end;
+        $("nowT").textContent = e.en;
+        $("nowE").textContent = e.ta;
+      } else {
+        panel.classList.remove("show");
+      }
+    }
+    lastNowIdx = currentIdx;
+  }
+
+  tick();
+  setInterval(tick, 1000);
 })();
 </script>
   <script defer src="./js/preferences.js?v=1"></script>
