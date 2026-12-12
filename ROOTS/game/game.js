@@ -162,8 +162,11 @@
     showOnly('welcome');byId('team-name').textContent=status.team_name;
     byId('team-member-label').textContent=`${status.member_count||1} participants · shared team progress`;
     byId('change-team').hidden=true;
-    byId('current-clue').textContent=status.latest_clue||'';
-    byId('current-clue-label').textContent=status.progress_count===0?'YOUR FIRST CLUE':'YOUR CLUE';
+    const unlockTime=status.start_at?new Date(status.start_at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'the scheduled start time';
+    byId('current-clue').textContent=status.waiting_to_start
+      ? `Your first clue unlocks at ${unlockTime}. Please wait for your team's start time.`
+      : (status.latest_clue||'Your clue is being loaded. Tap Refresh in a moment.');
+    byId('current-clue-label').textContent=status.waiting_to_start?'CLUE UNLOCKS AT':(status.progress_count===0?'YOUR FIRST CLUE':'YOUR CLUE');
     byId('start-wait-note').hidden=!status.waiting_to_start;
     byId('start-wait-note').textContent=status.waiting_to_start?`Your team starts at ${new Date(status.start_at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}. Wait for your start time.`:'';
     byId('route-instructions').hidden=status.waiting_to_start||status.route_complete;
