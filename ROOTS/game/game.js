@@ -204,6 +204,12 @@
     const status=await refreshStatus();
     if(!await processScannedQr(status)) message(result.message||'You are now part of the team.','success');
   }
+  const googleGameSignIn=byId('game-google-signin');
+  if(googleGameSignIn) googleGameSignIn.addEventListener('click',async()=>{
+    googleGameSignIn.disabled=true;clearMessage();
+    try{await ROOTS.signInWithGoogle(location.href);}
+    catch(error){message(error.message||'Could not open Google sign-in.','error');googleGameSignIn.disabled=false;}
+  });
   async function start(){
     if(startPromise)return startPromise;
     showOnly('loading-panel');clearMessage();
@@ -213,8 +219,8 @@
       await ROOTS.ready;
       const authState=await ROOTS.getAuthState();
       const user=authState?.user;
-      const hasVerifiedAccount=Boolean(user&&!authState.isAnonymous&&user.email&&user.email_confirmed_at);
-      if(!hasVerifiedAccount){showOnly('phone-login');return;}
+      const hasMemberSession=Boolean(user&&!authState.isAnonymous&&user.email);
+      if(!hasMemberSession){showOnly('phone-login');return;}
       await processScannedQr(await refreshStatus());
     }catch(error){const detail=error.message||'';const missing=/game_status|schema cache|could not find the function|does not exist/i.test(detail);showOnly('load-error-panel');byId('load-error-message').textContent=missing?'The Last Attendance database setup is incomplete. Ask the ROOTS administrator to apply the participant migration.':`${detail||'Something went wrong.'} Check your connection, then try again.`;}
     })().finally(()=>{startPromise=null;});
