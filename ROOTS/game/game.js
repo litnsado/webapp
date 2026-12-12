@@ -156,12 +156,12 @@
     if(!status?.registered){showOnly('team-panel');const name=await getRootsParticipantName();const input=byId('team-form').querySelector('[name="display_name"]');if(input&&!input.value)input.value=name;return status;}
     if(!status.approved){
       showOnly('approval-pending');byId('pending-team-name').textContent=status.team_name;
-      byId('change-team-pending').hidden=!status.can_switch_team;
+      byId('change-team-pending').hidden=true;
       return status;
     }
     showOnly('welcome');byId('team-name').textContent=status.team_name;
     byId('team-member-label').textContent=`${status.member_count||1} participants · shared team progress`;
-    byId('change-team').hidden=!status.can_switch_team;
+    byId('change-team').hidden=true;
     byId('current-clue').textContent=status.latest_clue||'';
     byId('current-clue-label').textContent=status.progress_count===0?'YOUR FIRST CLUE':'YOUR CLUE';
     byId('start-wait-note').hidden=!status.waiting_to_start;
