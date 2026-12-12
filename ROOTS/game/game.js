@@ -186,7 +186,7 @@
     renderTeamExtras(status);
     byId('final-panel').hidden=!status.final_unlocked;
     if(status.route_complete&&!status.final_unlocked){byId('route-complete-note').classList.add('awaiting-release');} if(status.final_unlocked){const intro=await rpc('game_final_intro');byId('final-intro').textContent=intro.intro_ta||'';}
-    if(status.finished_at){byId('finished').hidden=false;byId('finish-form').hidden=true;}
+    if(status.word_solved_at){byId('word-form').hidden=true;byId('sudoku-stage').hidden=false;}\n    if(status.finished_at){byId('finished').hidden=false;byId('finish-form').hidden=true;}
     return status;
   }
   async function submitScan(){
@@ -277,7 +277,7 @@
   byId('cancel-team-switch').addEventListener('click',()=>refreshStatus().catch(e=>message(e.message,true)));
   byId('camera-scan-button').addEventListener('click',()=>{clearMessage();startCameraScanner();});
   byId('stop-camera-scan').addEventListener('click',stopCameraScanner);
-  byId('word-form').addEventListener('submit',event=>{
+  byId('word-form').addEventListener('submit',async event=>{
     event.preventDefault();
     const answer=String(byId('final-word').value||'').toUpperCase().replace(/[^A-Z]/g,'');
     if(answer!=='PRESENT'){
@@ -285,12 +285,20 @@
       byId('word-feedback').classList.add('error-text');
       return;
     }
-    byId('word-feedback').textContent='Correct! PRESENT — you are ready for the final Sudoku.';
-    byId('word-feedback').classList.remove('error-text');
-    byId('sudoku-stage').hidden=false;
-    byId('word-form').hidden=true;
-    buildSudoku();
-    byId('sudoku-stage').scrollIntoView({behavior:'smooth',block:'start'});
+    const button=event.currentTarget.querySelector('[type="submit"]');if(button)button.disabled=true;
+    try{
+      const result=await rpc('game_mark_word_solved');
+      if(result?.error)throw new Error(result.error);
+      byId('word-feedback').textContent='Correct! PRESENT — you are ready for the final Sudoku.';
+      byId('word-feedback').classList.remove('error-text');
+      byId('sudoku-stage').hidden=false;
+      byId('word-form').hidden=true;
+      buildSudoku();
+      byId('sudoku-stage').scrollIntoView({behavior:'smooth',block:'start'});
+    }catch(error){
+      message(error.message||'Could not save the final word. Please try again.','error');
+      if(button)button.disabled=false;
+    }
   });
   byId('finish-form').addEventListener('submit',async event=>{
     event.preventDefault();clearMessage();const cells=[...document.querySelectorAll('.sudoku-cell')].map(cell=>Number(cell.value));
