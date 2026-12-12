@@ -6,18 +6,18 @@
   <meta name="theme-color" content="#0B1020">
   <title>Games Arena — ROOTS</title>
   <link rel="stylesheet" href="../css/style.css">
-  <link rel="stylesheet" href="./portal.css?v=26">
+  <link rel="stylesheet" href="./portal.css?v=27">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script defer src="../js/supabase.js?v=4"></script>
   <script defer src="../js/app.js"></script>
-  <script defer src="./portal.js?v=34"></script>
+  <script defer src="./portal.js?v=35"></script>
   <link rel="stylesheet" href="../css/preferences.css?v=2">
 </head>
 <body class="page page--game portal-page">
   <header class="game-topbar"><a class="game-brand" href="../index.html"><img src="../assets/logo/logo.svg" alt="" width="34" height="34">ROOTS</a></header>
   <main class="portal-shell">
-    <section class="portal-hero" id="portal-hero"><p class="eyebrow">SSLC BATCH 2006–07</p><h1>GAMES <em>ARENA</em></h1><p class="hero-copy">Same roots. One unforgettable day.</p><div class="portal-actions"><button class="button" id="join-button">Join the reunion <span>→</span></button><a class="quiet-button" id="master-button" href="./?master=1">Game Master</a><a class="quiet-button" href="../game/">Open Treasure Hunt</a></div></section>
+    <section class="portal-hero" id="portal-hero"><p class="eyebrow">SSLC BATCH 2006–07</p><h1>GAMES <em>ARENA</em></h1><p class="hero-copy">Same roots. One unforgettable day.</p><div class="portal-actions"><button class="button" id="join-button">Join the reunion <span>→</span></button><a class="quiet-button" id="master-button" href="./?master=1">Game Master</a><a class="quiet-button" href="../game/admin.html" id="hero-admin-tools" hidden>Admin Tools</a></div></section>
     <div id="portal-notice" class="notice" role="status" aria-live="polite" hidden></div>
     <section id="master-login" class="panel" hidden><p class="eyebrow">GAME MASTER</p><h2>Sign in to the control room</h2><p class="muted">Use your ROOTS administrator account.</p><form id="master-login-form" class="stack"><label>Email<input type="email" name="email" value="litnsado@gmail.com" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button class="button" type="submit">Open control room <span>→</span></button></form></section>
     <section id="join-panel" class="panel" hidden><div class="section-head"><div><p class="eyebrow">ROOTS MEMBER ACCESS</p><h2>Sign in to join the games</h2></div><button class="quiet-button" id="close-join" type="button">Close</button></div><p class="muted">Use the same ROOTS email and password or Google account you use for Treasure Hunt. Your registered ROOTS name will appear automatically — no separate display name is needed.</p><form id="arena-email-form" class="stack"><label>Email address<input name="email" type="email" autocomplete="username" required placeholder="you@example.com"></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="button" type="submit">Sign in and join <span>→</span></button></form><button class="quiet-button" id="arena-google-signin" type="button">Continue with Google</button><p class="muted"><a href="../account.html">Create or recover your ROOTS account · Forgot password?</a></p></section>
