@@ -44,7 +44,7 @@
   }
   async function refresh() {
     const state = await rpc('portal_state');
-    if (admin) { masterState = state; renderMaster(state); if (!$('participant-panel').hidden) renderCards(state); }
+    if (admin) { masterState = state; renderMaster(state); }
     if (activeGame) renderPlay(state);
     if (qs.has('display')) renderDisplay(state);
     return state;
@@ -124,8 +124,7 @@
     let visible=0;
     for (const [key, [icon, title, description, url]] of Object.entries(gameInfo)) {
       const session = state.sessions?.find((s) => s.game_key === key);
-      const isSpecial=key==='last-attendance'||key==='democracy-chess';
-      const isOpen=isSpecial||['lobby','live','paused'].includes(session?.status);
+      const isOpen=['lobby','live','paused'].includes(session?.status);
       if(!isOpen)continue;
       visible++;
       const card = document.createElement('a'); card.className = 'game-card';
@@ -226,7 +225,25 @@
       return;
     }
     try { await roots.ready; await roots.ensureAuth(); const {data,error}=await client.rpc('portal_state'); if(error) throw error; if (data) { me=data.me||null; admin=data.is_admin===true; }
-      if (admin) $('master-button').hidden=false;
+      if (admin) {
+        $('master-button').hidden=false;
+        $('master-button').textContent='ADMIN · GAME MASTER';
+        $('portal-hero').hidden=true;
+        $('participant-panel').hidden=true;
+        $('join-panel').hidden=true;
+        $('master-login').hidden=true;
+        $('master-layout').hidden=false;
+        $('master-panel').hidden=false;
+        $('join-button').hidden=true;
+        $('master-button').hidden=true;
+        mountDualView();
+      } else {
+        $('portal-hero').hidden=false;
+        $('portal-hero').querySelector('.portal-actions').hidden=true;
+        $('portal-hero').querySelector('.hero-copy').textContent='The Games Arena is currently closed. Please check back during the reunion.';
+        $('participant-panel').hidden=true;
+        $('join-button').hidden=true;
+      }
       if (!admin && !qs.has('master') && !qs.has('display')) {
         const authState=await roots.getAuthState();
         if (!me && authState?.user && !authState.isAnonymous && authState.user.email) {
@@ -244,8 +261,9 @@
       }
       else if (qs.has('display')) { $('display-panel').hidden=false; displayGameView(); }
       else if (qs.has('play') && gameInfo[qs.get('play')]) openGame(qs.get('play'));
-      else if (me) { $('participant-panel').hidden=false; $('welcome-name').textContent=`Welcome, ${me.display_name}`; $('hub-eyebrow').textContent='YOU’RE IN'; $('hub-copy').textContent='Choose a game below. Your name appears on the live player list; Hot Seat questions stay anonymous.'; }
-      renderCards(data||{}); if (admin || me || qs.has('display')) await refresh();
+      else if (me && admin) { $('master-layout').hidden=false; $('master-panel').hidden=false; $('participant-panel').hidden=true; }
+      else if (me) { $('participant-panel').hidden=true; }
+      renderCards(data||{}); if (admin || qs.has('display')) await refresh();
       setupRealtime();
       if (!poll) poll = setInterval(() => refresh().catch(() => {
         if (qs.has('display')) showDisplayStatus('Connection interrupted. Reconnecting…');
@@ -269,7 +287,7 @@
       }
       me=await rpc('portal_join',{p_display_name:'',p_guest:false});
       $('join-panel').hidden=true;$('participant-panel').hidden=false;
-      $('welcome-name').textContent=`Welcome, ${me.display_name}`;
+      $('welcome-name').textContent=`${admin?'ADMIN · ':''}${me.display_name}`;
       $('hub-eyebrow').textContent='YOU’RE IN';
       $('hub-copy').textContent='Choose a game below. Your ROOTS account identifies you on the player list; Hot Seat questions stay anonymous.';
       $('join-button').hidden=true;
@@ -291,8 +309,8 @@
     catch(e){msg(e.message||'Could not open Google sign-in.',true);button.disabled=false;}
   };
   function mountDualView(){const layout=$('master-layout');if(layout&&!layout.contains($('master-panel')))layout.append($('master-panel'));}
-  function showParticipantPreview(){ if(!admin)return; $('master-layout').hidden=true; $('master-panel').hidden=true; $('participant-panel').hidden=false; $('portal-hero').hidden=true; $('join-button').hidden=true; $('welcome-name').textContent='Participant preview'; $('hub-eyebrow').textContent='PLAYER VIEW · PREVIEW'; $('hub-copy').textContent='This is the view participants see. Game actions still require a participant to join.'; $('back-to-control').hidden=false; renderCards(masterState||{}); }
-  function showControlRoom(){ if(!admin)return; $('participant-panel').hidden=true; $('master-panel').hidden=false; $('master-layout').hidden=false; $('back-to-control').hidden=true; }
+  function showParticipantPreview(){ if(!admin)return; $('master-layout').hidden=true; $('master-panel').hidden=true; $('participant-panel').hidden=true; $('portal-hero').hidden=false; $('portal-hero').querySelector('.portal-actions').hidden=true; $('portal-hero').querySelector('.hero-copy').textContent='Participant view is currently closed.'; $('back-to-control').hidden=true; }
+  function showControlRoom(){ if(!admin)return; $('portal-hero').hidden=true; $('participant-panel').hidden=true; $('master-panel').hidden=false; $('master-layout').hidden=false; $('back-to-control').hidden=true; }
   function activateLobbyTab(tab){
     const views={games:'games-view',leaderboard:'leaderboard-view',progress:'progress-view'};
     Object.entries(views).forEach(([key,id])=>{
